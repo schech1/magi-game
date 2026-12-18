@@ -1,0 +1,36 @@
+const version = "funkenreise-v10";
+self.addEventListener("install", (ev) =>
+  ev.waitUntil(
+    caches
+      .open(version)
+      .then((c) =>
+        c.addAll([
+          "/",
+          "/app.js",
+          "/scene.js",
+          "/title.webp",
+          "/world.webp",
+          "/jersey-10.woff2",
+          "/grenze-gotisch.woff2",
+          "/style.css",
+          "/art.js",
+          "/qr.js",
+          "/manifest.webmanifest",
+          "/icon.svg",
+        ]),
+      )
+      .then(() => self.skipWaiting()),
+  ),
+);
+self.addEventListener("activate", (ev) => ev.waitUntil(self.clients.claim()));
+self.addEventListener("fetch", (ev) => {
+  if (
+    ev.request.method === "GET" &&
+    new URL(ev.request.url).origin === location.origin
+  )
+    ev.respondWith(
+      fetch(ev.request).catch(() =>
+        caches.match(ev.request, { ignoreSearch: true }),
+      ),
+    );
+});

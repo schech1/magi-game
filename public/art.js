@@ -1,0 +1,255 @@
+// Tiny original indexed sprites. One character maps to a single pixel.
+const pixels = {
+  hero: [
+    "........kkk.....",
+    "......kkrrk.....",
+    ".....krrfrk.....",
+    "....krffrrrk....",
+    "....krrrbbbk....",
+    "...krbbkkkbbk...",
+    "...krbkkykykk...",
+    "...kbbkkggkk..ak",
+    "...krfrbbbrk..yk",
+    "..krrrfyyrrrk.ak",
+    "..krbkfgrrbkk.ak",
+    "..krbkggbbkkyyak",
+    ".krrbkgggbkk..ak",
+    ".krbkbbbbgk...ak",
+    "krrbkayyark...ak",
+    "krrkggbbggk...ak",
+    "krbkgbkkgbk...ak",
+    "kkkaggkkaggk..ak",
+    "...kkkkkkkkk..ak",
+  ],
+  ap: [
+    ".....yy.",
+    "....ywy.",
+    "...ywy..",
+    "..ywy...",
+    ".ywyyyy.",
+    "yyyygy..",
+    "...gy...",
+    "..gy....",
+    ".gy.....",
+    ".y......",
+  ],
+  gold: [
+    "..yyyy..",
+    ".ywgyyg.",
+    "ywygggyg",
+    "ywgaygyg",
+    "yygaygyg",
+    "gyggggyA",
+    ".gyyyyA.",
+    "..gAAA..",
+  ],
+  clue: [
+    "..yyyy...",
+    "..wggy...",
+    ".gyyyyA..",
+    ".gywwyA..",
+    ".gywwyA..",
+    ".ggyygA..",
+    "..gAgA...",
+    "...gg....",
+    "...gg....",
+  ],
+  cards: [
+    "...yyyyy.",
+    "..yaaaay.",
+    "yyyabbay.",
+    "ybyabbay.",
+    "ybyabbay.",
+    "ybyyyyyy.",
+    "ybbby....",
+    "yyyyy....",
+  ],
+  menu: [
+    "yyyyyyyy",
+    "gggggggg",
+    "........",
+    "yyyyyyyy",
+    "gggggggg",
+    "........",
+    "yyyyyyyy",
+    "gggggggg",
+  ],
+  cursor: [
+    "y..........",
+    "yy.........",
+    "ywy........",
+    "ywwy.......",
+    "ywwyy......",
+    "ywwwwy.....",
+    "ywwyyy.....",
+    "ywyy.......",
+    "yyy........",
+    "yy.........",
+    "y..........",
+  ],
+  gem: [
+    "...k...",
+    "..kyk..",
+    ".kywrk.",
+    "kywfrbk",
+    ".kfrbk.",
+    "..kbk..",
+    "...k...",
+  ],
+  merchant: [
+    "....wwwwwwww......",
+    "...wwgwwwwgww.....",
+    "..wwgwwwwwwgww....",
+    "..wgwwwwwwwwgw.kk.",
+    "..wgwwwwwwwwgwkffk",
+    "..AAAAAAAAAAAAkffk",
+    "..aaaaaaaaaaaakrrk",
+    "..aAAaaaaaaAAakrrk",
+    "..aaaaaaaaaaaakrrk",
+    "...kk.....kk..kbbk",
+    "..kAAk...kAAk.kbbk",
+    "..kAgk...kAgk.k..k",
+    "...kk.....kk..kk.kk",
+  ],
+  norin: [
+    "....kkkk....",
+    "...krrrrk...",
+    "..krrrrrrk..",
+    "..krfkkfrk..",
+    "..krffffrk..",
+    "...kfwwfk...",
+    "..krrrrrrk..",
+    ".krrraarrrk.",
+    "kffrrrrrrffk",
+    ".k.krrrrk.k.",
+    "...krrrrk...",
+    "...kbkkbk...",
+    "...kk..kk...",
+  ],
+  ship: [
+    "........w.........",
+    ".......ww.....y...",
+    "......www....yy...",
+    ".....wwww...yyy...",
+    "....wwwww..yyyy...",
+    "...wwwwww.yyyyy...",
+    ".......a....a.....",
+    "kAAaaaaaaaaaaaaAAk",
+    ".kAagagagagagaaAk.",
+    "..kAAaaaaaaaaAAk..",
+    "....kAAAAAAAAk....",
+    "...ff........ff...",
+  ],
+  seal: [
+    "..kkkk..",
+    ".kyyyyk.",
+    "kyggggyk",
+    "kygwwgyk",
+    "kygwwgyk",
+    "kyggggyk",
+    ".kyyyyk.",
+    "..kkkk..",
+  ],
+  sword: [
+    "...........ww",
+    "..........wgw",
+    ".........wgw.",
+    "........wgw..",
+    ".......wgw...",
+    "..y...wgw....",
+    "..yg.wgw.....",
+    "...ygyw......",
+    "...gayg......",
+    "..ga..yy.....",
+    ".ga..........",
+    "yg...........",
+  ],
+};
+function sprite(kind, tone, style = "") {
+  const rows = pixels[kind];
+  const palette = {
+    k: "#100f1c",
+    a: "#9f6339",
+    A: "#784323",
+    w: "#fffbd7",
+    g: "#cb9139",
+    y: "#ffe589",
+    f: "#ff9962",
+    r: tone || "#c44339",
+    b: "#52203a",
+  };
+  const paths = {};
+  rows.forEach((s, y) =>
+    [...s].forEach((ch, x) => {
+      if (ch !== ".")
+        paths[ch] = (paths[ch] || "") + "M" + x + " " + y + "h1v1h-1z";
+    }),
+  );
+  return (
+    '<svg aria-hidden="true" class="pixel ' +
+    kind +
+    '" ' +
+    style +
+    ' viewBox="0 0 ' +
+    rows[0].length +
+    " " +
+    rows.length +
+    '" shape-rendering="crispEdges">' +
+    Object.entries(paths)
+      .map(([ch, d]) => '<path fill="' + palette[ch] + '" d="' + d + '"/>')
+      .join("") +
+    "</svg>"
+  );
+}
+let audioContext;
+let sound = localStorage.getItem("nebelklang") === "on";
+function chime(kind) {
+  if (!sound || !window.AudioContext) return;
+  audioContext ??= new AudioContext();
+  if (audioContext.state === "suspended") audioContext.resume();
+  const melody = {
+    take: [392, 523, 659],
+    pick: [523, 659, 784, 1047],
+    reveal: [659, 784],
+    trade: [440, 554, 659],
+    coin: [988, 1319],
+    join: [261, 392, 523],
+    next: [293, 440, 587],
+    move: [196, 293],
+    create: [196, 247, 293, 392],
+  }[kind] || [392];
+  melody.forEach((frequency, i) => {
+    const start = audioContext.currentTime + i * 0.09;
+    const oscillator = audioContext.createOscillator(),
+      gain = audioContext.createGain();
+    oscillator.type = "triangle";
+    oscillator.frequency.value = frequency;
+    gain.gain.setValueAtTime(0.0001, start);
+    gain.gain.exponentialRampToValueAtTime(0.085, start + 0.01);
+    gain.gain.exponentialRampToValueAtTime(
+      0.0001,
+      start + (melody.length > 1 ? 0.46 : 0.13),
+    );
+    oscillator.connect(gain);
+    gain.connect(audioContext.destination);
+    oscillator.start(start);
+    oscillator.stop(start + 0.5);
+  });
+}
+function fireflies() {
+  const sky = document.getElementById("sky");
+  for (let i = 0; i < 27; i++) {
+    const star = document.createElement("i");
+    star.style.cssText =
+      "left:" +
+      Math.random() * 98 +
+      "%;bottom:" +
+      Math.random() * 48 +
+      "%;animation-delay:-" +
+      Math.random() * 12 +
+      "s;animation-duration:" +
+      (6 + Math.random() * 8) +
+      "s";
+    sky.appendChild(star);
+  }
+}

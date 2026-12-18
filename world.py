@@ -1,0 +1,183 @@
+"""World definitions, binder fixtures and reward selection."""
+import json
+import random
+import secrets
+from pathlib import Path
+
+COLORS = "WUBRG"
+BIOMES = dict(zip(COLORS, ["Ebene", "Insel", "Sumpf", "Gebirge", "Wald"]))
+NAMES = ["Benalia", "Tolarianische Akademie", "Urborg", "Shiv", "Llanowar",
+         "Bazaar of Baghdad", "Yavimaya", "Visitarium", "Arena von Estark", "Caves of Koilos"]
+PLACES = dict(zip(COLORS+"HSVAX", NAMES))
+ROLES = ["Günstige Kreatur","Spotremoval","Card Draw","Massremoval","Ramp","Counterspell","Große Kreatur","Elf","Farbfixing"]
+SIGNS = ["Azorius","Orzhov","Dimir","Rakdos"]
+PATHS = dict(H=COLORS+"SVAX", S="HGW", V="HWU", A="HUB", X="HBR")
+TAGS = dict(W=[0,1,3,6,0], U=[0,2,5,6,5], B=[0,1,2,3,1], R=[0,1,2,6,0], G=[0,4,6,7,7])
+REL = {"W":"Licht","U":"Nebel","B":"Asche","R":"Funken","G":"Dornen"}
+
+# Quest names per biome: exploring, a cheap errand and a richer expedition.
+ERRANDS = {
+    "W": ("Wache am Tor von Benalia", "Segen der Serra"),
+    "U": ("Lehrstunde bei Barrin", "Urzas Vermächtnis"),
+    "B": ("Irrlichter im Moor", "Der Pakt der Kabale"),
+    "R": ("Die Feuerprobe der Ghitu", "Hort des Shivan-Drachen"),
+    "G": ("Elfenpfade", "Rat der Llanowar-Ältesten"),
+}
+QUEST_DEFAULTS = dict(tag="", need="", count=0, coins=0, hints=0, fixed="", phase=1, limit="repeat",
+                      cond="", color="", card="")
+CONDITIONS = ("", "role", "color", "artifacts", "lands", "allcolors", "first", "card")
+NPCS = ["haendler", "norin", "wetterlicht"]
+
+def default_quests():
+    out = []
+    def add(**q):
+        out.append({**QUEST_DEFAULTS, **q})
+    for c in COLORS:
+        cheap, rich = ERRANDS[c]
+        add(key="erkunde"+c, loc=c, title="Erkunde "+PLACES[c], kind="cards", cost=1, show=3, take=3, limit="player", coins=1)
+        add(key="streif"+c, loc=c, title=cheap, kind="cards", cost=1, show=4, take=2)
+        add(key="expedition"+c, loc=c, title=rich, kind="rich", cost=2, show=6, take=3)
+    add(key="schein", loc="U", title="Der Bibliotheksschein", kind="sign", cost=1, show=4, take=1, limit="player")
+    add(key="wurzeln", loc="S", title="Yavimayas Wurzeln", kind="wild", cost=2, show=2, take=2, limit="player")
+    add(key="keeper", loc="R", title="Der letzte Hüter", kind="fixed", cost=4, show=1, take=1, limit="global", phase=2)
+    add(key="feilschen", loc="H", title="Feilschen im Basar", kind="any", cost=2, show=6, take=3, coins=1)
+    add(key="handelsposten", loc="H", title="Der Handelsposten", kind="fixed", cost=3, show=1, take=1, limit="global")
+    add(key="koilos", loc="X", title="Tief in den Höhlen von Koilos", kind="artifacts", cost=1, show=4, take=2)
+    return out
+
+def require(ok, msg):
+    if not ok:
+        raise ValueError(msg)
+
+def routes(g, loc):
+    if loc in COLORS:
+        return [v for v in g["places"] if v != loc and (v in COLORS or loc in g["paths"].get(v, []))]
+    return list(g["paths"][loc])+[v for v in g["paths"] if loc in g["paths"][v] and v not in g["paths"][loc]]
+
+DEMO = json.loads((Path(__file__).parent/"demo_cards.json").read_text())
+
+BASICS = DEMO["basics"]
+
+def demo():
+    """A binder of real Magic cards from Scryfall, copies spread like the fictional one before."""
+    cards = {}
+    def add(c, role=None, kind="normal"):
+        i = len(cards)
+        tags = [role] if role else []
+        if "Creature" in c["type"]:
+            tags.append("Kreatur")
+            if role == "Elf" and c["mana"] <= 2:
+                tags.append(ROLES[0])
+        if "Land" in c["type"]:
+            tags.append("Land")
+        if "Artifact" in c["type"] and not role:
+            tags.append("Artefakt")
+        cards[f"D{i+1:04d}"] = dict(name=c["name"], color=c["color"], tags=tags, kind=kind, mana=c["mana"],
+                                    img=c["img"], type=c["type"], pocket=f"{i//18+1:02d} · {i%18+1:02d}")
+    used = {}
+    def pick(key):
+        options = DEMO["roles"][key]
+        n = used.get(key, 0)
+        used[key] = n + 1
+        return options[n % len(options)]
+    for c in COLORS:
+        for i in range(108):
+            r = random.choice(TAGS[c]) if i >= 75 else TAGS[c][i%5]
+            add(pick(c+":"+ROLES[r]), ROLES[r])
+    for pair, options in DEMO["pairs"].items():
+        for card in options:
+            add(card, "Kreatur" if "Creature" in card["type"] else None)
+    special = DEMO["special"]
+    for i in range(8):
+        add(special[SIGNS[i//2]+" Signet"], ROLES[8], "sign")
+        add(special["Ash Barrens" if i%2 else "Evolving Wilds"], ROLES[8], "wild")
+        add(special["Prophetic Prism"], ROLES[8], "wild")
+    add(special["Keeper of Kookus"], None, "legend")
+    add(special["Trading Post"], None, "legend")
+    for card in DEMO["artifacts"]:
+        add(card, None)
+    return cards
+
+def inventory(g):
+    taken=set(g["returns"]) | set(g["shop"]) | set(g.get("bazaar",[]))
+    for p in g["players"].values():
+        taken.update(p["cards"])
+        if p.get("offer"):
+            taken.update(p["offer"]["ids"])
+    return {i:c for i,c in g["cards"].items() if i not in taken}
+
+def ley(g, pool):
+    result={}
+    for c in COLORS:
+        left=sum(v["kind"]=="normal" and v["color"]==c for v in pool.values())
+        pressure=sum(p["loc"]==c for p in g["players"].values())
+        result[c] = 1 if left<6 or pressure>=6 else 2 if left<18 or pressure>=4 else 3
+    return result
+
+def reward(g,p,quest,pool):
+    """Sample distinct copies. Only normal inventory is eligible for fallbacks."""
+    c=p["loc"]
+    kind=quest.get("kind","rich")
+    normal={i:v for i,v in pool.items() if v["kind"]=="normal"}
+    ids=[]
+    fallback=False
+    def take(match,backup=None):
+        nonlocal fallback
+        hits=[i for i,v in normal.items() if match(v)]
+        if not hits:
+            fallback=True
+            if backup:
+                hits=[i for i,v in normal.items() if backup(v)]
+        if not hits:
+            hits=list(normal)
+        if hits:
+            key=random.choice(hits)
+            ids.append(key)
+            del normal[key]
+    def local(v):
+        return c not in COLORS or v["color"]==c
+    tag=quest.get("tag")
+    show=max(1,quest.get("show",3))
+    if kind=="lands":
+        land=c if c in COLORS else random.choice(COLORS)
+        ids=[f"land-{land}-{n}" for n in range(show)]
+    elif kind=="wild":
+        for land in [True,False]:
+            options=[i for i,v in pool.items() if v["kind"]=="wild" and ("Land" in v["tags"])==land]
+            require(options,"Yavimaya hat nichts mehr zu geben.")
+            ids.append(random.choice(options))
+    elif kind=="sign":
+        seen={}
+        for i,v in pool.items():
+            if v["kind"]=="sign":
+                seen.setdefault(v["name"],i)
+        require(seen,"Alle Petschafte sind vergeben.")
+        ids=list(seen.values())
+    elif kind=="fixed":
+        require(quest.get("fixed") in pool,"Diese Belohnung ist bereits vergeben.")
+        ids=[quest["fixed"]]
+    elif kind in ("any","artifacts"):
+        def fits(v):
+            return kind=="any" or "Artefakt" in v["tags"] or "Artifact" in v.get("type","")
+        while len(ids)<show and normal:
+            take(fits)
+    else:
+        if tag:
+            take(lambda v: tag in v["tags"] and local(v),lambda v: tag in v["tags"])
+            fallback=not ids or tag not in pool[ids[0]]["tags"]
+        else:
+            take(local)
+        if kind=="rich" and c in COLORS:
+            role=random.choices([7,4,6],[50,35,15] if g["round"]<3 else [25,25,50])[0] if c=="G" else random.choice(TAGS[c])
+            take(lambda v:local(v) and ROLES[role] in v["tags"],local)
+            if random.random()<.5:
+                other=random.choice(COLORS.replace(c,""))
+                target=random.choice((other,c+other))
+                take(lambda v:set(v["color"])==set(target),lambda v: other in v["color"] and set(v["color"])<=set(c+other))
+        while len(ids)<show and normal:
+            take(local)
+    return ids,fallback
+
+def code(size=12):
+    return secrets.token_urlsafe(size)
+

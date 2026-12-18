@@ -1,0 +1,27 @@
+[Unit]
+Description=Nebelpfad LAN game
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+DynamicUser=yes
+StateDirectory=nebelpfad
+WorkingDirectory=/opt/nebelpfad/current
+Environment=GAME_DATA=/var/lib/nebelpfad
+Environment=GAME_HOST=192.168.1.249
+Environment=GAME_PORT=8787
+ExecStart=/usr/bin/python3 -B server.py
+Restart=on-failure
+UMask=0077
+NoNewPrivileges=yes
+ProtectHome=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=yes
+
+[Install]
+WantedBy=multi-user.target

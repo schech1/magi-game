@@ -1,0 +1,5 @@
+id;name;color;mana;tags;kind;pocket
+G001;Dornenwache;G;2;Kreatur|Günstige Kreatur;normal;01-01
+L001;Keeper of Kookus;R;1;Kreatur;legend;01-02
+F001;Ash Barrens;;0;Land|Farbfixing;wild;01-03
+S001;Dimir-Petschaft;;2;Artefakt|Farbfixing;sign;01-04

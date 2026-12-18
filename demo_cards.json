@@ -1,0 +1,4361 @@
+{
+ "roles": {
+  "W:Günstige Kreatur": [
+   {
+    "name": "Soul Warden",
+    "color": "W",
+    "mana": 1,
+    "type": "Creature — Human Cleric",
+    "img": "https://cards.scryfall.io/normal/front/d/9/d96266b3-a7cb-40ce-a328-ac13719fe5f0.jpg?1783936677"
+   },
+   {
+    "name": "Mother of Runes",
+    "color": "W",
+    "mana": 1,
+    "type": "Creature — Human Cleric",
+    "img": "https://cards.scryfall.io/normal/front/a/5/a5e19147-e459-43a6-8ef0-e37968a462e3.jpg?1783922485"
+   },
+   {
+    "name": "Soul's Attendant",
+    "color": "W",
+    "mana": 1,
+    "type": "Creature — Human Cleric",
+    "img": "https://cards.scryfall.io/normal/front/3/2/3223c0ac-cc22-4886-8919-11273b477cc7.jpg?1783942003"
+   },
+   {
+    "name": "Spirited Companion",
+    "color": "W",
+    "mana": 2,
+    "type": "Enchantment Creature — Dog",
+    "img": "https://cards.scryfall.io/normal/front/9/9/99c27e8e-1a9b-4175-a7fb-c8224bc08e68.jpg?1783908788"
+   },
+   {
+    "name": "Wall of Omens",
+    "color": "W",
+    "mana": 2,
+    "type": "Creature — Wall",
+    "img": "https://cards.scryfall.io/normal/front/3/d/3d134bb2-17ec-4e65-976e-f06fa983f3fb.jpg?1783907116"
+   },
+   {
+    "name": "Suture Priest",
+    "color": "W",
+    "mana": 2,
+    "type": "Creature — Phyrexian Cleric",
+    "img": "https://cards.scryfall.io/normal/front/4/3/430b96aa-7bb0-4d2b-b265-9c4987db28a2.jpg?1783917176"
+   },
+   {
+    "name": "Cathar Commando",
+    "color": "W",
+    "mana": 2,
+    "type": "Creature — Human Soldier",
+    "img": "https://cards.scryfall.io/normal/front/7/c/7cd21530-ca72-4986-a0f2-142b9f23c413.jpg?1783908185"
+   },
+   {
+    "name": "Metastatic Evangel",
+    "color": "W",
+    "mana": 2,
+    "type": "Creature — Phyrexian Human Cleric",
+    "img": "https://cards.scryfall.io/normal/front/7/7/774e115a-c0dc-4901-9a1f-87754304e378.jpg?1783911299"
+   },
+   {
+    "name": "Grateful Apparition",
+    "color": "W",
+    "mana": 2,
+    "type": "Creature — Spirit",
+    "img": "https://cards.scryfall.io/normal/front/5/e/5e1cf888-dd41-4cc2-a16e-3414ef7a78ed.jpg?1783915449"
+   },
+   {
+    "name": "Helpful Hunter",
+    "color": "W",
+    "mana": 2,
+    "type": "Creature — Cat",
+    "img": "https://cards.scryfall.io/normal/front/1/b/1b9a0e91-80b5-428f-8f08-931d0631be14.jpg?1783909126"
+   },
+   {
+    "name": "Ajani's Pridemate",
+    "color": "W",
+    "mana": 2,
+    "type": "Creature — Cat Soldier",
+    "img": "https://cards.scryfall.io/normal/front/2/2/222c1a68-e34c-4103-b1be-17d4ceaef6ce.jpg?1783909088"
+   },
+   {
+    "name": "Hinterland Sanctifier",
+    "color": "W",
+    "mana": 1,
+    "type": "Creature — Rabbit Cleric",
+    "img": "https://cards.scryfall.io/normal/front/6/3/632df69e-6377-43d0-bba5-65518a320aa5.jpg?1783908887"
+   },
+   {
+    "name": "Youthful Valkyrie",
+    "color": "W",
+    "mana": 2,
+    "type": "Creature — Angel",
+    "img": "https://cards.scryfall.io/normal/front/9/d/9d795f79-c3a5-4ea1-a5cf-1ce73d6837b6.jpg?1783909083"
+   },
+   {
+    "name": "Alseid of Life's Bounty",
+    "color": "W",
+    "mana": 1,
+    "type": "Enchantment Creature — Nymph",
+    "img": "https://cards.scryfall.io/normal/front/3/6/36c8c075-9597-412e-9fc4-9d73b4405d12.jpg?1783931603"
+   },
+   {
+    "name": "Transcendent Envoy",
+    "color": "W",
+    "mana": 2,
+    "type": "Enchantment Creature — Griffin",
+    "img": "https://cards.scryfall.io/normal/front/3/6/363a88de-c9ae-41b8-a8d8-321a1b95a427.jpg?1783903796"
+   },
+   {
+    "name": "Selfless Savior",
+    "color": "W",
+    "mana": 1,
+    "type": "Creature — Dog",
+    "img": "https://cards.scryfall.io/normal/front/6/9/6911759c-7177-402c-a95a-f9f46efaf521.jpg?1783930734"
+   },
+   {
+    "name": "Lunarch Veteran // Luminous Phantom",
+    "color": "W",
+    "mana": 1,
+    "type": "Creature — Human Cleric // Creature — Spirit Cleric",
+    "img": "https://cards.scryfall.io/normal/front/4/3/438e3302-daf9-436b-8b08-24b3f33295f6.jpg?1783908183"
+   },
+   {
+    "name": "Healer's Hawk",
+    "color": "W",
+    "mana": 1,
+    "type": "Creature — Bird",
+    "img": "https://cards.scryfall.io/normal/front/0/6/069cfaa5-bba4-4503-b54e-b98fa9f0a0fc.jpg?1787563133"
+   },
+   {
+    "name": "Lifecreed Duo",
+    "color": "W",
+    "mana": 2,
+    "type": "Creature — Bat Bird",
+    "img": "https://cards.scryfall.io/normal/front/c/a/ca543405-5e12-48a0-9a77-082ac9bcb2f2.jpg?1783910861"
+   },
+   {
+    "name": "Whitemane Lion",
+    "color": "W",
+    "mana": 2,
+    "type": "Creature — Cat",
+    "img": "https://cards.scryfall.io/normal/front/a/3/a358def9-65a0-4741-896c-b2a8c8947768.jpg?1783918502"
+   },
+   {
+    "name": "Children of Korlis",
+    "color": "W",
+    "mana": 1,
+    "type": "Creature — Human Rebel Cleric",
+    "img": "https://cards.scryfall.io/normal/front/1/a/1a6cbece-f9d8-4c40-b72b-dfdb86430ff2.jpg?1783927881"
+   },
+   {
+    "name": "Hare Apparent",
+    "color": "W",
+    "mana": 2,
+    "type": "Creature — Rabbit Noble",
+    "img": "https://cards.scryfall.io/normal/front/9/f/9fc6f0e9-eb5f-4bc0-b3d7-756644b66d12.jpg?1783909127"
+   },
+   {
+    "name": "Coppercoat Vanguard",
+    "color": "W",
+    "mana": 2,
+    "type": "Creature — Human Soldier",
+    "img": "https://cards.scryfall.io/normal/front/d/7/d786f05d-78a2-41b6-a185-111e8c1b216b.jpg?1783916531"
+   },
+   {
+    "name": "Sentinel Sliver",
+    "color": "W",
+    "mana": 2,
+    "type": "Creature — Sliver",
+    "img": "https://cards.scryfall.io/normal/front/7/c/7cb2cc85-f4a6-47ad-b94e-f16534d02ae2.jpg?1783915447"
+   }
+  ],
+  "W:Spotremoval": [
+   {
+    "name": "Swords to Plowshares",
+    "color": "W",
+    "mana": 1,
+    "type": "Instant",
+    "img": "https://cards.scryfall.io/normal/front/f/7/f7e12477-d59f-442b-a678-1be746d0b7be.jpg?1789599810"
+   },
+   {
+    "name": "Path to Exile",
+    "color": "W",
+    "mana": 1,
+    "type": "Instant",
+    "img": "https://cards.scryfall.io/normal/front/2/2/22e08a78-55b7-46b0-bd1a-a51548fc1861.jpg?1789599789"
+   },
+   {
+    "name": "Generous Gift",
+    "color": "W",
+    "mana": 3,
+    "type": "Instant",
+    "img": "https://cards.scryfall.io/normal/front/f/c/fc70e127-ffc8-45ed-9ca3-7f9f926ac4d5.jpg?1783913897"
+   },
+   {
+    "name": "Stroke of Midnight",
+    "color": "W",
+    "mana": 3,
+    "type": "Instant",
+    "img": "https://cards.scryfall.io/normal/front/d/4/d42b9f9e-2df2-491e-b6ac-3b2bac8a8d8e.jpg?1789599799"
+   },
+   {
+    "name": "Witch Enchanter // Witch-Blessed Meadow",
+    "color": "W",
+    "mana": 4,
+    "type": "Creature — Human Warlock // Land",
+    "img": "https://cards.scryfall.io/normal/front/6/2/62061e7c-cf19-4f03-b8fa-2bdba62d6b0b.jpg?1783911236"
+   },
+   {
+    "name": "Dispatch",
+    "color": "W",
+    "mana": 1,
+    "type": "Instant",
+    "img": "https://cards.scryfall.io/normal/front/9/9/99d30a21-b003-4a17-a4c5-97811f230896.jpg?1783903251"
+   },
+   {
+    "name": "Darksteel Mutation",
+    "color": "W",
+    "mana": 2,
+    "type": "Enchantment — Aura",
+    "img": "https://cards.scryfall.io/normal/front/6/e/6e776a1e-266d-4b30-83da-be4721a55ed2.jpg?1783903810"
+   },
+   {
+    "name": "Disenchant",
+    "color": "W",
+    "mana": 2,
+    "type": "Instant",
+    "img": "https://cards.scryfall.io/normal/front/7/a/7ac43e16-8b14-46f2-877a-600ea918766b.jpg?1783908940"
+   },
+   {
+    "name": "Grasp of Fate",
+    "color": "W",
+    "mana": 3,
+    "type": "Enchantment",
+    "img": "https://cards.scryfall.io/normal/front/d/9/d983b297-e341-40fa-ba9b-b9f87eb25057.jpg?1783914933"
+   },
+   {
+    "name": "Requisition Raid",
+    "color": "W",
+    "mana": 1,
+    "type": "Sorcery",
+    "img": "https://cards.scryfall.io/normal/front/1/5/154e9ba9-0d0e-4b0e-acf2-f66a993cf3a2.jpg?1783911852"
+   },
+   {
+    "name": "Sheltered by Ghosts",
+    "color": "W",
+    "mana": 2,
+    "type": "Enchantment — Aura",
+    "img": "https://cards.scryfall.io/normal/front/8/e/8e8a5cfe-1b3f-4414-b9a4-078bdb4072a7.jpg?1783903800"
+   },
+   {
+    "name": "Cathar Commando",
+    "color": "W",
+    "mana": 2,
+    "type": "Creature — Human Soldier",
+    "img": "https://cards.scryfall.io/normal/front/7/c/7cd21530-ca72-4986-a0f2-142b9f23c413.jpg?1783908185"
+   },
+   {
+    "name": "Parting Gust",
+    "color": "W",
+    "mana": 2,
+    "type": "Instant",
+    "img": "https://cards.scryfall.io/normal/front/1/0/1086e826-94b8-4398-8a38-d8eacca56a43.jpg?1783910858"
+   },
+   {
+    "name": "Return to Dust",
+    "color": "W",
+    "mana": 4,
+    "type": "Instant",
+    "img": "https://cards.scryfall.io/normal/front/3/c/3c3745c2-5509-4d6b-8f49-5cb93374edea.jpg?1783909632"
+   },
+   {
+    "name": "Razorgrass Ambush // Razorgrass Field",
+    "color": "W",
+    "mana": 2,
+    "type": "Instant // Land",
+    "img": "https://cards.scryfall.io/normal/front/5/7/57065dca-f90e-4184-bbc4-95d726a4160b.jpg?1783911235"
+   },
+   {
+    "name": "Touch the Spirit Realm",
+    "color": "W",
+    "mana": 3,
+    "type": "Enchantment",
+    "img": "https://cards.scryfall.io/normal/front/e/1/e16ab44e-4257-4c0c-b705-8ac1e9c1d835.jpg?1783923911"
+   },
+   {
+    "name": "Aura of Silence",
+    "color": "W",
+    "mana": 3,
+    "type": "Enchantment",
+    "img": "https://cards.scryfall.io/normal/front/8/2/8223756e-6e63-455d-9e86-5608863b7643.jpg?1783938103"
+   },
+   {
+    "name": "Banishing Light",
+    "color": "W",
+    "mana": 3,
+    "type": "Enchantment",
+    "img": "https://cards.scryfall.io/normal/front/d/5/d53c7e49-745d-48ba-bc50-240472a4f039.jpg?1785497352"
+   },
+   {
+    "name": "Valorous Stance",
+    "color": "W",
+    "mana": 2,
+    "type": "Instant",
+    "img": "https://cards.scryfall.io/normal/front/f/7/f726d332-6961-403d-83f8-25c997f4dffc.jpg?1783903241"
+   },
+   {
+    "name": "Crib Swap",
+    "color": "W",
+    "mana": 3,
+    "type": "Kindred Instant — Shapeshifter",
+    "img": "https://cards.scryfall.io/normal/front/8/f/8f2fb3c6-af75-47a3-9f97-521872c32890.jpg?1783904510"
+   },
+   {
+    "name": "Kabira Takedown // Kabira Plateau",
+    "color": "W",
+    "mana": 2,
+    "type": "Instant // Land",
+    "img": "https://cards.scryfall.io/normal/front/3/6/366e9845-019d-47cc-adb8-8fbbaad35b6d.jpg?1783929423"
+   },
+   {
+    "name": "Thraben Charm",
+    "color": "W",
+    "mana": 2,
+    "type": "Instant",
+    "img": "https://cards.scryfall.io/normal/front/d/d/dd28a646-f38f-4cdf-948c-969cd979e5e6.jpg?1783911295"
+   },
+   {
+    "name": "Seal of Cleansing",
+    "color": "W",
+    "mana": 2,
+    "type": "Enchantment",
+    "img": "https://cards.scryfall.io/normal/front/2/2/22a6673b-1528-4e0f-b316-bd482c7ed8aa.jpg?1783913026"
+   },
+   {
+    "name": "White Auracite",
+    "color": "W",
+    "mana": 4,
+    "type": "Artifact",
+    "img": "https://cards.scryfall.io/normal/front/2/d/2df6f515-9d21-4769-b1c4-c219611bccbb.jpg?1783906641"
+   }
+  ],
+  "W:Massremoval": [
+   {
+    "name": "Slaughter the Strong",
+    "color": "W",
+    "mana": 3,
+    "type": "Sorcery",
+    "img": "https://cards.scryfall.io/normal/front/9/b/9b4a42d9-4568-414d-8caf-9a7c33073059.jpg?1783907119"
+   },
+   {
+    "name": "Dauntless Dismantler",
+    "color": "W",
+    "mana": 2,
+    "type": "Creature — Human Artificer",
+    "img": "https://cards.scryfall.io/normal/front/3/d/3d771631-0aab-4f09-b9a6-49b6b2d8d2aa.jpg?1783913815"
+   },
+   {
+    "name": "Fall of the First Civilization",
+    "color": "W",
+    "mana": 3,
+    "type": "Enchantment — Saga",
+    "img": "https://cards.scryfall.io/normal/front/8/5/85a8c84b-7d6c-4068-97b1-bc5dec46732c.jpg?1783910987"
+   },
+   {
+    "name": "Destined Confrontation",
+    "color": "W",
+    "mana": 4,
+    "type": "Sorcery",
+    "img": "https://cards.scryfall.io/normal/front/d/4/d4605cf7-03bc-4a7f-b50a-49b83b09b54d.jpg?1783905001"
+   },
+   {
+    "name": "Cleansing Meditation",
+    "color": "W",
+    "mana": 3,
+    "type": "Sorcery",
+    "img": "https://cards.scryfall.io/normal/front/f/d/fd6609ef-71af-4775-affc-34153700c556.jpg?1783945170"
+   },
+   {
+    "name": "Kirtar's Wrath",
+    "color": "W",
+    "mana": 6,
+    "type": "Sorcery",
+    "img": "https://cards.scryfall.io/normal/front/f/b/fbbbbbf7-eaae-462e-a8eb-7f6a97703600.jpg?1783915721"
+   },
+   {
+    "name": "Patrician's Scorn",
+    "color": "W",
+    "mana": 4,
+    "type": "Instant",
+    "img": "https://cards.scryfall.io/normal/front/4/e/4edfd70c-2923-4813-bf14-04194518163c.jpg?1783943123"
+   },
+   {
+    "name": "Paraselene",
+    "color": "W",
+    "mana": 3,
+    "type": "Sorcery",
+    "img": "https://cards.scryfall.io/normal/front/4/0/406380ab-2695-4084-99a5-f5560304f8cb.jpg?1783940989"
+   },
+   {
+    "name": "Cleanfall",
+    "color": "W",
+    "mana": 3,
+    "type": "Sorcery — Arcane",
+    "img": "https://cards.scryfall.io/normal/front/9/8/9897707f-9669-4d44-8607-cba569da73e0.jpg?1783944342"
+   },
+   {
+    "name": "Tempest of Light",
+    "color": "W",
+    "mana": 3,
+    "type": "Instant",
+    "img": "https://cards.scryfall.io/normal/front/d/8/d86e9c3f-c72d-4b7b-a2c2-5249fbf0990f.jpg?1783942397"
+   },
+   {
+    "name": "Nova Cleric",
+    "color": "W",
+    "mana": 1,
+    "type": "Creature — Human Cleric",
+    "img": "https://cards.scryfall.io/normal/front/b/2/b2048d84-b5e6-405c-9091-1997a0c4e1a5.jpg?1783945093"
+   },
+   {
+    "name": "Shrouded Shepherd // Cleave Shadows",
+    "color": "W",
+    "mana": 2,
+    "type": "Creature — Spirit Warrior // Sorcery — Adventure",
+    "img": "https://cards.scryfall.io/normal/front/a/b/ab03c342-2bf4-41bf-8bb8-472d978d238a.jpg?1783915061"
+   },
+   {
+    "name": "Choking Fumes",
+    "color": "W",
+    "mana": 3,
+    "type": "Instant",
+    "img": "https://cards.scryfall.io/normal/front/1/b/1b9af543-5273-4754-ab7d-75d0b632240f.jpg?1783941393"
+   },
+   {
+    "name": "Remove Enchantments",
+    "color": "W",
+    "mana": 1,
+    "type": "Instant",
+    "img": "https://cards.scryfall.io/normal/front/b/f/bf2e3a8a-b386-474d-b8e9-4c2d56a2b742.jpg?1783948081"
+   },
+   {
+    "name": "Tivadar's Crusade",
+    "color": "W",
+    "mana": 3,
+    "type": "Sorcery",
+    "img": "https://cards.scryfall.io/normal/front/8/b/8b6da540-6803-47e5-9af0-7ae8e2f84b6c.jpg?1783947945"
+   },
+   {
+    "name": "Holy Light",
+    "color": "W",
+    "mana": 3,
+    "type": "Instant",
+    "img": "https://cards.scryfall.io/normal/front/c/3/c3c8a850-bc99-4679-a316-45ecdea696b2.jpg?1783947948"
+   },
+   {
+    "name": "Rockcaster Platoon",
+    "color": "W",
+    "mana": 7,
+    "type": "Creature — Rhino Soldier",
+    "img": "https://cards.scryfall.io/normal/front/4/a/4ab62812-acc5-4b4b-97d3-106e399d69da.jpg?1783942580"
+   }
+  ],
+  "W:Große Kreatur": [
+   {
+    "name": "Angel of the Ruins",
+    "color": "W",
+    "mana": 7,
+    "type": "Artifact Creature — Angel",
+    "img": "https://cards.scryfall.io/normal/front/2/6/2647b5ac-1cd1-4069-a8df-2cd291a527b4.jpg?1783911218"
+   },
+   {
+    "name": "Starfield Shepherd",
+    "color": "W",
+    "mana": 5,
+    "type": "Creature — Angel",
+    "img": "https://cards.scryfall.io/normal/front/1/2/1226e575-aa78-4c68-be1d-6e5c2dc6315b.jpg?1783905988"
+   },
+   {
+    "name": "Reverent Hoplite",
+    "color": "W",
+    "mana": 5,
+    "type": "Creature — Human Soldier",
+    "img": "https://cards.scryfall.io/normal/front/5/4/54153b9c-483e-4e5c-a1ab-b1c8a7a657d4.jpg?1783931590"
+   },
+   {
+    "name": "Shattered Angel",
+    "color": "W",
+    "mana": 5,
+    "type": "Creature — Phyrexian Angel",
+    "img": "https://cards.scryfall.io/normal/front/5/8/58e4fb9b-76bc-4daf-b0a3-4bf62757902d.jpg?1783917177"
+   },
+   {
+    "name": "Eagles of the North",
+    "color": "W",
+    "mana": 6,
+    "type": "Creature — Bird Soldier",
+    "img": "https://cards.scryfall.io/normal/front/0/6/068a5bf7-6faf-41d5-924d-cdf387c1a193.jpg?1785497365"
+   },
+   {
+    "name": "Constricting Sliver",
+    "color": "W",
+    "mana": 6,
+    "type": "Creature — Sliver",
+    "img": "https://cards.scryfall.io/normal/front/6/f/6f7d8e62-9bc0-4064-81c5-919c076de086.jpg?1783915453"
+   },
+   {
+    "name": "Evangel of Heliod",
+    "color": "W",
+    "mana": 6,
+    "type": "Creature — Human Cleric",
+    "img": "https://cards.scryfall.io/normal/front/c/c/ccc00c82-7c2a-4699-8058-e57f690ece96.jpg?1783928332"
+   },
+   {
+    "name": "Bellowing Aegisaur",
+    "color": "W",
+    "mana": 6,
+    "type": "Creature — Dinosaur",
+    "img": "https://cards.scryfall.io/normal/front/f/8/f81607f4-d1cc-41a0-97eb-0c23133cfb6c.jpg?1783913897"
+   },
+   {
+    "name": "Herald of the Host",
+    "color": "W",
+    "mana": 5,
+    "type": "Creature — Angel",
+    "img": "https://cards.scryfall.io/normal/front/e/8/e8d57d75-275d-45c8-85f4-aab230af35b2.jpg?1783915721"
+   },
+   {
+    "name": "Elite Scaleguard",
+    "color": "W",
+    "mana": 5,
+    "type": "Creature — Human Soldier",
+    "img": "https://cards.scryfall.io/normal/front/d/0/d0ca5bcc-f49f-4370-9f95-031836bb771b.jpg?1783915724"
+   },
+   {
+    "name": "Subjugator Angel",
+    "color": "W",
+    "mana": 6,
+    "type": "Creature — Angel",
+    "img": "https://cards.scryfall.io/normal/front/b/b/bb89585f-0c68-42e6-8115-07d5752f6c1c.jpg?1783908173"
+   },
+   {
+    "name": "Serra Angel",
+    "color": "W",
+    "mana": 5,
+    "type": "Creature — Angel",
+    "img": "https://cards.scryfall.io/normal/front/b/8/b8c5e74c-96e7-4a1f-93b7-14d776fe4b2d.jpg?1787563091"
+   },
+   {
+    "name": "Ward Sliver",
+    "color": "W",
+    "mana": 5,
+    "type": "Creature — Sliver",
+    "img": "https://cards.scryfall.io/normal/front/e/2/e264369a-ab81-4938-9fa6-7c3e069442f4.jpg?1783944925"
+   },
+   {
+    "name": "Githzerai Monk",
+    "color": "W",
+    "mana": 5,
+    "type": "Creature — Gith Monk",
+    "img": "https://cards.scryfall.io/normal/front/4/3/43a088ea-c397-4bdd-8779-59561ff73ec2.jpg?1783922814"
+   },
+   {
+    "name": "Sensor Splicer",
+    "color": "W",
+    "mana": 5,
+    "type": "Creature — Phyrexian Artificer",
+    "img": "https://cards.scryfall.io/normal/front/2/d/2d308c11-cc8d-4fa6-bbe1-357b164733ad.jpg?1783921927"
+   },
+   {
+    "name": "Basilica Shepherd",
+    "color": "W",
+    "mana": 5,
+    "type": "Creature — Phyrexian Angel",
+    "img": "https://cards.scryfall.io/normal/front/8/1/81ef3cfa-63e6-4450-af65-da7f05d13cf3.jpg?1783918086"
+   },
+   {
+    "name": "Pegasus Guardian // Rescue the Foal",
+    "color": "W",
+    "mana": 6,
+    "type": "Creature — Pegasus // Instant — Adventure",
+    "img": "https://cards.scryfall.io/normal/front/1/d/1d958ec3-1ddc-4622-9089-cbe5b3b47c90.jpg?1783922804"
+   },
+   {
+    "name": "Valiant Changeling",
+    "color": "W",
+    "mana": 7,
+    "type": "Creature — Shapeshifter",
+    "img": "https://cards.scryfall.io/normal/front/0/1/014fbb81-5d54-4f8f-8c91-071521b9cd33.jpg?1783922478"
+   },
+   {
+    "name": "Essence of Antiquity",
+    "color": "W",
+    "mana": 5,
+    "type": "Artifact Creature — Golem",
+    "img": "https://cards.scryfall.io/normal/front/a/e/aee2945d-bf6d-4328-a482-df24c2973b56.jpg?1783912926"
+   },
+   {
+    "name": "Bounding Felidar",
+    "color": "W",
+    "mana": 6,
+    "type": "Creature — Cat Beast Mount",
+    "img": "https://cards.scryfall.io/normal/front/8/9/8925279f-c16a-43b4-b791-ce450157275b.jpg?1783911859"
+   },
+   {
+    "name": "Rambunctious Mutt",
+    "color": "W",
+    "mana": 5,
+    "type": "Creature — Dog",
+    "img": "https://cards.scryfall.io/normal/front/3/f/3f602ecc-c264-4f3e-adeb-d0186668653e.jpg?1783930737"
+   },
+   {
+    "name": "Crystal Dragon // Rob the Hoard",
+    "color": "W",
+    "mana": 6,
+    "type": "Creature — Dragon // Sorcery — Adventure",
+    "img": "https://cards.scryfall.io/normal/front/3/8/384ec8b7-472e-4026-9632-349ab9df2b27.jpg?1783922817"
+   },
+   {
+    "name": "Lionheart Glimmer",
+    "color": "W",
+    "mana": 5,
+    "type": "Enchantment Creature — Cat Glimmer",
+    "img": "https://cards.scryfall.io/normal/front/4/8/483e1c6f-331c-45f1-bf5d-9b9742aa8903.jpg?1783909508"
+   },
+   {
+    "name": "Wispweaver Angel",
+    "color": "W",
+    "mana": 6,
+    "type": "Creature — Angel",
+    "img": "https://cards.scryfall.io/normal/front/5/7/57300d02-faad-43b2-afa9-023d1c3a0901.jpg?1783937225"
+   }
+  ],
+  "U:Günstige Kreatur": [
+   {
+    "name": "Etherium Sculptor",
+    "color": "U",
+    "mana": 2,
+    "type": "Artifact Creature — Vedalken Artificer",
+    "img": "https://cards.scryfall.io/normal/front/b/0/b0556f20-1ea8-4ab5-9a09-dec9959f017b.jpg?1783906043"
+   },
+   {
+    "name": "Thrummingbird",
+    "color": "U",
+    "mana": 2,
+    "type": "Creature — Phyrexian Bird Horror",
+    "img": "https://cards.scryfall.io/normal/front/f/1/f10db847-6598-49a5-8f10-67afd5187d32.jpg?1783906041"
+   },
+   {
+    "name": "Siren Stormtamer",
+    "color": "U",
+    "mana": 1,
+    "type": "Creature — Siren Pirate Wizard",
+    "img": "https://cards.scryfall.io/normal/front/0/7/073c301e-5bb6-49fa-bf61-2f662030540f.jpg?1783913883"
+   },
+   {
+    "name": "Ruin Crab",
+    "color": "U",
+    "mana": 1,
+    "type": "Creature — Crab",
+    "img": "https://cards.scryfall.io/normal/front/7/3/738ce273-c938-42d2-83b2-c4f5f4000b0b.jpg?1783929390"
+   },
+   {
+    "name": "Hedron Crab",
+    "color": "U",
+    "mana": 1,
+    "type": "Creature — Crab",
+    "img": "https://cards.scryfall.io/normal/front/d/1/d109b70e-862f-4d8a-8b40-ef6dc904868f.jpg?1783907106"
+   },
+   {
+    "name": "Cloud of Faeries",
+    "color": "U",
+    "mana": 2,
+    "type": "Creature — Faerie",
+    "img": "https://cards.scryfall.io/normal/front/0/3/03aff125-8962-4a0a-a2b4-e5d693b75400.jpg?1783917172"
+   },
+   {
+    "name": "Slither Blade",
+    "color": "U",
+    "mana": 1,
+    "type": "Creature — Snake Rogue",
+    "img": "https://cards.scryfall.io/normal/front/8/5/859e5ca5-c184-47ee-a2ea-8075847f46d9.jpg?1783911937"
+   },
+   {
+    "name": "Spectral Sailor",
+    "color": "U",
+    "mana": 1,
+    "type": "Creature — Spirit Pirate",
+    "img": "https://cards.scryfall.io/normal/front/5/e/5ef30b6c-0806-4bf6-9a84-c2aea8d84cf1.jpg?1787563009"
+   },
+   {
+    "name": "Triton Shorestalker",
+    "color": "U",
+    "mana": 1,
+    "type": "Creature — Merfolk Rogue",
+    "img": "https://cards.scryfall.io/normal/front/5/1/511bff25-3213-42c4-8abd-9eda49f8dc96.jpg?1783911934"
+   },
+   {
+    "name": "Faerie Seer",
+    "color": "U",
+    "mana": 1,
+    "type": "Creature — Faerie Wizard",
+    "img": "https://cards.scryfall.io/normal/front/f/0/f0b96dc7-d046-4b64-b3a8-8bf5ac7c8f9b.jpg?1783908836"
+   },
+   {
+    "name": "Mischievous Mystic",
+    "color": "U",
+    "mana": 2,
+    "type": "Creature — Human Wizard",
+    "img": "https://cards.scryfall.io/normal/front/2/0/20d89cec-528b-4b2a-87db-e11ce0000622.jpg?1783909116"
+   },
+   {
+    "name": "Invisible Stalker",
+    "color": "U",
+    "mana": 2,
+    "type": "Creature — Human Rogue",
+    "img": "https://cards.scryfall.io/normal/front/1/4/14d265aa-c1d8-4faa-b282-5c273ab725fd.jpg?1783929486"
+   },
+   {
+    "name": "Mist-Cloaked Herald",
+    "color": "U",
+    "mana": 1,
+    "type": "Creature — Merfolk Warrior",
+    "img": "https://cards.scryfall.io/normal/front/1/e/1e19ed76-26fe-4e39-8d65-959ae5675d5e.jpg?1783903025"
+   },
+   {
+    "name": "Fog Bank",
+    "color": "U",
+    "mana": 2,
+    "type": "Creature — Wall",
+    "img": "https://cards.scryfall.io/normal/front/1/8/18748b1d-4161-482c-a726-8762b4c1819c.jpg?1783908934"
+   },
+   {
+    "name": "Shoreline Looter",
+    "color": "U",
+    "mana": 2,
+    "type": "Creature — Rat Rogue",
+    "img": "https://cards.scryfall.io/normal/front/d/5/d5bf8cf0-419a-4dc9-9342-aad55c1af05a.jpg?1783910842"
+   },
+   {
+    "name": "Stonybrook Banneret",
+    "color": "U",
+    "mana": 2,
+    "type": "Creature — Merfolk Wizard",
+    "img": "https://cards.scryfall.io/normal/front/1/b/1b3bc8fd-97bd-4383-9ce4-8cfe7a6c1e62.jpg?1783913881"
+   },
+   {
+    "name": "Blighted Agent",
+    "color": "U",
+    "mana": 2,
+    "type": "Creature — Phyrexian Human Rogue",
+    "img": "https://cards.scryfall.io/normal/front/c/d/cddaebde-a060-4510-8c97-68432d931987.jpg?1783941323"
+   },
+   {
+    "name": "Spellstutter Sprite",
+    "color": "U",
+    "mana": 2,
+    "type": "Creature — Faerie Wizard",
+    "img": "https://cards.scryfall.io/normal/front/3/8/3899605d-2203-4ab6-9ff5-69490382eea4.jpg?1783939994"
+   },
+   {
+    "name": "Moon-Circuit Hacker",
+    "color": "U",
+    "mana": 2,
+    "type": "Enchantment Creature — Human Ninja",
+    "img": "https://cards.scryfall.io/normal/front/6/7/670760bf-1fed-4e99-91ae-8dac8ade16dd.jpg?1783908765"
+   },
+   {
+    "name": "Diffusion Sliver",
+    "color": "U",
+    "mana": 2,
+    "type": "Creature — Sliver",
+    "img": "https://cards.scryfall.io/normal/front/f/5/f5994259-8d16-4f12-b528-1821005f79af.jpg?1783915442"
+   },
+   {
+    "name": "Plumecreed Escort",
+    "color": "U",
+    "mana": 2,
+    "type": "Creature — Bird Scout",
+    "img": "https://cards.scryfall.io/normal/front/f/7/f71320ed-2f30-49ce-bcb0-19aebba3f0e8.jpg?1783910845"
+   },
+   {
+    "name": "Merfolk Looter",
+    "color": "U",
+    "mana": 2,
+    "type": "Creature — Merfolk Rogue",
+    "img": "https://cards.scryfall.io/normal/front/6/d/6d740928-bf61-4420-a403-63097538b97d.jpg?1783926224"
+   },
+   {
+    "name": "Mothdust Changeling",
+    "color": "U",
+    "mana": 1,
+    "type": "Creature — Shapeshifter",
+    "img": "https://cards.scryfall.io/normal/front/1/8/18acffb1-c1e8-4729-a350-64823b2f9d29.jpg?1783939996"
+   },
+   {
+    "name": "Deranged Assistant",
+    "color": "U",
+    "mana": 2,
+    "type": "Creature — Human Wizard",
+    "img": "https://cards.scryfall.io/normal/front/3/9/3960ed42-b3e7-4464-b345-1b9b22719efc.jpg?1783908164"
+   }
+  ],
+  "U:Card Draw": [
+   {
+    "name": "Rhystic Study",
+    "color": "U",
+    "mana": 3,
+    "type": "Enchantment",
+    "img": "https://cards.scryfall.io/normal/front/3/3/3394cefd-a3c6-4917-8f46-234e441ecfb6.jpg?1783945789"
+   },
+   {
+    "name": "Arcane Denial",
+    "color": "U",
+    "mana": 2,
+    "type": "Instant",
+    "img": "https://cards.scryfall.io/normal/front/5/e/5eb843ef-b223-40d0-a461-54b16d188d0e.jpg?1783903242"
+   },
+   {
+    "name": "Brainstorm",
+    "color": "U",
+    "mana": 1,
+    "type": "Instant",
+    "img": "https://cards.scryfall.io/normal/front/e/c/ec7d6864-7b6b-4f74-8474-9b9ec96b1d33.jpg?1789599806"
+   },
+   {
+    "name": "Mystic Remora",
+    "color": "U",
+    "mana": 1,
+    "type": "Enchantment",
+    "img": "https://cards.scryfall.io/normal/front/5/8/58e93dff-b774-4765-b7bd-d3957e42ff4a.jpg?1783947511"
+   },
+   {
+    "name": "Ponder",
+    "color": "U",
+    "mana": 1,
+    "type": "Sorcery",
+    "img": "https://cards.scryfall.io/normal/front/d/c/dc69f960-68ba-4315-8146-6a7a82047503.jpg?1783907102"
+   },
+   {
+    "name": "Preordain",
+    "color": "U",
+    "mana": 1,
+    "type": "Sorcery",
+    "img": "https://cards.scryfall.io/normal/front/d/d/dd29a0e5-c1de-4e8a-8866-715e9f9cde1f.jpg?1783907099"
+   },
+   {
+    "name": "Opt",
+    "color": "U",
+    "mana": 1,
+    "type": "Instant",
+    "img": "https://cards.scryfall.io/normal/front/b/b/bbc99a51-1501-4525-a3cc-f48249b64bed.jpg?1783907102"
+   },
+   {
+    "name": "Consider",
+    "color": "U",
+    "mana": 1,
+    "type": "Instant",
+    "img": "https://cards.scryfall.io/normal/front/4/f/4f28e706-c488-4525-ad8a-977a5fa77f80.jpg?1783904806"
+   },
+   {
+    "name": "Curiosity",
+    "color": "U",
+    "mana": 1,
+    "type": "Enchantment — Aura",
+    "img": "https://cards.scryfall.io/normal/front/c/5/c5a0be10-c20f-4ac0-89a5-1770ecf48aad.jpg?1783930457"
+   },
+   {
+    "name": "Wizard Class",
+    "color": "U",
+    "mana": 1,
+    "type": "Enchantment — Class",
+    "img": "https://cards.scryfall.io/normal/front/d/1/d1f629fb-b097-4240-8560-ef47f5678f48.jpg?1783926504"
+   },
+   {
+    "name": "Distant Melody",
+    "color": "U",
+    "mana": 4,
+    "type": "Sorcery",
+    "img": "https://cards.scryfall.io/normal/front/f/1/f1d7e8c9-0936-47eb-8996-309e7a7edcad.jpg?1783911526"
+   },
+   {
+    "name": "Thoughtcast",
+    "color": "U",
+    "mana": 5,
+    "type": "Sorcery",
+    "img": "https://cards.scryfall.io/normal/front/3/1/3109aefc-7ca5-4329-ba70-75a4e8466a46.jpg?1783908749"
+   },
+   {
+    "name": "Reconnaissance Mission",
+    "color": "U",
+    "mana": 4,
+    "type": "Enchantment",
+    "img": "https://cards.scryfall.io/normal/front/9/f/9fdd83d4-b473-498f-b45e-174f025e1259.jpg?1783903238"
+   },
+   {
+    "name": "Serum Visions",
+    "color": "U",
+    "mana": 1,
+    "type": "Sorcery",
+    "img": "https://cards.scryfall.io/normal/front/5/b/5b75eb6b-d76c-4b92-b042-13493f9ef164.jpg?1783911938"
+   },
+   {
+    "name": "Tezzeret's Gambit",
+    "color": "U",
+    "mana": 4,
+    "type": "Sorcery",
+    "img": "https://cards.scryfall.io/normal/front/2/9/29ad5bb3-927d-41d0-a000-3826ea117e52.jpg?1783906052"
+   },
+   {
+    "name": "Brainsurge",
+    "color": "U",
+    "mana": 3,
+    "type": "Instant",
+    "img": "https://cards.scryfall.io/normal/front/2/d/2dc20172-4cf0-4ada-a4f3-4ef951cb8207.jpg?1789599807"
+   },
+   {
+    "name": "Lórien Revealed",
+    "color": "U",
+    "mana": 5,
+    "type": "Sorcery",
+    "img": "https://cards.scryfall.io/normal/front/2/0/209204c7-aae5-4768-91b8-89c8c4d4a97f.jpg?1785497454"
+   },
+   {
+    "name": "Enter the Enigma",
+    "color": "U",
+    "mana": 1,
+    "type": "Sorcery",
+    "img": "https://cards.scryfall.io/normal/front/c/f/cf5479c7-9e46-4a57-abe7-8cc670de89e4.jpg?1783909497"
+   },
+   {
+    "name": "Ominous Seas",
+    "color": "U",
+    "mana": 2,
+    "type": "Enchantment",
+    "img": "https://cards.scryfall.io/normal/front/c/e/ce8965f2-756a-4461-a643-db024a11c2de.jpg?1783931072"
+   },
+   {
+    "name": "Deep Analysis",
+    "color": "U",
+    "mana": 4,
+    "type": "Sorcery",
+    "img": "https://cards.scryfall.io/normal/front/1/a/1a297bae-f259-4fc7-b76a-285f972d69e3.jpg?1783903240"
+   },
+   {
+    "name": "Coastal Piracy",
+    "color": "U",
+    "mana": 4,
+    "type": "Enchantment",
+    "img": "https://cards.scryfall.io/normal/front/3/c/3c3d9916-76c4-425a-a215-6226d0921f0b.jpg?1783904806"
+   },
+   {
+    "name": "Ophidian Eye",
+    "color": "U",
+    "mana": 3,
+    "type": "Enchantment — Aura",
+    "img": "https://cards.scryfall.io/normal/front/2/6/26836ff5-b3c3-4b10-af1e-df3658781cb2.jpg?1783943242"
+   },
+   {
+    "name": "Thought Scour",
+    "color": "U",
+    "mana": 1,
+    "type": "Instant",
+    "img": "https://cards.scryfall.io/normal/front/4/a/4afee6b3-55a4-44e5-b08c-85e0c813cd09.jpg?1783921909"
+   },
+   {
+    "name": "Thirst for Knowledge",
+    "color": "U",
+    "mana": 3,
+    "type": "Instant",
+    "img": "https://cards.scryfall.io/normal/front/5/f/5f4f77e5-0019-4a5f-bae6-136121946929.jpg?1783902949"
+   }
+  ],
+  "U:Counterspell": [
+   {
+    "name": "Counterspell",
+    "color": "U",
+    "mana": 2,
+    "type": "Instant",
+    "img": "https://cards.scryfall.io/normal/front/4/f/4f616706-ec97-4923-bb1e-11a69fbaa1f8.jpg?1783909630"
+   },
+   {
+    "name": "An Offer You Can't Refuse",
+    "color": "U",
+    "mana": 1,
+    "type": "Instant",
+    "img": "https://cards.scryfall.io/normal/front/a/8/a829747f-cf9b-4d81-ba66-9f0630ed4565.jpg?1783909078"
+   },
+   {
+    "name": "Arcane Denial",
+    "color": "U",
+    "mana": 2,
+    "type": "Instant",
+    "img": "https://cards.scryfall.io/normal/front/5/e/5eb843ef-b223-40d0-a461-54b16d188d0e.jpg?1783903242"
+   },
+   {
+    "name": "Negate",
+    "color": "U",
+    "mana": 2,
+    "type": "Instant",
+    "img": "https://cards.scryfall.io/normal/front/5/2/52d58fe4-6070-4022-9cd7-c35a11b44525.jpg?1783904112"
+   },
+   {
+    "name": "Sink into Stupor // Soporific Springs",
+    "color": "U",
+    "mana": 3,
+    "type": "Instant // Land",
+    "img": "https://cards.scryfall.io/normal/front/5/3/5358b87a-1a29-426d-b165-40c97da2c14d.jpg?1783911236"
+   },
+   {
+    "name": "Force of Will",
+    "color": "U",
+    "mana": 5,
+    "type": "Instant",
+    "img": "https://cards.scryfall.io/normal/front/9/a/9a879b60-4381-447d-8a5a-8e0b6a1d49ca.jpg?1783947196"
+   },
+   {
+    "name": "Muddle the Mixture",
+    "color": "U",
+    "mana": 2,
+    "type": "Instant",
+    "img": "https://cards.scryfall.io/normal/front/e/6/e69d760c-48fb-4e7f-8611-547b0c22928c.jpg?1783913334"
+   },
+   {
+    "name": "Spell Pierce",
+    "color": "U",
+    "mana": 1,
+    "type": "Instant",
+    "img": "https://cards.scryfall.io/normal/front/8/d/8dd4374f-0301-4b2e-bc99-2cd19568cb3b.jpg?1783907902"
+   },
+   {
+    "name": "Dispel",
+    "color": "U",
+    "mana": 1,
+    "type": "Instant",
+    "img": "https://cards.scryfall.io/normal/front/b/c/bceab6b3-6b64-4964-a501-ce806a6c13ad.jpg?1783938209"
+   },
+   {
+    "name": "Rewind",
+    "color": "U",
+    "mana": 4,
+    "type": "Instant",
+    "img": "https://cards.scryfall.io/normal/front/b/8/b832abcc-9ffd-47bf-827a-01b303c610ee.jpg?1783930724"
+   },
+   {
+    "name": "Unwind",
+    "color": "U",
+    "mana": 3,
+    "type": "Instant",
+    "img": "https://cards.scryfall.io/normal/front/9/7/97da6607-9131-4f8b-8af3-63439a59b78b.jpg?1783935018"
+   },
+   {
+    "name": "Siren Stormtamer",
+    "color": "U",
+    "mana": 1,
+    "type": "Creature — Siren Pirate Wizard",
+    "img": "https://cards.scryfall.io/normal/front/0/7/073c301e-5bb6-49fa-bf61-2f662030540f.jpg?1783913883"
+   },
+   {
+    "name": "Long River's Pull",
+    "color": "U",
+    "mana": 2,
+    "type": "Instant",
+    "img": "https://cards.scryfall.io/normal/front/1/c/1c81d0fa-81a1-4f9b-a5fd-5a648fd01dea.jpg?1783910847"
+   },
+   {
+    "name": "Stubborn Denial",
+    "color": "U",
+    "mana": 1,
+    "type": "Instant",
+    "img": "https://cards.scryfall.io/normal/front/6/f/6f8626c4-306f-4e9d-8840-2bb73fe87e87.jpg?1783939084"
+   },
+   {
+    "name": "Mana Leak",
+    "color": "U",
+    "mana": 2,
+    "type": "Instant",
+    "img": "https://cards.scryfall.io/normal/front/1/7/179236d9-6fe2-4db6-bdfb-f851e8d531a2.jpg?1783921915"
+   },
+   {
+    "name": "Refute",
+    "color": "U",
+    "mana": 3,
+    "type": "Instant",
+    "img": "https://cards.scryfall.io/normal/front/b/3/b3ef9271-f16e-4912-9e92-75c3777b4102.jpg?1785981177"
+   },
+   {
+    "name": "Cancel",
+    "color": "U",
+    "mana": 3,
+    "type": "Instant",
+    "img": "https://cards.scryfall.io/normal/front/4/7/475bff39-220a-4490-9c2e-d311e306a6db.jpg?1783908966"
+   },
+   {
+    "name": "Disdainful Stroke",
+    "color": "U",
+    "mana": 2,
+    "type": "Instant",
+    "img": "https://cards.scryfall.io/normal/front/5/8/588c6217-c460-417e-98bf-de5475780baf.jpg?1783915121"
+   },
+   {
+    "name": "Delay",
+    "color": "U",
+    "mana": 2,
+    "type": "Instant",
+    "img": "https://cards.scryfall.io/normal/front/3/9/3906d538-f1ca-4799-b91c-2e0d2934f241.jpg?1783927858"
+   },
+   {
+    "name": "Essence Scatter",
+    "color": "U",
+    "mana": 2,
+    "type": "Instant",
+    "img": "https://cards.scryfall.io/normal/front/3/2/32840097-0531-4c43-b6a8-e76c17420b04.jpg?1783903696"
+   },
+   {
+    "name": "Jwari Disruption // Jwari Ruins",
+    "color": "U",
+    "mana": 2,
+    "type": "Instant // Land",
+    "img": "https://cards.scryfall.io/normal/front/3/0/301750a7-d1fd-435e-bfa8-9d2fb22ad627.jpg?1783929400"
+   },
+   {
+    "name": "Daze",
+    "color": "U",
+    "mana": 2,
+    "type": "Instant",
+    "img": "https://cards.scryfall.io/normal/front/f/0/f05e9a3e-8a35-4687-85cb-e31b3927a5e2.jpg?1783937617"
+   },
+   {
+    "name": "Wash Away",
+    "color": "U",
+    "mana": 1,
+    "type": "Instant",
+    "img": "https://cards.scryfall.io/normal/front/4/3/43411ade-be80-4535-8baa-7055e78496df.jpg?1783924878"
+   },
+   {
+    "name": "Miscast",
+    "color": "U",
+    "mana": 1,
+    "type": "Instant",
+    "img": "https://cards.scryfall.io/normal/front/0/3/033afbd5-9937-4957-98ba-48e469a490bb.jpg?1783930726"
+   }
+  ],
+  "U:Große Kreatur": [
+   {
+    "name": "Mulldrifter",
+    "color": "U",
+    "mana": 5,
+    "type": "Creature — Elemental",
+    "img": "https://cards.scryfall.io/normal/front/3/d/3de308cc-14ac-407e-99e7-568572ecd0e7.jpg?1783904564"
+   },
+   {
+    "name": "Peregrine Drake",
+    "color": "U",
+    "mana": 5,
+    "type": "Creature — Drake",
+    "img": "https://cards.scryfall.io/normal/front/6/1/611c8fa2-b53f-483b-9efa-759ac59dc30f.jpg?1783918487"
+   },
+   {
+    "name": "Junk Winder",
+    "color": "U",
+    "mana": 7,
+    "type": "Creature — Serpent",
+    "img": "https://cards.scryfall.io/normal/front/1/c/1c1acd61-efc9-4fd3-86ec-b5cbd43c0b08.jpg?1783913015"
+   },
+   {
+    "name": "Archetype of Imagination",
+    "color": "U",
+    "mana": 6,
+    "type": "Enchantment Creature — Human Wizard",
+    "img": "https://cards.scryfall.io/normal/front/2/0/204972f7-8111-4e7d-97c4-53bcdc222230.jpg?1783909628"
+   },
+   {
+    "name": "Omni-Changeling",
+    "color": "U",
+    "mana": 5,
+    "type": "Creature — Shapeshifter",
+    "img": "https://cards.scryfall.io/normal/front/f/2/f29ce8f9-42a3-43fa-8197-666cc26e2c76.jpg?1783904485"
+   },
+   {
+    "name": "Summon: Shiva",
+    "color": "U",
+    "mana": 5,
+    "type": "Enchantment Creature — Saga Elemental",
+    "img": "https://cards.scryfall.io/normal/front/a/8/a80511f8-7cb1-4974-afde-8a5cebe13ad7.jpg?1783906628"
+   },
+   {
+    "name": "Eternal Skylord",
+    "color": "U",
+    "mana": 5,
+    "type": "Creature — Zombie Wizard",
+    "img": "https://cards.scryfall.io/normal/front/d/4/d48d37d2-d776-41b4-9d20-7d2f5c51f814.jpg?1783925345"
+   },
+   {
+    "name": "Grappling Kraken",
+    "color": "U",
+    "mana": 6,
+    "type": "Creature — Kraken",
+    "img": "https://cards.scryfall.io/normal/front/d/1/d1f5cab3-3fc0-448d-8252-cd55abf5b596.jpg?1783909118"
+   },
+   {
+    "name": "Sapphire Dragon // Psionic Pulse",
+    "color": "U",
+    "mana": 7,
+    "type": "Creature — Dragon // Instant — Adventure",
+    "img": "https://cards.scryfall.io/normal/front/c/0/c0deb9ea-a0d4-4c3f-888e-abd1995cf2b3.jpg?1783922779"
+   },
+   {
+    "name": "Chakram Retriever",
+    "color": "U",
+    "mana": 5,
+    "type": "Creature — Elemental Dog",
+    "img": "https://cards.scryfall.io/normal/front/b/5/b57d518c-21bb-4451-8248-9ee838460c09.jpg?1783934874"
+   },
+   {
+    "name": "Star Whale",
+    "color": "U",
+    "mana": 8,
+    "type": "Creature — Alien Whale",
+    "img": "https://cards.scryfall.io/normal/front/8/2/82dca4c3-efd6-4b6b-ac49-5a916135a592.jpg?1783914668"
+   },
+   {
+    "name": "Body Double",
+    "color": "U",
+    "mana": 5,
+    "type": "Creature — Shapeshifter",
+    "img": "https://cards.scryfall.io/normal/front/6/d/6d434b49-c3e8-4b4d-b573-c144ba78e98b.jpg?1783915705"
+   },
+   {
+    "name": "Whirlwing Stormbrood // Dynamic Soar",
+    "color": "U",
+    "mana": 5,
+    "type": "Creature — Dragon // Sorcery — Omen",
+    "img": "https://cards.scryfall.io/normal/front/5/6/56a25eb1-bdb8-4f86-8d9a-3055ad1b2a13.jpg?1783907291"
+   },
+   {
+    "name": "Sword Coast Serpent // Capsizing Wave",
+    "color": "U",
+    "mana": 7,
+    "type": "Creature — Serpent Dragon // Instant — Adventure",
+    "img": "https://cards.scryfall.io/normal/front/0/b/0bbfb7ae-9a32-428d-903c-99d0d8669b8d.jpg?1783922774"
+   },
+   {
+    "name": "Mnemonic Wall",
+    "color": "U",
+    "mana": 5,
+    "type": "Creature — Wall",
+    "img": "https://cards.scryfall.io/normal/front/a/3/a3e6784b-78e8-4f0b-8d27-d49c7cea9252.jpg?1783935545"
+   },
+   {
+    "name": "Dreamtail Heron",
+    "color": "U",
+    "mana": 5,
+    "type": "Creature — Elemental Bird",
+    "img": "https://cards.scryfall.io/normal/front/c/a/ca777d40-736a-4cd6-85c4-5afd52f2fadd.jpg?1783931077"
+   },
+   {
+    "name": "Pouncing Shoreshark",
+    "color": "U",
+    "mana": 5,
+    "type": "Creature — Shark Beast",
+    "img": "https://cards.scryfall.io/normal/front/c/8/c859b339-b55b-41fe-948c-27502e3b3ea8.jpg?1783931070"
+   },
+   {
+    "name": "Mirrorshell Crab",
+    "color": "U",
+    "mana": 7,
+    "type": "Artifact Creature — Crab",
+    "img": "https://cards.scryfall.io/normal/front/0/3/0394c8df-2e8a-4477-93b7-569934d7b936.jpg?1783923900"
+   },
+   {
+    "name": "Shipwreck Dowser",
+    "color": "U",
+    "mana": 5,
+    "type": "Creature — Merfolk Wizard",
+    "img": "https://cards.scryfall.io/normal/front/1/f/1f20fe3d-792a-4030-a25c-e81b48b2bcb4.jpg?1783908932"
+   },
+   {
+    "name": "Daring Waverider",
+    "color": "U",
+    "mana": 6,
+    "type": "Creature — Otter Wizard",
+    "img": "https://cards.scryfall.io/normal/front/1/9/19422406-0c1a-497e-bed1-708bc556491a.jpg?1783910852"
+   },
+   {
+    "name": "Archipelagore",
+    "color": "U",
+    "mana": 7,
+    "type": "Creature — Leviathan",
+    "img": "https://cards.scryfall.io/normal/front/f/2/f24b1030-64d5-4c94-a04c-1d9520bfddab.jpg?1783931079"
+   },
+   {
+    "name": "Dirgur Island Dragon // Skimming Strike",
+    "color": "U",
+    "mana": 6,
+    "type": "Creature — Dragon // Instant — Omen",
+    "img": "https://cards.scryfall.io/normal/front/b/1/b1d21a9a-6b0c-4fbc-a427-81be885d326b.jpg?1783907398"
+   },
+   {
+    "name": "Heralds of Tzeentch",
+    "color": "U",
+    "mana": 5,
+    "type": "Creature — Demon",
+    "img": "https://cards.scryfall.io/normal/front/0/a/0aeba983-c525-42d0-997d-1b678ea30d82.jpg?1783920937"
+   },
+   {
+    "name": "Feywild Caretaker",
+    "color": "U",
+    "mana": 5,
+    "type": "Creature — Orc Wizard",
+    "img": "https://cards.scryfall.io/normal/front/c/9/c959ab97-0727-4589-bfd9-d78dd8ebd86b.jpg?1783922789"
+   }
+  ],
+  "B:Günstige Kreatur": [
+   {
+    "name": "Blood Artist",
+    "color": "B",
+    "mana": 2,
+    "type": "Creature — Vampire",
+    "img": "https://cards.scryfall.io/normal/front/b/5/b5275d76-2947-4219-be21-614c7421614a.jpg?1783903786"
+   },
+   {
+    "name": "Zulaport Cutthroat",
+    "color": "B",
+    "mana": 2,
+    "type": "Creature — Human Rogue Ally",
+    "img": "https://cards.scryfall.io/normal/front/c/4/c43609fb-3cee-44e0-98d0-3ecaba1d5767.jpg?1783903779"
+   },
+   {
+    "name": "Viscera Seer",
+    "color": "B",
+    "mana": 1,
+    "type": "Creature — Vampire Wizard",
+    "img": "https://cards.scryfall.io/normal/front/f/5/f511830b-1c1f-4d30-aa5d-4314726d142e.jpg?1783903780"
+   },
+   {
+    "name": "Accursed Marauder",
+    "color": "B",
+    "mana": 2,
+    "type": "Creature — Zombie Warrior",
+    "img": "https://cards.scryfall.io/normal/front/5/d/5da14d86-0780-4821-a799-96f64b377df4.jpg?1783911284"
+   },
+   {
+    "name": "Marionette Apprentice",
+    "color": "B",
+    "mana": 2,
+    "type": "Creature — Human Artificer",
+    "img": "https://cards.scryfall.io/normal/front/d/1/d16f8670-f038-400a-83e7-a53a7f8c47ac.jpg?1783911278"
+   },
+   {
+    "name": "Carrion Feeder",
+    "color": "B",
+    "mana": 1,
+    "type": "Creature — Zombie",
+    "img": "https://cards.scryfall.io/normal/front/0/a/0a19da90-880e-4eca-8cf7-6d7baf090d53.jpg?1783933131"
+   },
+   {
+    "name": "Stitcher's Supplier",
+    "color": "B",
+    "mana": 1,
+    "type": "Creature — Zombie",
+    "img": "https://cards.scryfall.io/normal/front/2/e/2edcde06-b326-476e-884d-770187c785fe.jpg?1783907080"
+   },
+   {
+    "name": "Changeling Outcast",
+    "color": "B",
+    "mana": 1,
+    "type": "Creature — Shapeshifter",
+    "img": "https://cards.scryfall.io/normal/front/a/b/ab499df5-ed76-43ad-81b3-70afd0487ccd.jpg?1783911932"
+   },
+   {
+    "name": "Reassembling Skeleton",
+    "color": "B",
+    "mana": 2,
+    "type": "Creature — Skeleton Warrior",
+    "img": "https://cards.scryfall.io/normal/front/4/d/4d431445-d7db-4ce1-b422-41494d9be1b4.jpg?1783907080"
+   },
+   {
+    "name": "Nightscape Familiar",
+    "color": "B",
+    "mana": 2,
+    "type": "Creature — Zombie",
+    "img": "https://cards.scryfall.io/normal/front/4/c/4cf1918f-ad58-4f62-bd8c-649919de0e75.jpg?1783918474"
+   },
+   {
+    "name": "Umbral Collar Zealot",
+    "color": "B",
+    "mana": 2,
+    "type": "Creature — Human Cleric",
+    "img": "https://cards.scryfall.io/normal/front/9/8/98648b8a-2cf0-4c10-ab13-c88b2e03fc15.jpg?1783903781"
+   },
+   {
+    "name": "Creeping Bloodsucker",
+    "color": "B",
+    "mana": 2,
+    "type": "Creature — Vampire",
+    "img": "https://cards.scryfall.io/normal/front/d/9/d9f12481-e4dd-4a44-910f-e0d263de14ae.jpg?1783908736"
+   },
+   {
+    "name": "Vengeful Bloodwitch",
+    "color": "B",
+    "mana": 2,
+    "type": "Creature — Vampire Warlock",
+    "img": "https://cards.scryfall.io/normal/front/b/d/bd0c12dd-f138-45c0-9614-d83a1d8e8399.jpg?1783909108"
+   },
+   {
+    "name": "Undead Augur",
+    "color": "B",
+    "mana": 2,
+    "type": "Creature — Zombie Wizard",
+    "img": "https://cards.scryfall.io/normal/front/9/c/9c3baad6-d087-436f-a9f4-c138639e3422.jpg?1783925332"
+   },
+   {
+    "name": "Starscape Cleric",
+    "color": "B",
+    "mana": 2,
+    "type": "Creature — Bat Cleric",
+    "img": "https://cards.scryfall.io/normal/front/5/3/53a938a7-0154-4350-87cb-00da24ec3824.jpg?1783910828"
+   },
+   {
+    "name": "Greedy Freebooter",
+    "color": "B",
+    "mana": 1,
+    "type": "Creature — Human Pirate",
+    "img": "https://cards.scryfall.io/normal/front/6/9/692fe4e8-13b4-4bec-938e-a8073a7fbd71.jpg?1783913776"
+   },
+   {
+    "name": "Forsaken Miner",
+    "color": "B",
+    "mana": 1,
+    "type": "Creature — Skeleton Rogue",
+    "img": "https://cards.scryfall.io/normal/front/1/6/1679f74d-00f8-436c-9f8c-aa3f843a546c.jpg?1783911833"
+   },
+   {
+    "name": "Blood Pet",
+    "color": "B",
+    "mana": 1,
+    "type": "Creature — Thrull",
+    "img": "https://cards.scryfall.io/normal/front/9/f/9ff08225-82a5-4636-be6a-d38d32f5663f.jpg?1783945514"
+   },
+   {
+    "name": "Disciple of the Vault",
+    "color": "B",
+    "mana": 1,
+    "type": "Creature — Human Cleric",
+    "img": "https://cards.scryfall.io/normal/front/4/c/4c539843-4e3f-47a7-92e1-412eaaa2d9c5.jpg?1783930183"
+   },
+   {
+    "name": "Indulgent Aristocrat",
+    "color": "B",
+    "mana": 1,
+    "type": "Creature — Vampire Noble",
+    "img": "https://cards.scryfall.io/normal/front/0/7/07015524-874f-4856-a5c1-3148bd126886.jpg?1783908141"
+   },
+   {
+    "name": "Burglar Rat",
+    "color": "B",
+    "mana": 2,
+    "type": "Creature — Rat",
+    "img": "https://cards.scryfall.io/normal/front/d/e/de1c8758-ce3d-49cf-8173-c0eb46f5e7bc.jpg?1783909076"
+   },
+   {
+    "name": "Blood Seeker",
+    "color": "B",
+    "mana": 2,
+    "type": "Creature — Vampire Shaman",
+    "img": "https://cards.scryfall.io/normal/front/f/e/fe88cbee-5f6c-47e0-8a84-192c4c2ca984.jpg?1783909642"
+   },
+   {
+    "name": "Blightbelly Rat",
+    "color": "B",
+    "mana": 2,
+    "type": "Creature — Phyrexian Rat",
+    "img": "https://cards.scryfall.io/normal/front/9/2/9255cd01-a611-4fec-b9ec-b271687740ba.jpg?1783918051"
+   },
+   {
+    "name": "Cauldron Familiar",
+    "color": "B",
+    "mana": 1,
+    "type": "Creature — Cat",
+    "img": "https://cards.scryfall.io/normal/front/3/2/32cf273e-b8f7-434b-9d5d-883dfd6f7423.jpg?1783930430"
+   }
+  ],
+  "B:Spotremoval": [
+   {
+    "name": "Feed the Swarm",
+    "color": "B",
+    "mana": 2,
+    "type": "Sorcery",
+    "img": "https://cards.scryfall.io/normal/front/2/2/2246c098-1071-4cc3-a60a-802406e2827b.jpg?1783904770"
+   },
+   {
+    "name": "Fell the Profane // Fell Mire",
+    "color": "B",
+    "mana": 4,
+    "type": "Instant // Land",
+    "img": "https://cards.scryfall.io/normal/front/a/3/a3cb782d-c459-468d-9779-9b5669abc337.jpg?1783911234"
+   },
+   {
+    "name": "Infernal Grasp",
+    "color": "B",
+    "mana": 2,
+    "type": "Instant",
+    "img": "https://cards.scryfall.io/normal/front/f/6/f67b323d-0dda-45f8-84b7-d883ce5045a8.jpg?1783903785"
+   },
+   {
+    "name": "Withering Torment",
+    "color": "B",
+    "mana": 3,
+    "type": "Instant",
+    "img": "https://cards.scryfall.io/normal/front/0/6/06d44ada-f98e-405f-89d3-ac1002bfb854.jpg?1783903235"
+   },
+   {
+    "name": "Go for the Throat",
+    "color": "B",
+    "mana": 2,
+    "type": "Instant",
+    "img": "https://cards.scryfall.io/normal/front/7/f/7fdafc6a-a53e-421d-8494-2a34f945d178.jpg?1783908726"
+   },
+   {
+    "name": "Accursed Marauder",
+    "color": "B",
+    "mana": 2,
+    "type": "Creature — Zombie Warrior",
+    "img": "https://cards.scryfall.io/normal/front/5/d/5da14d86-0780-4821-a799-96f64b377df4.jpg?1783911284"
+   },
+   {
+    "name": "Snuff Out",
+    "color": "B",
+    "mana": 4,
+    "type": "Instant",
+    "img": "https://cards.scryfall.io/normal/front/7/5/75bbe89f-09af-494e-b58e-271f64bde4b5.jpg?1783938751"
+   },
+   {
+    "name": "Plaguecrafter",
+    "color": "B",
+    "mana": 3,
+    "type": "Creature — Human Shaman",
+    "img": "https://cards.scryfall.io/normal/front/9/7/97505837-e0e2-4f7b-8581-01942e886bb8.jpg?1783913321"
+   },
+   {
+    "name": "Fleshbag Marauder",
+    "color": "B",
+    "mana": 3,
+    "type": "Creature — Zombie Warrior",
+    "img": "https://cards.scryfall.io/normal/front/f/c/fce2baa4-2976-4bbd-b6c5-a5a3c6a901be.jpg?1783912547"
+   },
+   {
+    "name": "Bitter Triumph",
+    "color": "B",
+    "mana": 2,
+    "type": "Instant",
+    "img": "https://cards.scryfall.io/normal/front/c/5/c5333556-eea2-41ae-833e-007b9d540700.jpg?1783907094"
+   },
+   {
+    "name": "Tragic Slip",
+    "color": "B",
+    "mana": 1,
+    "type": "Instant",
+    "img": "https://cards.scryfall.io/normal/front/1/3/132ccc20-cb42-4474-b747-7e41a661060e.jpg?1783908131"
+   },
+   {
+    "name": "Dismember",
+    "color": "B",
+    "mana": 3,
+    "type": "Instant",
+    "img": "https://cards.scryfall.io/normal/front/3/d/3d286cf6-3e16-4941-9326-1818b1e06d69.jpg?1783938413"
+   },
+   {
+    "name": "Murder",
+    "color": "B",
+    "mana": 3,
+    "type": "Instant",
+    "img": "https://cards.scryfall.io/normal/front/1/f/1f29d9e4-3100-43cb-9723-7d5c23f89b12.jpg?1783908723"
+   },
+   {
+    "name": "Defile",
+    "color": "B",
+    "mana": 1,
+    "type": "Instant",
+    "img": "https://cards.scryfall.io/normal/front/5/b/5bcb4398-edd1-41a7-a496-b12bce22ceb6.jpg?1783933130"
+   },
+   {
+    "name": "Sheoldred's Edict",
+    "color": "B",
+    "mana": 2,
+    "type": "Instant",
+    "img": "https://cards.scryfall.io/normal/front/a/9/a9225cc3-90f0-448f-a8d9-7c6c2796d077.jpg?1783918041"
+   },
+   {
+    "name": "Ravenous Chupacabra",
+    "color": "B",
+    "mana": 4,
+    "type": "Creature — Beast Horror",
+    "img": "https://cards.scryfall.io/normal/front/a/4/a4dfbac0-1849-41c5-853a-1fee108d0b01.jpg?1783913009"
+   },
+   {
+    "name": "Hero's Downfall",
+    "color": "B",
+    "mana": 3,
+    "type": "Instant",
+    "img": "https://cards.scryfall.io/normal/front/a/d/ad2c01d9-8f54-46c0-9dc9-d4d4764ce1c9.jpg?1783909074"
+   },
+   {
+    "name": "Overkill",
+    "color": "B",
+    "mana": 3,
+    "type": "Instant",
+    "img": "https://cards.scryfall.io/normal/front/a/e/ae075e71-d33d-4d6c-b4a5-0b47dd6fd196.jpg?1783906615"
+   },
+   {
+    "name": "Drown in Ichor",
+    "color": "B",
+    "mana": 2,
+    "type": "Sorcery",
+    "img": "https://cards.scryfall.io/normal/front/b/f/bf148ef4-0ed7-4fbe-8ab6-01dd3981c8d3.jpg?1783918049"
+   },
+   {
+    "name": "Merciless Executioner",
+    "color": "B",
+    "mana": 3,
+    "type": "Creature — Orc Warrior",
+    "img": "https://cards.scryfall.io/normal/front/7/b/7b135177-4786-4ebe-98cd-c1db9444e577.jpg?1785497513"
+   },
+   {
+    "name": "Demon's Disciple",
+    "color": "B",
+    "mana": 3,
+    "type": "Creature — Human Cleric",
+    "img": "https://cards.scryfall.io/normal/front/c/c/cc7f2ce1-b442-4051-b1fe-90efde9bc181.jpg?1783915678"
+   },
+   {
+    "name": "Doom Blade",
+    "color": "B",
+    "mana": 2,
+    "type": "Instant",
+    "img": "https://cards.scryfall.io/normal/front/5/d/5dcd0c4e-4047-47a2-8969-c62616d457c2.jpg?1783903090"
+   },
+   {
+    "name": "Vraska's Fall",
+    "color": "B",
+    "mana": 3,
+    "type": "Instant",
+    "img": "https://cards.scryfall.io/normal/front/0/1/0173b7b4-2832-4943-ba45-8ba498d7a056.jpg?1783918037"
+   },
+   {
+    "name": "Consuming Corruption",
+    "color": "B",
+    "mana": 2,
+    "type": "Instant",
+    "img": "https://cards.scryfall.io/normal/front/9/0/9068b3a4-9130-42d8-a26b-52010b7daa8b.jpg?1783911283"
+   }
+  ],
+  "B:Card Draw": [
+   {
+    "name": "Deadly Dispute",
+    "color": "B",
+    "mana": 2,
+    "type": "Instant",
+    "img": "https://cards.scryfall.io/normal/front/d/8/d86fa72c-25c1-43ef-9cb0-fe76f7568ed3.jpg?1783903013"
+   },
+   {
+    "name": "Night's Whisper",
+    "color": "B",
+    "mana": 2,
+    "type": "Sorcery",
+    "img": "https://cards.scryfall.io/normal/front/e/8/e8399c2e-ecc8-41c9-a690-a0eeafb27f77.jpg?1785497515"
+   },
+   {
+    "name": "Village Rites",
+    "color": "B",
+    "mana": 1,
+    "type": "Instant",
+    "img": "https://cards.scryfall.io/normal/front/4/2/42ed35e9-51cd-468a-86a9-9412553cf50d.jpg?1783908135"
+   },
+   {
+    "name": "Sign in Blood",
+    "color": "B",
+    "mana": 2,
+    "type": "Sorcery",
+    "img": "https://cards.scryfall.io/normal/front/b/8/b89d9372-8682-4a61-a003-8bccfbb6cbb4.jpg?1783909613"
+   },
+   {
+    "name": "Read the Bones",
+    "color": "B",
+    "mana": 3,
+    "type": "Sorcery",
+    "img": "https://cards.scryfall.io/normal/front/f/4/f411a143-2580-4358-b46e-d390cdba965f.jpg?1783908713"
+   },
+   {
+    "name": "Corrupted Conviction",
+    "color": "B",
+    "mana": 1,
+    "type": "Instant",
+    "img": "https://cards.scryfall.io/normal/front/8/0/8046f892-3317-4ef7-9cf7-97b9060540c8.jpg?1783911834"
+   },
+   {
+    "name": "Unearth",
+    "color": "B",
+    "mana": 1,
+    "type": "Sorcery",
+    "img": "https://cards.scryfall.io/normal/front/b/1/b1f73271-b70f-40ae-be64-f8de7805923a.jpg?1783921900"
+   },
+   {
+    "name": "Syphon Mind",
+    "color": "B",
+    "mana": 4,
+    "type": "Sorcery",
+    "img": "https://cards.scryfall.io/normal/front/b/e/be3f418b-25c3-4370-a1de-50e8e88c2ef6.jpg?1783903235"
+   },
+   {
+    "name": "Plumb the Forbidden",
+    "color": "B",
+    "mana": 2,
+    "type": "Instant",
+    "img": "https://cards.scryfall.io/normal/front/7/9/79c27df1-0c05-4208-a80c-73185ab35424.jpg?1783903781"
+   },
+   {
+    "name": "Vampiric Rites",
+    "color": "B",
+    "mana": 1,
+    "type": "Enchantment",
+    "img": "https://cards.scryfall.io/normal/front/9/a/9ae0b1e0-a481-4a98-b67b-0cf8bac53fdd.jpg?1783908926"
+   },
+   {
+    "name": "Dark Deal",
+    "color": "B",
+    "mana": 3,
+    "type": "Sorcery",
+    "img": "https://cards.scryfall.io/normal/front/d/6/d6f0fcd5-232f-4e99-8cfc-ea0fe9c915a6.jpg?1783904806"
+   },
+   {
+    "name": "Nasty End",
+    "color": "B",
+    "mana": 2,
+    "type": "Instant",
+    "img": "https://cards.scryfall.io/normal/front/c/3/c34f88d7-15a1-434f-88d7-3d4fcf406d54.jpg?1783916302"
+   },
+   {
+    "name": "Circle of Power",
+    "color": "B",
+    "mana": 4,
+    "type": "Sorcery",
+    "img": "https://cards.scryfall.io/normal/front/c/9/c969bd0f-f174-4e2f-b95c-c9ccd5d0b8ba.jpg?1783906622"
+   },
+   {
+    "name": "Greed",
+    "color": "B",
+    "mana": 4,
+    "type": "Enchantment",
+    "img": "https://cards.scryfall.io/normal/front/8/5/851f8d1f-163c-4c4f-beee-431b64ec8a99.jpg?1783926785"
+   },
+   {
+    "name": "Infectious Inquiry",
+    "color": "B",
+    "mana": 3,
+    "type": "Sorcery",
+    "img": "https://cards.scryfall.io/normal/front/0/a/0a10f284-b043-4307-bdc7-6dad47cc9221.jpg?1783918045"
+   },
+   {
+    "name": "Diresight",
+    "color": "B",
+    "mana": 3,
+    "type": "Sorcery",
+    "img": "https://cards.scryfall.io/normal/front/1/4/144d5261-ee05-4b7f-ba9d-68aefbdab48e.jpg?1783904805"
+   },
+   {
+    "name": "Risky Shortcut",
+    "color": "B",
+    "mana": 3,
+    "type": "Sorcery",
+    "img": "https://cards.scryfall.io/normal/front/c/8/c80aa587-4445-43d7-abc0-654d94ff4cda.jpg?1783907890"
+   },
+   {
+    "name": "Costly Plunder",
+    "color": "B",
+    "mana": 2,
+    "type": "Instant",
+    "img": "https://cards.scryfall.io/normal/front/5/9/598405fd-02d2-4bf8-b241-7a2ae6338913.jpg?1783930185"
+   },
+   {
+    "name": "Blood Pact",
+    "color": "B",
+    "mana": 3,
+    "type": "Instant",
+    "img": "https://cards.scryfall.io/normal/front/e/e/ee769671-655b-40d6-a6d8-bf8c901df17f.jpg?1783909642"
+   },
+   {
+    "name": "Ambition's Cost",
+    "color": "B",
+    "mana": 4,
+    "type": "Sorcery",
+    "img": "https://cards.scryfall.io/normal/front/d/5/d560c996-ef80-4117-8642-a632ae51c07d.jpg?1783917161"
+   },
+   {
+    "name": "Stargaze",
+    "color": "B",
+    "mana": 2,
+    "type": "Sorcery",
+    "img": "https://cards.scryfall.io/normal/front/7/7/777fc599-8de7-44d2-8fdd-9bddf5948a0c.jpg?1783910829"
+   },
+   {
+    "name": "Reckoner's Bargain",
+    "color": "B",
+    "mana": 2,
+    "type": "Instant",
+    "img": "https://cards.scryfall.io/normal/front/6/3/6338942d-d650-4571-8ec6-4d658792c53e.jpg?1783923877"
+   },
+   {
+    "name": "Eviscerator's Insight",
+    "color": "B",
+    "mana": 2,
+    "type": "Instant",
+    "img": "https://cards.scryfall.io/normal/front/b/0/b00573bd-5bbb-4531-a0bb-a40f62b92b88.jpg?1783911280"
+   },
+   {
+    "name": "Bandit's Talent",
+    "color": "B",
+    "mana": 2,
+    "type": "Enchantment — Class",
+    "img": "https://cards.scryfall.io/normal/front/4/8/485dc8d8-9e44-4a0f-9ff6-fa448e232290.jpg?1783910839"
+   }
+  ],
+  "B:Massremoval": [
+   {
+    "name": "Pestilence",
+    "color": "B",
+    "mana": 4,
+    "type": "Enchantment",
+    "img": "https://cards.scryfall.io/normal/front/2/9/29d852c4-bd53-4a3b-b1e2-896917cbc27f.jpg?1783946180"
+   },
+   {
+    "name": "Extinguish All Hope",
+    "color": "B",
+    "mana": 6,
+    "type": "Sorcery",
+    "img": "https://cards.scryfall.io/normal/front/1/8/1888ac60-a885-43a7-8e95-9523a0213644.jpg?1783915675"
+   },
+   {
+    "name": "Noxious Ghoul",
+    "color": "B",
+    "mana": 5,
+    "type": "Creature — Zombie",
+    "img": "https://cards.scryfall.io/normal/front/7/d/7d67511b-c130-44d5-8536-4278a695627c.jpg?1783942328"
+   },
+   {
+    "name": "Soul Snuffers",
+    "color": "B",
+    "mana": 4,
+    "type": "Creature — Elemental Shaman",
+    "img": "https://cards.scryfall.io/normal/front/c/3/c3313376-cda8-4458-baa8-be3eac236192.jpg?1783904553"
+   },
+   {
+    "name": "Crypt Rats",
+    "color": "B",
+    "mana": 3,
+    "type": "Creature — Rat",
+    "img": "https://cards.scryfall.io/normal/front/9/6/96916db2-5121-4ff1-880c-369744f11ecf.jpg?1783933130"
+   },
+   {
+    "name": "Killing Wave",
+    "color": "B",
+    "mana": 1,
+    "type": "Sorcery",
+    "img": "https://cards.scryfall.io/normal/front/d/4/d412f946-9063-49da-adb8-1248b828b286.jpg?1783908136"
+   },
+   {
+    "name": "Plague Spitter",
+    "color": "B",
+    "mana": 3,
+    "type": "Creature — Phyrexian Horror",
+    "img": "https://cards.scryfall.io/normal/front/a/8/a82559e5-110b-4c6a-956a-7cba83788dc8.jpg?1783922442"
+   },
+   {
+    "name": "Darkness Descends",
+    "color": "B",
+    "mana": 4,
+    "type": "Sorcery",
+    "img": "https://cards.scryfall.io/normal/front/c/8/c8aa3895-df83-4f8e-9e23-1a665614b662.jpg?1783904480"
+   },
+   {
+    "name": "Let's Play a Game",
+    "color": "B",
+    "mana": 4,
+    "type": "Sorcery",
+    "img": "https://cards.scryfall.io/normal/front/6/4/645911b4-7728-4380-9097-e4139b986423.jpg?1783909479"
+   },
+   {
+    "name": "The Black Breath",
+    "color": "B",
+    "mana": 3,
+    "type": "Sorcery",
+    "img": "https://cards.scryfall.io/normal/front/1/e/1e63983d-c36b-4440-b9e1-baaa6c7c0ba9.jpg?1783916309"
+   },
+   {
+    "name": "Gruesome Realization",
+    "color": "B",
+    "mana": 3,
+    "type": "Sorcery",
+    "img": "https://cards.scryfall.io/normal/front/2/1/21cd0ece-a267-42ab-b95a-6e7931bd837a.jpg?1783920086"
+   },
+   {
+    "name": "Massacre",
+    "color": "B",
+    "mana": 4,
+    "type": "Sorcery",
+    "img": "https://cards.scryfall.io/normal/front/f/0/f05f5d93-50d1-4aa6-af05-383a6808345b.jpg?1783945827"
+   },
+   {
+    "name": "Bite of the Black Rose",
+    "color": "B",
+    "mana": 4,
+    "type": "Sorcery",
+    "img": "https://cards.scryfall.io/normal/front/2/5/254d1363-1204-41d2-9799-34484a3eb211.jpg?1783939376"
+   },
+   {
+    "name": "Wail of the Nim",
+    "color": "B",
+    "mana": 3,
+    "type": "Instant",
+    "img": "https://cards.scryfall.io/normal/front/a/8/a8c32faa-c6d1-418a-aed6-ccc5849daa1f.jpg?1783944544"
+   },
+   {
+    "name": "Eyeblight Massacre",
+    "color": "B",
+    "mana": 4,
+    "type": "Sorcery",
+    "img": "https://cards.scryfall.io/normal/front/0/0/00652c09-c50c-40da-8f0f-86b5cc3f6c26.jpg?1783928321"
+   },
+   {
+    "name": "Poison the Waters",
+    "color": "B",
+    "mana": 2,
+    "type": "Sorcery",
+    "img": "https://cards.scryfall.io/normal/front/f/f/ff2bafe7-4d0f-464d-b7ba-55a54366fc68.jpg?1783906615"
+   },
+   {
+    "name": "Wail of War",
+    "color": "B",
+    "mana": 3,
+    "type": "Instant",
+    "img": "https://cards.scryfall.io/normal/front/7/e/7e9430dd-f583-400d-808a-64e2b5fa54f1.jpg?1783907367"
+   },
+   {
+    "name": "Night Clubber",
+    "color": "B",
+    "mana": 3,
+    "type": "Creature — Human Warrior",
+    "img": "https://cards.scryfall.io/normal/front/5/9/59fd3f8a-a13b-4a0a-bb27-b9246949ea7b.jpg?1783923126"
+   },
+   {
+    "name": "Seeker's Folly",
+    "color": "B",
+    "mana": 3,
+    "type": "Sorcery",
+    "img": "https://cards.scryfall.io/normal/front/b/c/bc359da6-8b7f-45ec-b530-ce159fc35953.jpg?1783909108"
+   },
+   {
+    "name": "Illness in the Ranks",
+    "color": "B",
+    "mana": 1,
+    "type": "Enchantment",
+    "img": "https://cards.scryfall.io/normal/front/9/8/989a68c1-3b76-4c2d-9db3-23c45be3f9ff.jpg?1783940130"
+   },
+   {
+    "name": "Sickening Dreams",
+    "color": "B",
+    "mana": 2,
+    "type": "Sorcery",
+    "img": "https://cards.scryfall.io/normal/front/9/3/9396ac77-9f53-46bd-b126-02441a0f5594.jpg?1783945152"
+   },
+   {
+    "name": "Sandman's Quicksand",
+    "color": "B",
+    "mana": 3,
+    "type": "Sorcery",
+    "img": "https://cards.scryfall.io/normal/front/b/7/b7795e17-6717-464c-9ae3-20da52ba005a.jpg?1783905343"
+   },
+   {
+    "name": "Archfiend of Sorrows",
+    "color": "B",
+    "mana": 7,
+    "type": "Creature — Demon",
+    "img": "https://cards.scryfall.io/normal/front/f/4/f4d089f1-718e-4853-a634-64114735fba5.jpg?1783926865"
+   },
+   {
+    "name": "Noxious Field",
+    "color": "B",
+    "mana": 3,
+    "type": "Enchantment — Aura",
+    "img": "https://cards.scryfall.io/normal/front/1/0/10c84d09-555c-472b-b445-5dd5a44cd555.jpg?1783945783"
+   }
+  ],
+  "R:Günstige Kreatur": [
+   {
+    "name": "Reckless Fireweaver",
+    "color": "R",
+    "mana": 2,
+    "type": "Creature — Human Artificer",
+    "img": "https://cards.scryfall.io/normal/front/6/3/63ffac51-62c4-4170-85b3-a43d7cfae7d7.jpg?1783937190"
+   },
+   {
+    "name": "Loyal Apprentice",
+    "color": "R",
+    "mana": 2,
+    "type": "Creature — Human Artificer",
+    "img": "https://cards.scryfall.io/normal/front/d/4/d4d469ea-824b-4eff-82e8-2a0b9b4c0e2d.jpg?1783907066"
+   },
+   {
+    "name": "Coruscation Mage",
+    "color": "R",
+    "mana": 2,
+    "type": "Creature — Otter Wizard",
+    "img": "https://cards.scryfall.io/normal/front/d/c/dc2c1de0-6233-469a-be72-a050b97d2c8f.jpg?1783910824"
+   },
+   {
+    "name": "Young Pyromancer",
+    "color": "R",
+    "mana": 2,
+    "type": "Creature — Human Shaman",
+    "img": "https://cards.scryfall.io/normal/front/c/0/c0d74ecd-a595-4012-81b4-083264b40c94.jpg?1783907139"
+   },
+   {
+    "name": "Firebrand Archer",
+    "color": "R",
+    "mana": 2,
+    "type": "Creature — Human Archer",
+    "img": "https://cards.scryfall.io/normal/front/f/e/fe0312f1-4c98-4b7f-8a34-0059ea80edef.jpg?1783909067"
+   },
+   {
+    "name": "Dragonlord's Servant",
+    "color": "R",
+    "mana": 2,
+    "type": "Creature — Goblin Shaman",
+    "img": "https://cards.scryfall.io/normal/front/b/e/be6fa0dc-74e7-4fad-9bdd-8e986612577a.jpg?1783907072"
+   },
+   {
+    "name": "Skirk Prospector",
+    "color": "R",
+    "mana": 1,
+    "type": "Creature — Goblin",
+    "img": "https://cards.scryfall.io/normal/front/7/b/7bc508b3-8b38-4cf0-89a7-a2cb247ed083.jpg?1783918455"
+   },
+   {
+    "name": "Kessig Flamebreather",
+    "color": "R",
+    "mana": 2,
+    "type": "Creature — Human Shaman",
+    "img": "https://cards.scryfall.io/normal/front/3/0/303ad78a-b02a-44dc-afe6-7f95781a5062.jpg?1783924832"
+   },
+   {
+    "name": "Electrostatic Field",
+    "color": "R",
+    "mana": 2,
+    "type": "Creature — Wall",
+    "img": "https://cards.scryfall.io/normal/front/2/1/21923a95-e65e-4f4a-81f8-fc0895beb107.jpg?1783911922"
+   },
+   {
+    "name": "Impulsive Pilferer",
+    "color": "R",
+    "mana": 1,
+    "type": "Creature — Goblin Pirate",
+    "img": "https://cards.scryfall.io/normal/front/0/f/0f020359-5ad1-43c4-8588-172be635cccc.jpg?1783911919"
+   },
+   {
+    "name": "Humble Defector",
+    "color": "R",
+    "mana": 2,
+    "type": "Creature — Human Rogue",
+    "img": "https://cards.scryfall.io/normal/front/d/1/d17c10a1-12fe-4a58-81ed-03a8bdd06686.jpg?1783911918"
+   },
+   {
+    "name": "Thermo-Alchemist",
+    "color": "R",
+    "mana": 2,
+    "type": "Creature — Human Shaman",
+    "img": "https://cards.scryfall.io/normal/front/7/8/78b194b3-108a-4152-bd37-52c302e25ad6.jpg?1783908110"
+   },
+   {
+    "name": "Dragon's Rage Channeler",
+    "color": "R",
+    "mana": 1,
+    "type": "Creature — Human Shaman",
+    "img": "https://cards.scryfall.io/normal/front/4/c/4ced112a-e775-4f97-97b3-74877e9dce12.jpg?1783926848"
+   },
+   {
+    "name": "Sabotender",
+    "color": "R",
+    "mana": 2,
+    "type": "Creature — Plant",
+    "img": "https://cards.scryfall.io/normal/front/1/2/12df1295-8b08-4c8e-bac9-55b4f514c0be.jpg?1783906599"
+   },
+   {
+    "name": "Erebor Flamesmith",
+    "color": "R",
+    "mana": 2,
+    "type": "Creature — Dwarf Artificer",
+    "img": "https://cards.scryfall.io/normal/front/5/5/552730c5-e3a6-468f-91b2-82c272dda400.jpg?1783916288"
+   },
+   {
+    "name": "Orcish Lumberjack",
+    "color": "R",
+    "mana": 1,
+    "type": "Creature — Orc",
+    "img": "https://cards.scryfall.io/normal/front/2/b/2b8cc73a-1598-497b-97f4-e42840085e10.jpg?1783939845"
+   },
+   {
+    "name": "Mogg War Marshal",
+    "color": "R",
+    "mana": 2,
+    "type": "Creature — Goblin Warrior",
+    "img": "https://cards.scryfall.io/normal/front/4/e/4ebce261-3a53-48f2-a173-0d98c68aff2c.jpg?1783903460"
+   },
+   {
+    "name": "Otepec Huntmaster",
+    "color": "R",
+    "mana": 2,
+    "type": "Creature — Human Shaman",
+    "img": "https://cards.scryfall.io/normal/front/0/0/00a87f71-8dbe-44e1-b69b-a03f6ab62055.jpg?1783913863"
+   },
+   {
+    "name": "Goblin Instigator",
+    "color": "R",
+    "mana": 2,
+    "type": "Creature — Goblin Rogue",
+    "img": "https://cards.scryfall.io/normal/front/b/3/b36a1bc7-a080-4fb6-b975-c59bb33a090a.jpg?1783917147"
+   },
+   {
+    "name": "Goblin Chirurgeon",
+    "color": "R",
+    "mana": 1,
+    "type": "Creature — Goblin Shaman",
+    "img": "https://cards.scryfall.io/normal/front/2/b/2b710c21-e9f5-4660-80f6-2104ec65f63f.jpg?1783947895"
+   },
+   {
+    "name": "Reckless Barbarian",
+    "color": "R",
+    "mana": 2,
+    "type": "Creature — Dragon Barbarian",
+    "img": "https://cards.scryfall.io/normal/front/c/9/c912e984-1d27-4da2-9733-d56e437bcf58.jpg?1783922731"
+   },
+   {
+    "name": "Tavern Scoundrel",
+    "color": "R",
+    "mana": 2,
+    "type": "Creature — Human Rogue",
+    "img": "https://cards.scryfall.io/normal/front/5/5/55082c8a-d792-4cd8-94b1-d80c65804463.jpg?1783926839"
+   },
+   {
+    "name": "Goldhound",
+    "color": "R",
+    "mana": 1,
+    "type": "Artifact Creature — Treasure Dog",
+    "img": "https://cards.scryfall.io/normal/front/c/0/c059e4b4-1542-4b5c-810a-9f0abac5792b.jpg?1783923118"
+   },
+   {
+    "name": "Sunset Strikemaster",
+    "color": "R",
+    "mana": 2,
+    "type": "Creature — Human Monk",
+    "img": "https://cards.scryfall.io/normal/front/f/8/f8f1a2f2-526d-4b2c-985b-0acfdc21a2ee.jpg?1783907352"
+   }
+  ],
+  "R:Spotremoval": [
+   {
+    "name": "Abrade",
+    "color": "R",
+    "mana": 2,
+    "type": "Instant",
+    "img": "https://cards.scryfall.io/normal/front/1/a/1add1757-c1f8-448a-b279-c6940fb7ad5f.jpg?1783903778"
+   },
+   {
+    "name": "Lightning Bolt",
+    "color": "R",
+    "mana": 1,
+    "type": "Instant",
+    "img": "https://cards.scryfall.io/normal/front/7/6/7673784e-db4b-43a1-8d55-1bb9fc1e284f.jpg?1783903008"
+   },
+   {
+    "name": "Untimely Malfunction",
+    "color": "R",
+    "mana": 2,
+    "type": "Instant",
+    "img": "https://cards.scryfall.io/normal/front/8/5/857bfb0e-17dc-4dda-bc37-3df927a9eae6.jpg?1783909463"
+   },
+   {
+    "name": "Red Elemental Blast",
+    "color": "R",
+    "mana": 1,
+    "type": "Instant",
+    "img": "https://cards.scryfall.io/normal/front/7/0/70a45e9b-699e-425a-9f3d-267274830d3e.jpg?1783935140"
+   },
+   {
+    "name": "Goblin Bombardment",
+    "color": "R",
+    "mana": 2,
+    "type": "Enchantment",
+    "img": "https://cards.scryfall.io/normal/front/e/f/ef9fc225-71c0-4643-aac9-fe91abfb7bb1.jpg?1783939120"
+   },
+   {
+    "name": "Pyroblast",
+    "color": "R",
+    "mana": 1,
+    "type": "Instant",
+    "img": "https://cards.scryfall.io/normal/front/b/0/b029eb9a-dd7a-40c2-96c4-0063d9cc002c.jpg?1783937576"
+   },
+   {
+    "name": "Sundering Eruption // Volcanic Fissure",
+    "color": "R",
+    "mana": 3,
+    "type": "Sorcery // Land",
+    "img": "https://cards.scryfall.io/normal/front/5/0/50686ac7-346c-43d1-bdaa-28d46a12ad93.jpg?1783911228"
+   },
+   {
+    "name": "Grapeshot",
+    "color": "R",
+    "mana": 2,
+    "type": "Sorcery",
+    "img": "https://cards.scryfall.io/normal/front/e/3/e3e2d90a-3557-49d5-9986-cb50fd31f396.jpg?1783903011"
+   },
+   {
+    "name": "Dragon Tempest",
+    "color": "R",
+    "mana": 2,
+    "type": "Enchantment",
+    "img": "https://cards.scryfall.io/normal/front/3/9/39ac7ad0-e570-4209-988c-7c0f9b9d2004.jpg?1783907139"
+   },
+   {
+    "name": "Fling",
+    "color": "R",
+    "mana": 2,
+    "type": "Instant",
+    "img": "https://cards.scryfall.io/normal/front/a/8/a8beb929-b502-4ed5-940a-d6de233c09a6.jpg?1783908686"
+   },
+   {
+    "name": "Kazuul's Fury // Kazuul's Cliffs",
+    "color": "R",
+    "mana": 3,
+    "type": "Instant // Land",
+    "img": "https://cards.scryfall.io/normal/front/7/5/75240bbc-adc7-48ff-9523-c79776d710d3.jpg?1783929363"
+   },
+   {
+    "name": "Wild Magic Surge",
+    "color": "R",
+    "mana": 2,
+    "type": "Instant",
+    "img": "https://cards.scryfall.io/normal/front/c/4/c4c89d88-9d40-46b6-bee0-6bc2e2ca8ba1.jpg?1783922725"
+   },
+   {
+    "name": "Lightning Strike",
+    "color": "R",
+    "mana": 2,
+    "type": "Instant",
+    "img": "https://cards.scryfall.io/normal/front/8/8/88b13bc0-da54-4c3b-917c-7c8345a329f5.jpg?1783902927"
+   },
+   {
+    "name": "Shock",
+    "color": "R",
+    "mana": 1,
+    "type": "Instant",
+    "img": "https://cards.scryfall.io/normal/front/b/2/b23900fb-efe9-43ab-9f67-4545dd01fb9c.jpg?1783903007"
+   },
+   {
+    "name": "Gut Shot",
+    "color": "R",
+    "mana": 1,
+    "type": "Instant",
+    "img": "https://cards.scryfall.io/normal/front/4/6/461987da-8860-4a04-8f93-d182523ca311.jpg?1783938404"
+   },
+   {
+    "name": "Soul's Fire",
+    "color": "R",
+    "mana": 3,
+    "type": "Instant",
+    "img": "https://cards.scryfall.io/normal/front/2/3/239a9f2e-145b-4f31-8128-4d376af1079d.jpg?1783928806"
+   },
+   {
+    "name": "Spikefield Hazard // Spikefield Cave",
+    "color": "R",
+    "mana": 1,
+    "type": "Instant // Land",
+    "img": "https://cards.scryfall.io/normal/front/a/6/a69541db-3f4e-412f-aa8e-dec1e74f74dc.jpg?1783929354"
+   },
+   {
+    "name": "Siege Smash",
+    "color": "R",
+    "mana": 2,
+    "type": "Instant",
+    "img": "https://cards.scryfall.io/normal/front/f/3/f33e3b25-76f5-4263-a309-9ea97f2d8248.jpg?1783911266"
+   },
+   {
+    "name": "Raid Bombardment",
+    "color": "R",
+    "mana": 3,
+    "type": "Enchantment",
+    "img": "https://cards.scryfall.io/normal/front/c/a/ca75d458-4947-4075-89b6-e93936c67370.jpg?1783933802"
+   },
+   {
+    "name": "Flick a Coin",
+    "color": "R",
+    "mana": 3,
+    "type": "Instant",
+    "img": "https://cards.scryfall.io/normal/front/6/7/673a67b2-fbb0-4be4-9edd-93946a583f23.jpg?1783915095"
+   },
+   {
+    "name": "Suplex",
+    "color": "R",
+    "mana": 2,
+    "type": "Sorcery",
+    "img": "https://cards.scryfall.io/normal/front/f/6/f61693a2-7042-44e0-85ba-9bf12ab94e7e.jpg?1783906595"
+   },
+   {
+    "name": "Cathartic Pyre",
+    "color": "R",
+    "mana": 2,
+    "type": "Instant",
+    "img": "https://cards.scryfall.io/normal/front/0/d/0d762a71-ee49-49fd-a54a-0c066277c88c.jpg?1783904552"
+   },
+   {
+    "name": "Fireball",
+    "color": "R",
+    "mana": 1,
+    "type": "Sorcery",
+    "img": "https://cards.scryfall.io/normal/front/d/f/df45a43e-a5b7-4fd4-873b-7b3c021be198.jpg?1783922739"
+   },
+   {
+    "name": "You Find Some Prisoners",
+    "color": "R",
+    "mana": 2,
+    "type": "Instant",
+    "img": "https://cards.scryfall.io/normal/front/0/f/0f2a95ae-feb2-42c3-99b4-9ea7a491d326.jpg?1783926469"
+   }
+  ],
+  "R:Card Draw": [
+   {
+    "name": "Faithless Looting",
+    "color": "R",
+    "mana": 1,
+    "type": "Sorcery",
+    "img": "https://cards.scryfall.io/normal/front/f/c/fc019ffa-4461-4f3d-ab8d-e4d20e77ca0c.jpg?1783903774"
+   },
+   {
+    "name": "Big Score",
+    "color": "R",
+    "mana": 4,
+    "type": "Instant",
+    "img": "https://cards.scryfall.io/normal/front/3/3/3383a939-4ab3-4546-9995-6c65cd3f4441.jpg?1783903010"
+   },
+   {
+    "name": "Thrill of Possibility",
+    "color": "R",
+    "mana": 2,
+    "type": "Instant",
+    "img": "https://cards.scryfall.io/normal/front/8/8/882b348c-076b-41d8-b505-063480636669.jpg?1783909062"
+   },
+   {
+    "name": "Unexpected Windfall",
+    "color": "R",
+    "mana": 4,
+    "type": "Instant",
+    "img": "https://cards.scryfall.io/normal/front/b/a/bae6a5fb-39f5-4cf8-85f7-661cb4570507.jpg?1783926470"
+   },
+   {
+    "name": "Demand Answers",
+    "color": "R",
+    "mana": 2,
+    "type": "Instant",
+    "img": "https://cards.scryfall.io/normal/front/e/c/eca092fc-7c67-4a73-989e-5297bbaaea76.jpg?1783912883"
+   },
+   {
+    "name": "Seize the Spoils",
+    "color": "R",
+    "mana": 3,
+    "type": "Sorcery",
+    "img": "https://cards.scryfall.io/normal/front/4/d/4ddf4e34-a1f9-4636-942d-0a08e9f94320.jpg?1783903666"
+   },
+   {
+    "name": "Cathartic Reunion",
+    "color": "R",
+    "mana": 2,
+    "type": "Sorcery",
+    "img": "https://cards.scryfall.io/normal/front/e/3/e3bca51a-b9be-4be2-a256-b15853fde433.jpg?1783904552"
+   },
+   {
+    "name": "Wheel of Misfortune",
+    "color": "R",
+    "mana": 3,
+    "type": "Sorcery",
+    "img": "https://cards.scryfall.io/normal/front/4/5/459255c3-bc48-406a-a72c-1613f492b6c2.jpg?1787745698"
+   },
+   {
+    "name": "Expedite",
+    "color": "R",
+    "mana": 1,
+    "type": "Instant",
+    "img": "https://cards.scryfall.io/normal/front/b/8/b86c0628-0b61-44f2-91cc-1c3c309631ce.jpg?1783928712"
+   },
+   {
+    "name": "Grab the Prize",
+    "color": "R",
+    "mana": 2,
+    "type": "Sorcery",
+    "img": "https://cards.scryfall.io/normal/front/5/0/50895202-f1a1-4840-a11a-55b78b8b5929.jpg?1783909469"
+   },
+   {
+    "name": "Pirate's Pillage",
+    "color": "R",
+    "mana": 4,
+    "type": "Sorcery",
+    "img": "https://cards.scryfall.io/normal/front/1/0/1097e866-9d24-43b6-bafb-b6da05b47a30.jpg?1783921884"
+   },
+   {
+    "name": "Fists of Flame",
+    "color": "R",
+    "mana": 2,
+    "type": "Instant",
+    "img": "https://cards.scryfall.io/normal/front/c/0/c06d88b3-d882-4c98-8f70-fed67b772386.jpg?1783904803"
+   },
+   {
+    "name": "Sticky Fingers",
+    "color": "R",
+    "mana": 1,
+    "type": "Enchantment — Aura",
+    "img": "https://cards.scryfall.io/normal/front/3/6/3678fa3d-d41f-4b7a-b25e-6fc5f78876c7.jpg?1783923112"
+   },
+   {
+    "name": "Tormenting Voice",
+    "color": "R",
+    "mana": 2,
+    "type": "Sorcery",
+    "img": "https://cards.scryfall.io/normal/front/6/d/6da46103-a14c-4aa2-92fc-fd758335caf4.jpg?1783929347"
+   },
+   {
+    "name": "Crash Through",
+    "color": "R",
+    "mana": 1,
+    "type": "Sorcery",
+    "img": "https://cards.scryfall.io/normal/front/9/e/9eb16918-6363-4849-8d74-e26822a0ddf7.jpg?1783908924"
+   },
+   {
+    "name": "Laughing Mad",
+    "color": "R",
+    "mana": 3,
+    "type": "Instant",
+    "img": "https://cards.scryfall.io/normal/front/c/d/cd5b9daf-6325-4eb4-a069-4a8cc7807884.jpg?1783906603"
+   },
+   {
+    "name": "Winds of Change",
+    "color": "R",
+    "mana": 1,
+    "type": "Sorcery",
+    "img": "https://cards.scryfall.io/normal/front/1/8/186fd917-8d65-4de5-8546-a32a5f6d3bab.jpg?1783948050"
+   },
+   {
+    "name": "Crimson Wisps",
+    "color": "R",
+    "mana": 1,
+    "type": "Instant",
+    "img": "https://cards.scryfall.io/normal/front/1/e/1e32a5c0-7ad3-453e-8980-7c8e607f47ee.jpg?1783908693"
+   },
+   {
+    "name": "Bitter Reunion",
+    "color": "R",
+    "mana": 2,
+    "type": "Enchantment",
+    "img": "https://cards.scryfall.io/normal/front/4/e/4ef0b4dc-5a15-4de6-9c27-0e21148c0797.jpg?1783911922"
+   },
+   {
+    "name": "Renegade Tactics",
+    "color": "R",
+    "mana": 1,
+    "type": "Sorcery",
+    "img": "https://cards.scryfall.io/normal/front/6/0/6062f91d-7ef0-4417-b5af-f4ee2105e559.jpg?1783908673"
+   },
+   {
+    "name": "Burning Inquiry",
+    "color": "R",
+    "mana": 1,
+    "type": "Sorcery",
+    "img": "https://cards.scryfall.io/normal/front/a/4/a448bc9e-f5db-4507-ac40-7d8ee3598585.jpg?1783942375"
+   },
+   {
+    "name": "Might of the Meek",
+    "color": "R",
+    "mana": 1,
+    "type": "Instant",
+    "img": "https://cards.scryfall.io/normal/front/5/0/509bf254-8a2b-4dfa-9ae5-386321b35e8b.jpg?1783910819"
+   },
+   {
+    "name": "Flick a Coin",
+    "color": "R",
+    "mana": 3,
+    "type": "Instant",
+    "img": "https://cards.scryfall.io/normal/front/6/7/673a67b2-fbb0-4be4-9edd-93946a583f23.jpg?1783915095"
+   },
+   {
+    "name": "Sazacap's Brew",
+    "color": "R",
+    "mana": 2,
+    "type": "Instant",
+    "img": "https://cards.scryfall.io/normal/front/6/d/6d963080-b3ec-467d-82f7-39db6ecd6bbc.jpg?1783910815"
+   }
+  ],
+  "R:Große Kreatur": [
+   {
+    "name": "Pinnacle Monk // Mystic Peak",
+    "color": "R",
+    "mana": 5,
+    "type": "Creature — Djinn Monk // Land",
+    "img": "https://cards.scryfall.io/normal/front/2/4/24d4f26e-7f96-4b38-867e-4fac819b2679.jpg?1783911228"
+   },
+   {
+    "name": "Dragon Mage",
+    "color": "R",
+    "mana": 7,
+    "type": "Creature — Dragon Wizard",
+    "img": "https://cards.scryfall.io/normal/front/5/5/5525cfde-a92b-4fb5-8f15-a05efebecd3d.jpg?1783908925"
+   },
+   {
+    "name": "Rapacious Dragon",
+    "color": "R",
+    "mana": 5,
+    "type": "Creature — Dragon",
+    "img": "https://cards.scryfall.io/normal/front/1/0/1098504a-977a-4733-a1ee-086461113a84.jpg?1783907061"
+   },
+   {
+    "name": "Skyline Despot",
+    "color": "R",
+    "mana": 7,
+    "type": "Creature — Dragon",
+    "img": "https://cards.scryfall.io/normal/front/4/e/4e080dc5-361e-4e0b-b0d6-9ca060edceed.jpg?1783915643"
+   },
+   {
+    "name": "Oliphaunt",
+    "color": "R",
+    "mana": 6,
+    "type": "Creature — Elephant",
+    "img": "https://cards.scryfall.io/normal/front/2/8/28b60f0b-6dd5-4e57-98ff-28effe8fcd55.jpg?1785497570"
+   },
+   {
+    "name": "Ingot Chewer",
+    "color": "R",
+    "mana": 5,
+    "type": "Creature — Elemental",
+    "img": "https://cards.scryfall.io/normal/front/c/2/c2086d4e-c202-4677-8dee-ecabd61cf921.jpg?1783904551"
+   },
+   {
+    "name": "Stalking Vengeance",
+    "color": "R",
+    "mana": 7,
+    "type": "Creature — Avatar",
+    "img": "https://cards.scryfall.io/normal/front/2/2/22ab5c53-932e-465d-84b7-2c8263c835e9.jpg?1783913308"
+   },
+   {
+    "name": "Stormshriek Feral // Flush Out",
+    "color": "R",
+    "mana": 5,
+    "type": "Creature — Dragon // Sorcery — Omen",
+    "img": "https://cards.scryfall.io/normal/front/0/e/0ec92c44-7cf0-48a5-a3ca-bc633496d887.jpg?1783907352"
+   },
+   {
+    "name": "Red Dragon",
+    "color": "R",
+    "mana": 6,
+    "type": "Creature — Dragon",
+    "img": "https://cards.scryfall.io/normal/front/7/c/7cf57369-b8e2-481c-89d4-c83c617499a3.jpg?1783926472"
+   },
+   {
+    "name": "Fear of Burning Alive",
+    "color": "R",
+    "mana": 6,
+    "type": "Enchantment Creature — Nightmare",
+    "img": "https://cards.scryfall.io/normal/front/b/2/b282f8e3-8b79-47e9-8c18-62284211442b.jpg?1783909470"
+   },
+   {
+    "name": "Boarding Party",
+    "color": "R",
+    "mana": 6,
+    "type": "Creature — Human Pirate",
+    "img": "https://cards.scryfall.io/normal/front/1/8/186adacf-434b-475b-9b85-749615ae002b.jpg?1783928821"
+   },
+   {
+    "name": "Emrakul's Hatcher",
+    "color": "R",
+    "mana": 5,
+    "type": "Creature — Eldrazi Drone",
+    "img": "https://cards.scryfall.io/normal/front/3/5/35fab29d-1bcc-4ba0-90bf-427d95bf6699.jpg?1783938240"
+   },
+   {
+    "name": "Earth-Cult Elemental",
+    "color": "R",
+    "mana": 6,
+    "type": "Creature — Elemental",
+    "img": "https://cards.scryfall.io/normal/front/f/a/fa05f317-b2f8-4eea-951b-0c374774764b.jpg?1783926480"
+   },
+   {
+    "name": "Noise Marine",
+    "color": "R",
+    "mana": 5,
+    "type": "Creature — Astartes Warrior",
+    "img": "https://cards.scryfall.io/normal/front/0/8/08843909-8c24-4067-b747-5f9090caaa1c.jpg?1783920886"
+   },
+   {
+    "name": "Frenzied Saddlebrute",
+    "color": "R",
+    "mana": 5,
+    "type": "Creature — Orc Warrior",
+    "img": "https://cards.scryfall.io/normal/front/d/5/d518fffb-542f-4752-be05-d0dbcf4dd6c2.jpg?1783928815"
+   },
+   {
+    "name": "Tiamat's Fanatics",
+    "color": "R",
+    "mana": 5,
+    "type": "Creature — Dragon Warrior",
+    "img": "https://cards.scryfall.io/normal/front/2/7/279c2ec3-abfc-4054-bdd9-3c8fa7d8b426.jpg?1783922728"
+   },
+   {
+    "name": "Hoarding Dragon",
+    "color": "R",
+    "mana": 5,
+    "type": "Creature — Dragon",
+    "img": "https://cards.scryfall.io/normal/front/c/3/c3a35b3b-0c92-4b40-8210-86a5b5f275eb.jpg?1783908925"
+   },
+   {
+    "name": "Swarming Goblins",
+    "color": "R",
+    "mana": 5,
+    "type": "Creature — Goblin",
+    "img": "https://cards.scryfall.io/normal/front/6/2/623c1d1b-69a4-4bc4-b388-17a7600fd960.jpg?1783926472"
+   },
+   {
+    "name": "Warchief Giant",
+    "color": "R",
+    "mana": 5,
+    "type": "Creature — Giant Warrior",
+    "img": "https://cards.scryfall.io/normal/front/4/9/49b311c5-90f5-4d26-86ce-b9f645c137e4.jpg?1783934734"
+   },
+   {
+    "name": "Furnace Hellkite",
+    "color": "R",
+    "mana": 7,
+    "type": "Artifact Creature — Dragon",
+    "img": "https://cards.scryfall.io/normal/front/1/f/1f9d91b5-7c09-4a9c-9dc8-fdd4c049009c.jpg?1783911271"
+   },
+   {
+    "name": "Thermopod",
+    "color": "R",
+    "mana": 5,
+    "type": "Snow Creature — Slug",
+    "img": "https://cards.scryfall.io/normal/front/c/0/c09475e9-d6c1-4d4b-905e-40bc30405725.jpg?1783943333"
+   },
+   {
+    "name": "Fury Sliver",
+    "color": "R",
+    "mana": 6,
+    "type": "Creature — Sliver",
+    "img": "https://cards.scryfall.io/normal/front/a/8/a8a64329-09fc-4e0d-b7d1-378635f2801a.jpg?1783927798"
+   },
+   {
+    "name": "Battle Squadron",
+    "color": "R",
+    "mana": 5,
+    "type": "Creature — Goblin",
+    "img": "https://cards.scryfall.io/normal/front/0/1/01c3c73d-03e8-4afc-bbfd-08fc87808012.jpg?1783935606"
+   },
+   {
+    "name": "Rapacious One",
+    "color": "R",
+    "mana": 6,
+    "type": "Creature — Eldrazi Drone",
+    "img": "https://cards.scryfall.io/normal/front/2/f/2f8e2ef7-fabd-4ae9-8224-5acb3fd7d1ae.jpg?1783915645"
+   }
+  ],
+  "G:Günstige Kreatur": [
+   {
+    "name": "Llanowar Elves",
+    "color": "G",
+    "mana": 1,
+    "type": "Creature — Elf Druid",
+    "img": "https://cards.scryfall.io/normal/front/6/a/6a0b230b-d391-4998-a3f7-7b158a0ec2cd.jpg?1783909057"
+   },
+   {
+    "name": "Elvish Mystic",
+    "color": "G",
+    "mana": 1,
+    "type": "Creature — Elf Druid",
+    "img": "https://cards.scryfall.io/normal/front/0/8/08b9a296-3b76-4f8f-9d71-7c9af92bb3b4.jpg?1785647413"
+   },
+   {
+    "name": "Sakura-Tribe Elder",
+    "color": "G",
+    "mana": 2,
+    "type": "Creature — Snake Shaman",
+    "img": "https://cards.scryfall.io/normal/front/7/a/7a8b1c49-8594-426d-b585-41140235bb0e.jpg?1783903761"
+   },
+   {
+    "name": "Fyndhorn Elves",
+    "color": "G",
+    "mana": 1,
+    "type": "Creature — Elf Druid",
+    "img": "https://cards.scryfall.io/normal/front/4/5/450744cf-7eba-491b-97b0-ca80c6368bbb.jpg?1783928794"
+   },
+   {
+    "name": "Avacyn's Pilgrim",
+    "color": "G",
+    "mana": 1,
+    "type": "Creature — Human Monk",
+    "img": "https://cards.scryfall.io/normal/front/a/3/a390a7df-b8da-41aa-93e5-2c0db938a27e.jpg?1783925334"
+   },
+   {
+    "name": "Arbor Elf",
+    "color": "G",
+    "mana": 1,
+    "type": "Creature — Elf Druid",
+    "img": "https://cards.scryfall.io/normal/front/4/b/4b81165e-f091-4211-8b47-5ea6868b0d4c.jpg?1783935136"
+   },
+   {
+    "name": "Aftermath Analyst",
+    "color": "G",
+    "mana": 2,
+    "type": "Creature — Elf Detective",
+    "img": "https://cards.scryfall.io/normal/front/6/6/66f135b4-8cb3-4a4e-86ae-81a3cf4b7259.jpg?1783906036"
+   },
+   {
+    "name": "Elves of Deep Shadow",
+    "color": "G",
+    "mana": 1,
+    "type": "Creature — Elf Druid",
+    "img": "https://cards.scryfall.io/normal/front/6/0/6040ba5e-7042-4095-9000-89bcb8ce1ea6.jpg?1783940403"
+   },
+   {
+    "name": "Priest of Titania",
+    "color": "G",
+    "mana": 2,
+    "type": "Creature — Elf Druid",
+    "img": "https://cards.scryfall.io/normal/front/e/b/eb11921b-1b28-483f-a707-4de21a6daa31.jpg?1783911212"
+   },
+   {
+    "name": "Dryad Arbor",
+    "color": "G",
+    "mana": 0,
+    "type": "Land Creature — Forest Dryad",
+    "img": "https://cards.scryfall.io/normal/front/8/c/8cee476d-42e1-4997-87af-73e18f542167.jpg?1783943089"
+   },
+   {
+    "name": "Cankerbloom",
+    "color": "G",
+    "mana": 2,
+    "type": "Creature — Phyrexian Fungus",
+    "img": "https://cards.scryfall.io/normal/front/8/9/89b39293-6f57-4294-85fc-c718bdbb4d40.jpg?1783918019"
+   },
+   {
+    "name": "Devoted Druid",
+    "color": "G",
+    "mana": 2,
+    "type": "Creature — Elf Druid",
+    "img": "https://cards.scryfall.io/normal/front/2/2/22589a81-3ea8-4e78-98c9-c015e7539cf9.jpg?1783904550"
+   },
+   {
+    "name": "Destiny Spinner",
+    "color": "G",
+    "mana": 2,
+    "type": "Enchantment Creature — Human",
+    "img": "https://cards.scryfall.io/normal/front/2/c/2cc3804b-3304-4add-81b4-0482bfed8074.jpg?1783915428"
+   },
+   {
+    "name": "Essence Warden",
+    "color": "G",
+    "mana": 1,
+    "type": "Creature — Elf Shaman",
+    "img": "https://cards.scryfall.io/normal/front/3/1/31ca84d1-30a6-432b-966c-089fb6652a89.jpg?1783936264"
+   },
+   {
+    "name": "Spore Frog",
+    "color": "G",
+    "mana": 1,
+    "type": "Creature — Frog",
+    "img": "https://cards.scryfall.io/normal/front/6/d/6d42fd52-34ea-4d1b-80dc-58fb0593bb5b.jpg?1783933092"
+   },
+   {
+    "name": "Duskshell Crawler",
+    "color": "G",
+    "mana": 2,
+    "type": "Creature — Insect",
+    "img": "https://cards.scryfall.io/normal/front/6/6/66a3918e-978e-4bfb-ba83-6519704dee92.jpg?1783908645"
+   },
+   {
+    "name": "Prosperous Innkeeper",
+    "color": "G",
+    "mana": 2,
+    "type": "Creature — Halfling Citizen",
+    "img": "https://cards.scryfall.io/normal/front/0/9/096d3c0c-98e2-4cfc-a6e1-fddb0359c63f.jpg?1783926456"
+   },
+   {
+    "name": "Ilysian Caryatid",
+    "color": "G",
+    "mana": 2,
+    "type": "Creature — Plant",
+    "img": "https://cards.scryfall.io/normal/front/3/d/3db65137-c9d6-4352-b7a0-f3968b167233.jpg?1783915629"
+   },
+   {
+    "name": "Satyr Wayfinder",
+    "color": "G",
+    "mana": 2,
+    "type": "Creature — Satyr",
+    "img": "https://cards.scryfall.io/normal/front/8/b/8bbbe65d-7162-42fb-94ee-d835d6c3f02a.jpg?1783906031"
+   },
+   {
+    "name": "Insidious Fungus",
+    "color": "G",
+    "mana": 1,
+    "type": "Creature — Fungus",
+    "img": "https://cards.scryfall.io/normal/front/d/6/d60d2e62-06da-410a-81ed-6cebb2632fb6.jpg?1783909452"
+   },
+   {
+    "name": "Paradise Druid",
+    "color": "G",
+    "mana": 2,
+    "type": "Creature — Elf Druid",
+    "img": "https://cards.scryfall.io/normal/front/8/7/87cb35f0-1703-48cb-9384-f530a9a94ba4.jpg?1783908628"
+   },
+   {
+    "name": "Arboreal Grazer",
+    "color": "G",
+    "mana": 1,
+    "type": "Creature — Sloth Beast",
+    "img": "https://cards.scryfall.io/normal/front/9/e/9eb7b2ae-a364-485b-ae75-10dbb0af5541.jpg?1783907052"
+   },
+   {
+    "name": "Masked Vandal",
+    "color": "G",
+    "mana": 2,
+    "type": "Creature — Shapeshifter",
+    "img": "https://cards.scryfall.io/normal/front/f/0/f0a9c72a-e450-41e3-80e5-06f2f1171245.jpg?1783928209"
+   },
+   {
+    "name": "Wall of Blossoms",
+    "color": "G",
+    "mana": 2,
+    "type": "Creature — Plant Wall",
+    "img": "https://cards.scryfall.io/normal/front/d/f/df901113-e273-4fe0-a264-8e9e26e70905.jpg?1783907035"
+   }
+  ],
+  "G:Ramp": [
+   {
+    "name": "Cultivate",
+    "color": "G",
+    "mana": 3,
+    "type": "Sorcery",
+    "img": "https://cards.scryfall.io/normal/front/e/6/e60deb92-f7dd-4f4e-9036-e47dd586f985.jpg?1783903229"
+   },
+   {
+    "name": "Farseek",
+    "color": "G",
+    "mana": 2,
+    "type": "Sorcery",
+    "img": "https://cards.scryfall.io/normal/front/c/1/c1aac0f5-1d01-4673-b8d3-878d9a1d423c.jpg?1783903231"
+   },
+   {
+    "name": "Nature's Lore",
+    "color": "G",
+    "mana": 2,
+    "type": "Sorcery",
+    "img": "https://cards.scryfall.io/normal/front/7/a/7afc4a15-5ff8-457a-aa62-803b2d78d912.jpg?1783903228"
+   },
+   {
+    "name": "Rampant Growth",
+    "color": "G",
+    "mana": 2,
+    "type": "Sorcery",
+    "img": "https://cards.scryfall.io/normal/front/b/7/b7c47024-5e08-4b17-b41a-7647f8b814b9.jpg?1783907042"
+   },
+   {
+    "name": "Three Visits",
+    "color": "G",
+    "mana": 2,
+    "type": "Sorcery",
+    "img": "https://cards.scryfall.io/normal/front/9/9/99bf792f-963e-4509-8d3c-7db129c6a77f.jpg?1783903227"
+   },
+   {
+    "name": "Kodama's Reach",
+    "color": "G",
+    "mana": 3,
+    "type": "Sorcery — Arcane",
+    "img": "https://cards.scryfall.io/normal/front/9/0/90c423cc-1264-4067-9c50-e7c88c68ef2d.jpg?1783904544"
+   },
+   {
+    "name": "Llanowar Elves",
+    "color": "G",
+    "mana": 1,
+    "type": "Creature — Elf Druid",
+    "img": "https://cards.scryfall.io/normal/front/6/a/6a0b230b-d391-4998-a3f7-7b158a0ec2cd.jpg?1783909057"
+   },
+   {
+    "name": "Elvish Mystic",
+    "color": "G",
+    "mana": 1,
+    "type": "Creature — Elf Druid",
+    "img": "https://cards.scryfall.io/normal/front/0/8/08b9a296-3b76-4f8f-9d71-7c9af92bb3b4.jpg?1785647413"
+   },
+   {
+    "name": "Sakura-Tribe Elder",
+    "color": "G",
+    "mana": 2,
+    "type": "Creature — Snake Shaman",
+    "img": "https://cards.scryfall.io/normal/front/7/a/7a8b1c49-8594-426d-b585-41140235bb0e.jpg?1783903761"
+   },
+   {
+    "name": "Tireless Provisioner",
+    "color": "G",
+    "mana": 3,
+    "type": "Creature — Elf Scout",
+    "img": "https://cards.scryfall.io/normal/front/5/d/5dbc2162-238d-492b-b629-94f771230d92.jpg?1783908616"
+   },
+   {
+    "name": "Fyndhorn Elves",
+    "color": "G",
+    "mana": 1,
+    "type": "Creature — Elf Druid",
+    "img": "https://cards.scryfall.io/normal/front/4/5/450744cf-7eba-491b-97b0-ca80c6368bbb.jpg?1783928794"
+   },
+   {
+    "name": "Wild Growth",
+    "color": "G",
+    "mana": 1,
+    "type": "Enchantment — Aura",
+    "img": "https://cards.scryfall.io/normal/front/4/7/47260e7c-29bf-46f1-a029-9da7bbb418b5.jpg?1783912983"
+   },
+   {
+    "name": "Explore",
+    "color": "G",
+    "mana": 2,
+    "type": "Sorcery",
+    "img": "https://cards.scryfall.io/normal/front/a/b/ab9dbf0b-2c1d-463c-b675-ff711c282e56.jpg?1783904770"
+   },
+   {
+    "name": "Harrow",
+    "color": "G",
+    "mana": 3,
+    "type": "Instant",
+    "img": "https://cards.scryfall.io/normal/front/3/e/3e76be46-cf81-4fef-bc5b-f87666cb0413.jpg?1783906034"
+   },
+   {
+    "name": "Skyshroud Claim",
+    "color": "G",
+    "mana": 4,
+    "type": "Sorcery",
+    "img": "https://cards.scryfall.io/normal/front/8/6/860c0808-3ec1-4182-bf83-783720a02780.jpg?1783906031"
+   },
+   {
+    "name": "Utopia Sprawl",
+    "color": "G",
+    "mana": 1,
+    "type": "Enchantment — Aura",
+    "img": "https://cards.scryfall.io/normal/front/5/e/5ea568df-04a1-4012-98ec-ba75e189e0ca.jpg?1783913297"
+   },
+   {
+    "name": "Kami of Whispered Hopes",
+    "color": "G",
+    "mana": 3,
+    "type": "Creature — Spirit",
+    "img": "https://cards.scryfall.io/normal/front/0/b/0be4e5f6-a1fc-4a91-aafe-f963878cd1b3.jpg?1783903765"
+   },
+   {
+    "name": "Entish Restoration",
+    "color": "G",
+    "mana": 3,
+    "type": "Instant",
+    "img": "https://cards.scryfall.io/normal/front/c/d/cd4dbf80-187b-40e3-9e0b-526f78d9a34e.jpg?1783916269"
+   },
+   {
+    "name": "Avacyn's Pilgrim",
+    "color": "G",
+    "mana": 1,
+    "type": "Creature — Human Monk",
+    "img": "https://cards.scryfall.io/normal/front/a/3/a390a7df-b8da-41aa-93e5-2c0db938a27e.jpg?1783925334"
+   },
+   {
+    "name": "Arbor Elf",
+    "color": "G",
+    "mana": 1,
+    "type": "Creature — Elf Druid",
+    "img": "https://cards.scryfall.io/normal/front/4/b/4b81165e-f091-4211-8b47-5ea6868b0d4c.jpg?1783935136"
+   },
+   {
+    "name": "Aftermath Analyst",
+    "color": "G",
+    "mana": 2,
+    "type": "Creature — Elf Detective",
+    "img": "https://cards.scryfall.io/normal/front/6/6/66f135b4-8cb3-4a4e-86ae-81a3cf4b7259.jpg?1783906036"
+   },
+   {
+    "name": "Wood Elves",
+    "color": "G",
+    "mana": 3,
+    "type": "Creature — Elf Scout",
+    "img": "https://cards.scryfall.io/normal/front/2/4/2476e42b-b209-4207-8ed9-cb668f89b218.jpg?1783902784"
+   },
+   {
+    "name": "Spelunking",
+    "color": "G",
+    "mana": 3,
+    "type": "Enchantment",
+    "img": "https://cards.scryfall.io/normal/front/d/3/d3be4257-2316-4a2e-b347-f71c0368a947.jpg?1783913740"
+   },
+   {
+    "name": "Elvish Spirit Guide",
+    "color": "G",
+    "mana": 3,
+    "type": "Creature — Elf Spirit",
+    "img": "https://cards.scryfall.io/normal/front/5/0/50aded92-f934-441f-8e48-d68d471e70d8.jpg?1783918445"
+   }
+  ],
+  "G:Große Kreatur": [
+   {
+    "name": "Disciple of Freyalise // Garden of Freyalise",
+    "color": "G",
+    "mana": 6,
+    "type": "Creature — Elf Druid // Land",
+    "img": "https://cards.scryfall.io/normal/front/a/8/a8e9ea5a-5e10-4b77-baef-0352ff035483.jpg?1783911228"
+   },
+   {
+    "name": "Acidic Slime",
+    "color": "G",
+    "mana": 5,
+    "type": "Creature — Ooze",
+    "img": "https://cards.scryfall.io/normal/front/9/3/932d48fb-42b5-4aaa-a91c-d35cdb5e41a3.jpg?1783915638"
+   },
+   {
+    "name": "Hornet Queen",
+    "color": "G",
+    "mana": 7,
+    "type": "Creature — Insect",
+    "img": "https://cards.scryfall.io/normal/front/6/9/69e90acc-96c3-4f4b-96cd-e6998c75824d.jpg?1787745680"
+   },
+   {
+    "name": "Garruk's Packleader",
+    "color": "G",
+    "mana": 5,
+    "type": "Creature — Beast",
+    "img": "https://cards.scryfall.io/normal/front/8/0/8054d748-c0e0-4715-9d1e-2cdfd4cf56e5.jpg?1783908644"
+   },
+   {
+    "name": "Earthshaker Dreadmaw",
+    "color": "G",
+    "mana": 6,
+    "type": "Creature — Dinosaur",
+    "img": "https://cards.scryfall.io/normal/front/c/d/cdcbba6f-aa54-44be-a3b0-f712fa8bd5ad.jpg?1783913748"
+   },
+   {
+    "name": "Beanstalk Giant // Fertile Footsteps",
+    "color": "G",
+    "mana": 7,
+    "type": "Creature — Giant // Sorcery — Adventure",
+    "img": "https://cards.scryfall.io/normal/front/7/1/71096773-69dd-4fb7-a088-e0fe096eaf6b.jpg?1783909609"
+   },
+   {
+    "name": "Archetype of Endurance",
+    "color": "G",
+    "mana": 8,
+    "type": "Enchantment Creature — Boar",
+    "img": "https://cards.scryfall.io/normal/front/3/1/3145ca68-7a9d-4161-9456-518591251b56.jpg?1783939537"
+   },
+   {
+    "name": "Loyal Guardian",
+    "color": "G",
+    "mana": 5,
+    "type": "Creature — Rhino",
+    "img": "https://cards.scryfall.io/normal/front/6/d/6d81eda0-2520-4531-815a-8dea27306776.jpg?1783903229"
+   },
+   {
+    "name": "Keeper of Fables",
+    "color": "G",
+    "mana": 5,
+    "type": "Creature — Cat",
+    "img": "https://cards.scryfall.io/normal/front/3/e/3e7d8c13-bfab-4501-8773-64adbfeb0957.jpg?1783929467"
+   },
+   {
+    "name": "Titanoth Rex",
+    "color": "G",
+    "mana": 9,
+    "type": "Creature — Dinosaur Beast",
+    "img": "https://cards.scryfall.io/normal/front/9/d/9d02e1e8-b85b-4e26-8ab8-ca2f49d05b88.jpg?1783931029"
+   },
+   {
+    "name": "Sporemound",
+    "color": "G",
+    "mana": 5,
+    "type": "Creature — Fungus",
+    "img": "https://cards.scryfall.io/normal/front/9/0/90594c9c-95a5-4d3c-9005-863fa710cdbd.jpg?1783908620"
+   },
+   {
+    "name": "Badgermole",
+    "color": "G",
+    "mana": 5,
+    "type": "Creature — Badger Mole",
+    "img": "https://cards.scryfall.io/normal/front/a/a/aabbd420-b7fc-496f-9168-bad823d51d9e.jpg?1783904948"
+   },
+   {
+    "name": "Annoyed Altisaur",
+    "color": "G",
+    "mana": 7,
+    "type": "Creature — Dinosaur",
+    "img": "https://cards.scryfall.io/normal/front/4/a/4aa9354d-3496-47f4-81c9-aead15efb8bb.jpg?1783911212"
+   },
+   {
+    "name": "Rampaging Brontodon",
+    "color": "G",
+    "mana": 7,
+    "type": "Creature — Dinosaur",
+    "img": "https://cards.scryfall.io/normal/front/9/6/961e92f3-2e58-49ad-9bd6-4e3c58dd26dc.jpg?1783915623"
+   },
+   {
+    "name": "Gigantosaurus",
+    "color": "G",
+    "mana": 5,
+    "type": "Creature — Dinosaur",
+    "img": "https://cards.scryfall.io/normal/front/6/c/6c052937-00a3-40ba-9920-9ad13f2f57b0.jpg?1788525505"
+   },
+   {
+    "name": "Herd Baloth",
+    "color": "G",
+    "mana": 5,
+    "type": "Creature — Beast",
+    "img": "https://cards.scryfall.io/normal/front/c/1/c1e9cef5-c55f-47d9-9d2f-300dab8fcb0b.jpg?1783926829"
+   },
+   {
+    "name": "Summon: Fat Chocobo",
+    "color": "G",
+    "mana": 5,
+    "type": "Enchantment Creature — Saga Bird",
+    "img": "https://cards.scryfall.io/normal/front/3/2/32eb192b-de6b-4814-8077-628d343d014e.jpg?1784182967"
+   },
+   {
+    "name": "Glacier Godmaw",
+    "color": "G",
+    "mana": 7,
+    "type": "Creature — Leviathan",
+    "img": "https://cards.scryfall.io/normal/front/d/3/d3291c51-e963-4970-813d-9a06a47aa71e.jpg?1783905937"
+   },
+   {
+    "name": "Displaced Dinosaurs",
+    "color": "G",
+    "mana": 7,
+    "type": "Creature — Dinosaur",
+    "img": "https://cards.scryfall.io/normal/front/4/3/43319645-53b0-41f6-be90-9690e86e12d3.jpg?1783914644"
+   },
+   {
+    "name": "Elfsworn Giant",
+    "color": "G",
+    "mana": 5,
+    "type": "Creature — Giant",
+    "img": "https://cards.scryfall.io/normal/front/5/1/5128a5be-ffa6-4998-8488-872d80b24cb2.jpg?1783909097"
+   },
+   {
+    "name": "Iridescent Hornbeetle",
+    "color": "G",
+    "mana": 5,
+    "type": "Creature — Insect",
+    "img": "https://cards.scryfall.io/normal/front/2/1/214ef641-b08c-42d0-94a5-3054fa7fcebc.jpg?1783929341"
+   },
+   {
+    "name": "Quakestrider Ceratops",
+    "color": "G",
+    "mana": 6,
+    "type": "Creature — Dinosaur",
+    "img": "https://cards.scryfall.io/normal/front/0/6/067f72c2-ead6-4879-bc9d-696c9f87c0b2.jpg?1783909095"
+   },
+   {
+    "name": "Generous Ent",
+    "color": "G",
+    "mana": 6,
+    "type": "Creature — Treefolk",
+    "img": "https://cards.scryfall.io/normal/front/8/5/85d22d5d-3875-42ff-b51e-c6e21db201f5.jpg?1783916266"
+   },
+   {
+    "name": "Giant Ankheg",
+    "color": "G",
+    "mana": 8,
+    "type": "Creature — Insect",
+    "img": "https://cards.scryfall.io/normal/front/b/c/bc420f2c-09fa-4f90-a1c3-7d151ecaa8b3.jpg?1783922711"
+   }
+  ],
+  "G:Elf": [
+   {
+    "name": "Llanowar Elves",
+    "color": "G",
+    "mana": 1,
+    "type": "Creature — Elf Druid",
+    "img": "https://cards.scryfall.io/normal/front/6/a/6a0b230b-d391-4998-a3f7-7b158a0ec2cd.jpg?1783909057"
+   },
+   {
+    "name": "Elvish Mystic",
+    "color": "G",
+    "mana": 1,
+    "type": "Creature — Elf Druid",
+    "img": "https://cards.scryfall.io/normal/front/0/8/08b9a296-3b76-4f8f-9d71-7c9af92bb3b4.jpg?1785647413"
+   },
+   {
+    "name": "Tireless Provisioner",
+    "color": "G",
+    "mana": 3,
+    "type": "Creature — Elf Scout",
+    "img": "https://cards.scryfall.io/normal/front/5/d/5dbc2162-238d-492b-b629-94f771230d92.jpg?1783908616"
+   },
+   {
+    "name": "Fyndhorn Elves",
+    "color": "G",
+    "mana": 1,
+    "type": "Creature — Elf Druid",
+    "img": "https://cards.scryfall.io/normal/front/4/5/450744cf-7eba-491b-97b0-ca80c6368bbb.jpg?1783928794"
+   },
+   {
+    "name": "Reclamation Sage",
+    "color": "G",
+    "mana": 3,
+    "type": "Creature — Elf Shaman",
+    "img": "https://cards.scryfall.io/normal/front/1/9/1918ea65-ab7f-4d40-97fd-a656c892a2a1.jpg?1783909055"
+   },
+   {
+    "name": "Evolution Sage",
+    "color": "G",
+    "mana": 3,
+    "type": "Creature — Elf Druid",
+    "img": "https://cards.scryfall.io/normal/front/1/d/1d58d08d-cd62-416d-8d8e-7d9c56d5c4da.jpg?1783904546"
+   },
+   {
+    "name": "Disciple of Freyalise // Garden of Freyalise",
+    "color": "G",
+    "mana": 6,
+    "type": "Creature — Elf Druid // Land",
+    "img": "https://cards.scryfall.io/normal/front/a/8/a8e9ea5a-5e10-4b77-baef-0352ff035483.jpg?1783911228"
+   },
+   {
+    "name": "Arbor Elf",
+    "color": "G",
+    "mana": 1,
+    "type": "Creature — Elf Druid",
+    "img": "https://cards.scryfall.io/normal/front/4/b/4b81165e-f091-4211-8b47-5ea6868b0d4c.jpg?1783935136"
+   },
+   {
+    "name": "Aftermath Analyst",
+    "color": "G",
+    "mana": 2,
+    "type": "Creature — Elf Detective",
+    "img": "https://cards.scryfall.io/normal/front/6/6/66f135b4-8cb3-4a4e-86ae-81a3cf4b7259.jpg?1783906036"
+   },
+   {
+    "name": "Wood Elves",
+    "color": "G",
+    "mana": 3,
+    "type": "Creature — Elf Scout",
+    "img": "https://cards.scryfall.io/normal/front/2/4/2476e42b-b209-4207-8ed9-cb668f89b218.jpg?1783902784"
+   },
+   {
+    "name": "Elvish Spirit Guide",
+    "color": "G",
+    "mana": 3,
+    "type": "Creature — Elf Spirit",
+    "img": "https://cards.scryfall.io/normal/front/5/0/50aded92-f934-441f-8e48-d68d471e70d8.jpg?1783918445"
+   },
+   {
+    "name": "Elves of Deep Shadow",
+    "color": "G",
+    "mana": 1,
+    "type": "Creature — Elf Druid",
+    "img": "https://cards.scryfall.io/normal/front/6/0/6040ba5e-7042-4095-9000-89bcb8ce1ea6.jpg?1783940403"
+   },
+   {
+    "name": "Priest of Titania",
+    "color": "G",
+    "mana": 2,
+    "type": "Creature — Elf Druid",
+    "img": "https://cards.scryfall.io/normal/front/e/b/eb11921b-1b28-483f-a707-4de21a6daa31.jpg?1783911212"
+   },
+   {
+    "name": "Springbloom Druid",
+    "color": "G",
+    "mana": 3,
+    "type": "Creature — Elf Druid",
+    "img": "https://cards.scryfall.io/normal/front/1/7/17d67b88-3f76-401f-b04a-f2bcaab4aa97.jpg?1787562486"
+   },
+   {
+    "name": "Devoted Druid",
+    "color": "G",
+    "mana": 2,
+    "type": "Creature — Elf Druid",
+    "img": "https://cards.scryfall.io/normal/front/2/2/22589a81-3ea8-4e78-98c9-c015e7539cf9.jpg?1783904550"
+   },
+   {
+    "name": "Evolution Witness",
+    "color": "G",
+    "mana": 3,
+    "type": "Creature — Elf Shaman Mutant",
+    "img": "https://cards.scryfall.io/normal/front/4/d/4d89283e-9783-4006-9294-4ae0473d2ce6.jpg?1783911262"
+   },
+   {
+    "name": "Essence Warden",
+    "color": "G",
+    "mana": 1,
+    "type": "Creature — Elf Shaman",
+    "img": "https://cards.scryfall.io/normal/front/3/1/31ca84d1-30a6-432b-966c-089fb6652a89.jpg?1783936264"
+   },
+   {
+    "name": "Imperious Perfect",
+    "color": "G",
+    "mana": 3,
+    "type": "Creature — Elf Warrior",
+    "img": "https://cards.scryfall.io/normal/front/8/3/83b4a09f-ea53-42b4-a41a-4299192a6fd3.jpg?1783908890"
+   },
+   {
+    "name": "Farhaven Elf",
+    "color": "G",
+    "mana": 3,
+    "type": "Creature — Elf Druid",
+    "img": "https://cards.scryfall.io/normal/front/3/2/320d0a4c-c556-4468-b934-bfdf17961a53.jpg?1783928316"
+   },
+   {
+    "name": "Paradise Druid",
+    "color": "G",
+    "mana": 2,
+    "type": "Creature — Elf Druid",
+    "img": "https://cards.scryfall.io/normal/front/8/7/87cb35f0-1703-48cb-9384-f530a9a94ba4.jpg?1783908628"
+   },
+   {
+    "name": "Fierce Empath",
+    "color": "G",
+    "mana": 3,
+    "type": "Creature — Elf",
+    "img": "https://cards.scryfall.io/normal/front/2/8/28a1dd7f-2e42-4062-a941-b489b98a49fc.jpg?1783908918"
+   },
+   {
+    "name": "Llanowar Tribe",
+    "color": "G",
+    "mana": 3,
+    "type": "Creature — Elf Druid",
+    "img": "https://cards.scryfall.io/normal/front/4/0/407c1b95-dc0c-4154-a441-fe25537df45c.jpg?1783928313"
+   },
+   {
+    "name": "Quirion Ranger",
+    "color": "G",
+    "mana": 1,
+    "type": "Creature — Elf Ranger",
+    "img": "https://cards.scryfall.io/normal/front/3/2/320fdf89-e158-41c5-b0bf-fee9dec36a75.jpg?1783926781"
+   },
+   {
+    "name": "Lys Alana Huntmaster",
+    "color": "G",
+    "mana": 4,
+    "type": "Creature — Elf Warrior",
+    "img": "https://cards.scryfall.io/normal/front/0/8/0849f67b-da5d-49f7-840f-f87f48518156.jpg?1783928313"
+   }
+  ]
+ },
+ "pairs": {
+  "WU": [
+   {
+    "name": "Dovin's Veto",
+    "color": "WU",
+    "mana": 2,
+    "type": "Instant",
+    "img": "https://cards.scryfall.io/normal/front/5/d/5d6b5054-2224-4f68-9d82-3ed17c5dacc4.jpg?1783933400"
+   },
+   {
+    "name": "Soulherder",
+    "color": "WU",
+    "mana": 3,
+    "type": "Creature — Spirit",
+    "img": "https://cards.scryfall.io/normal/front/5/0/50bc0f5b-7421-45b9-af85-86dd9821b7d8.jpg?1783928301"
+   },
+   {
+    "name": "Gold-Forged Thopteryx",
+    "color": "WU",
+    "mana": 2,
+    "type": "Artifact Creature — Dinosaur Thopter",
+    "img": "https://cards.scryfall.io/normal/front/6/9/6917d51b-eb61-4e7e-8336-8b4adf8d1e39.jpg?1783916516"
+   },
+   {
+    "name": "Inquisitive Glimmer",
+    "color": "WU",
+    "mana": 2,
+    "type": "Enchantment Creature — Fox Glimmer",
+    "img": "https://cards.scryfall.io/normal/front/f/1/f1f66e3e-9f1f-4601-aa30-30b66805a5a8.jpg?1783909443"
+   },
+   {
+    "name": "Empyrean Eagle",
+    "color": "WU",
+    "mana": 3,
+    "type": "Creature — Bird Spirit",
+    "img": "https://cards.scryfall.io/normal/front/5/7/577e99a7-4a55-4314-8f08-2ae0c33b85c7.jpg?1783909053"
+   },
+   {
+    "name": "Voyage Home",
+    "color": "WU",
+    "mana": 7,
+    "type": "Sorcery",
+    "img": "https://cards.scryfall.io/normal/front/4/b/4ba835da-0247-4716-9079-1b605297f6d5.jpg?1783907851"
+   },
+   {
+    "name": "Steel of the Godhead",
+    "color": "WU",
+    "mana": 3,
+    "type": "Enchantment — Aura",
+    "img": "https://cards.scryfall.io/normal/front/0/d/0d3c9145-14d0-4731-bc07-eb4c3f71d7e4.jpg?1783940774"
+   },
+   {
+    "name": "Cloudblazer",
+    "color": "WU",
+    "mana": 5,
+    "type": "Creature — Human Scout",
+    "img": "https://cards.scryfall.io/normal/front/a/9/a9c966ab-0d92-4fa7-8a91-1f77089d8fc7.jpg?1783908913"
+   },
+   {
+    "name": "Faithful Mending",
+    "color": "WU",
+    "mana": 2,
+    "type": "Instant",
+    "img": "https://cards.scryfall.io/normal/front/5/0/50752ca9-ea85-4c4b-9bf5-4f8759a7dcec.jpg?1783925563"
+   },
+   {
+    "name": "Watcher of the Spheres",
+    "color": "WU",
+    "mana": 2,
+    "type": "Creature — Bird Wizard",
+    "img": "https://cards.scryfall.io/normal/front/3/5/354b9ea4-3d55-48cc-b426-c46b1d1bb397.jpg?1783930659"
+   }
+  ],
+  "WB": [
+   {
+    "name": "Despark",
+    "color": "WB",
+    "mana": 2,
+    "type": "Instant",
+    "img": "https://cards.scryfall.io/normal/front/2/c/2c09f45f-54a5-47b5-afd7-9ac7c05438e7.jpg?1789599827"
+   },
+   {
+    "name": "Mortify",
+    "color": "WB",
+    "mana": 3,
+    "type": "Instant",
+    "img": "https://cards.scryfall.io/normal/front/8/8/88e85619-3a7d-48c2-b9b0-20718c913696.jpg?1783908910"
+   },
+   {
+    "name": "Cruel Celebrant",
+    "color": "WB",
+    "mana": 2,
+    "type": "Creature — Vampire",
+    "img": "https://cards.scryfall.io/normal/front/b/3/b3f8be99-a398-4664-beb6-3e98d6e62a32.jpg?1783913853"
+   },
+   {
+    "name": "Fracture",
+    "color": "WB",
+    "mana": 2,
+    "type": "Instant",
+    "img": "https://cards.scryfall.io/normal/front/c/b/cba33bf7-0919-408c-8eb0-0bb9fe920c81.jpg?1783903753"
+   },
+   {
+    "name": "Corpse Knight",
+    "color": "WB",
+    "mana": 2,
+    "type": "Creature — Zombie Knight",
+    "img": "https://cards.scryfall.io/normal/front/7/a/7aa3f166-c5d1-40f0-9b23-352424b8e13a.jpg?1783917131"
+   },
+   {
+    "name": "Debt to the Deathless",
+    "color": "WB",
+    "mana": 4,
+    "type": "Sorcery",
+    "img": "https://cards.scryfall.io/normal/front/f/0/f0d2831e-36b6-448b-9613-37eaf3ad1878.jpg?1787700838"
+   },
+   {
+    "name": "Glasswing Grace // Age-Graced Chapel",
+    "color": "WB",
+    "mana": 5,
+    "type": "Enchantment — Aura // Land",
+    "img": "https://cards.scryfall.io/normal/front/9/0/90630b20-fc83-475f-bcd5-8bcfee0cf241.jpg?1783911225"
+   },
+   {
+    "name": "Legion Lieutenant",
+    "color": "WB",
+    "mana": 2,
+    "type": "Creature — Vampire Knight",
+    "img": "https://cards.scryfall.io/normal/front/8/5/85c6bd7d-537a-42fe-9c68-742bdf2e7025.jpg?1783913849"
+   },
+   {
+    "name": "Etchings of the Chosen",
+    "color": "WB",
+    "mana": 3,
+    "type": "Enchantment",
+    "img": "https://cards.scryfall.io/normal/front/4/9/496e4759-9d6b-42fa-833c-1fff2c9d03f2.jpg?1783913851"
+   },
+   {
+    "name": "General's Enforcer",
+    "color": "WB",
+    "mana": 2,
+    "type": "Creature — Human Soldier",
+    "img": "https://cards.scryfall.io/normal/front/f/6/f6a45d0e-582a-4ec1-b83b-71b6a0ff6249.jpg?1783931024"
+   }
+  ],
+  "WR": [
+   {
+    "name": "Boros Charm",
+    "color": "WR",
+    "mana": 2,
+    "type": "Instant",
+    "img": "https://cards.scryfall.io/normal/front/e/0/e0d8c9f6-cbbd-4694-b100-01cfb81036cc.jpg?1783908890"
+   },
+   {
+    "name": "Wear // Tear",
+    "color": "WR",
+    "mana": 3,
+    "type": "Instant // Instant",
+    "img": "https://cards.scryfall.io/normal/front/e/0/e01cc65a-0e38-4f41-b9ed-796ef0355d0b.jpg?1783917123"
+   },
+   {
+    "name": "Legion Leadership // Legion Stronghold",
+    "color": "WR",
+    "mana": 2,
+    "type": "Instant // Land",
+    "img": "https://cards.scryfall.io/normal/front/7/6/7676abd9-0a3d-4721-b17b-778d2e3c2e25.jpg?1783911225"
+   },
+   {
+    "name": "Rip Apart",
+    "color": "WR",
+    "mana": 2,
+    "type": "Sorcery",
+    "img": "https://cards.scryfall.io/normal/front/b/4/b4964c78-b9ca-43c2-bcaa-bf75d92b9065.jpg?1783903231"
+   },
+   {
+    "name": "Bureau Headmaster",
+    "color": "WR",
+    "mana": 2,
+    "type": "Creature — Human Assassin",
+    "img": "https://cards.scryfall.io/normal/front/5/8/58766566-6e19-4f74-bfce-5a61429ffaa9.jpg?1783910891"
+   },
+   {
+    "name": "Lightning Helix",
+    "color": "WR",
+    "mana": 2,
+    "type": "Instant",
+    "img": "https://cards.scryfall.io/normal/front/4/1/4101e3fe-b0e7-4f0f-b9ac-9b61a4d628b3.jpg?1783912843"
+   },
+   {
+    "name": "Skyknight Vanguard",
+    "color": "WR",
+    "mana": 2,
+    "type": "Creature — Human Knight",
+    "img": "https://cards.scryfall.io/normal/front/5/4/549634d8-1c33-401b-841d-a79ef4374dd1.jpg?1783932947"
+   },
+   {
+    "name": "Thrilling Discovery",
+    "color": "WR",
+    "mana": 2,
+    "type": "Sorcery",
+    "img": "https://cards.scryfall.io/normal/front/1/2/1278b2ef-6c11-4892-9388-833f67bcc858.jpg?1783911894"
+   },
+   {
+    "name": "Lavabelly Sliver",
+    "color": "WR",
+    "mana": 3,
+    "type": "Creature — Sliver",
+    "img": "https://cards.scryfall.io/normal/front/e/0/e0de3c85-0662-4374-bd21-65d3a34f2263.jpg?1783915416"
+   },
+   {
+    "name": "Lorehold Charm",
+    "color": "WR",
+    "mana": 2,
+    "type": "Instant",
+    "img": "https://cards.scryfall.io/normal/front/5/f/5fe70295-e550-4577-a341-dab6c25aabfd.jpg?1783903640"
+   }
+  ],
+  "WG": [
+   {
+    "name": "Aura Shards",
+    "color": "WG",
+    "mana": 3,
+    "type": "Enchantment",
+    "img": "https://cards.scryfall.io/normal/front/a/6/a6222cc6-996e-4b73-af87-e837bf1eb921.jpg?1783941186"
+   },
+   {
+    "name": "Sterling Grove",
+    "color": "WG",
+    "mana": 2,
+    "type": "Enchantment",
+    "img": "https://cards.scryfall.io/normal/front/4/0/40b26aa3-8169-4978-9554-bd2fc8e18e3b.jpg?1783945656"
+   },
+   {
+    "name": "Jukai Naturalist",
+    "color": "WG",
+    "mana": 2,
+    "type": "Enchantment Creature — Human Monk",
+    "img": "https://cards.scryfall.io/normal/front/0/7/07ff517f-5c31-46e9-9efb-52bc9ec9298d.jpg?1783915415"
+   },
+   {
+    "name": "Strength of the Harvest // Haven of the Harvest",
+    "color": "WG",
+    "mana": 3,
+    "type": "Enchantment — Aura // Land",
+    "img": "https://cards.scryfall.io/normal/front/a/7/a7143aa7-b16d-4e63-910c-6ceec55483f3.jpg?1783911224"
+   },
+   {
+    "name": "Satyr Enchanter",
+    "color": "WG",
+    "mana": 3,
+    "type": "Creature — Satyr Druid",
+    "img": "https://cards.scryfall.io/normal/front/d/f/df83d28d-bb0b-4f3d-a16f-8ee8bf452e10.jpg?1783915411"
+   },
+   {
+    "name": "Conclave Mentor",
+    "color": "WG",
+    "mana": 2,
+    "type": "Creature — Centaur Cleric",
+    "img": "https://cards.scryfall.io/normal/front/c/6/c6d36786-6e36-4a9b-97ad-ad7d9d2b8d92.jpg?1783917132"
+   },
+   {
+    "name": "Sundering Growth",
+    "color": "WG",
+    "mana": 2,
+    "type": "Instant",
+    "img": "https://cards.scryfall.io/normal/front/9/6/96feebe2-0a6b-4df8-8e7d-ee0bb82ac0c1.jpg?1783932733"
+   },
+   {
+    "name": "Good-Fortune Unicorn",
+    "color": "WG",
+    "mana": 3,
+    "type": "Creature — Unicorn",
+    "img": "https://cards.scryfall.io/normal/front/e/a/eabbe163-2b15-42e3-89ce-7363e6250d3a.jpg?1783909052"
+   },
+   {
+    "name": "Behemoth Sledge",
+    "color": "WG",
+    "mana": 3,
+    "type": "Artifact — Equipment",
+    "img": "https://cards.scryfall.io/normal/front/1/7/179461b8-0a6b-48c5-9d1f-db8bcfecc6f9.jpg?1783926182"
+   },
+   {
+    "name": "Harmonic Sliver",
+    "color": "WG",
+    "mana": 3,
+    "type": "Creature — Sliver",
+    "img": "https://cards.scryfall.io/normal/front/1/2/1228d068-a5cb-4fd5-9e6a-5dc6ac9376a4.jpg?1783915416"
+   }
+  ],
+  "UB": [
+   {
+    "name": "Baleful Strix",
+    "color": "UB",
+    "mana": 2,
+    "type": "Artifact Creature — Bird",
+    "img": "https://cards.scryfall.io/normal/front/0/6/06cb1bd6-73e0-4104-b344-4bc52d7dcedf.jpg?1783936138"
+   },
+   {
+    "name": "Waterlogged Teachings // Inundated Archive",
+    "color": "UB",
+    "mana": 4,
+    "type": "Instant // Land",
+    "img": "https://cards.scryfall.io/normal/front/0/6/060f9675-4921-4cbb-bae2-54c85c679fd4.jpg?1783911223"
+   },
+   {
+    "name": "Drown in the Loch",
+    "color": "UB",
+    "mana": 2,
+    "type": "Instant",
+    "img": "https://cards.scryfall.io/normal/front/e/b/eb7b9762-740b-4c1c-a411-20dbf023aea5.jpg?1783922399"
+   },
+   {
+    "name": "Diregraf Captain",
+    "color": "UB",
+    "mana": 3,
+    "type": "Creature — Zombie Soldier",
+    "img": "https://cards.scryfall.io/normal/front/1/5/158407ad-35a9-40e1-9762-1c0572b56ecb.jpg?1783925325"
+   },
+   {
+    "name": "Lim-Dûl's Vault",
+    "color": "UB",
+    "mana": 2,
+    "type": "Instant",
+    "img": "https://cards.scryfall.io/normal/front/c/e/cec89c38-0b72-44b0-ac6c-7eb9503e1256.jpg?1783939648"
+   },
+   {
+    "name": "Ringsight",
+    "color": "UB",
+    "mana": 3,
+    "type": "Sorcery",
+    "img": "https://cards.scryfall.io/normal/front/3/7/3700a65c-6f54-4d56-9c6f-8364c45a058c.jpg?1783916246"
+   },
+   {
+    "name": "Gleaming Overseer",
+    "color": "UB",
+    "mana": 3,
+    "type": "Creature — Zombie Wizard",
+    "img": "https://cards.scryfall.io/normal/front/9/4/94fa19ef-3e27-43a6-ac19-c4f532dfac8d.jpg?1783925325"
+   },
+   {
+    "name": "Silver-Fur Master",
+    "color": "UB",
+    "mana": 2,
+    "type": "Creature — Rat Ninja",
+    "img": "https://cards.scryfall.io/normal/front/c/a/cacc36d9-4c4b-43b2-a8b4-d265deb1e6b2.jpg?1783923831"
+   },
+   {
+    "name": "Extract from Darkness",
+    "color": "UB",
+    "mana": 5,
+    "type": "Sorcery",
+    "img": "https://cards.scryfall.io/normal/front/e/0/e0769e3f-d27d-4aff-8da0-f03c10b8650b.jpg?1783921837"
+   },
+   {
+    "name": "Ingenious Infiltrator",
+    "color": "UB",
+    "mana": 4,
+    "type": "Creature — Vedalken Ninja",
+    "img": "https://cards.scryfall.io/normal/front/9/1/919cd266-b796-4a1c-937f-76b565c82495.jpg?1783933081"
+   }
+  ],
+  "UR": [
+   {
+    "name": "Goblin Electromancer",
+    "color": "UR",
+    "mana": 2,
+    "type": "Creature — Goblin Wizard",
+    "img": "https://cards.scryfall.io/normal/front/b/d/bd9eca71-2430-4112-a23a-fba76ca2efb4.jpg?1783907139"
+   },
+   {
+    "name": "Stormcatch Mentor",
+    "color": "UR",
+    "mana": 2,
+    "type": "Creature — Otter Wizard",
+    "img": "https://cards.scryfall.io/normal/front/f/1/f1bbb5ad-a293-48f3-a3d0-7ac85a7b8467.jpg?1783903745"
+   },
+   {
+    "name": "Enthusiastic Mechanaut",
+    "color": "UR",
+    "mana": 2,
+    "type": "Artifact Creature — Goblin Artificer",
+    "img": "https://cards.scryfall.io/normal/front/f/b/fbfcbfed-74c7-4b1e-897c-44f25e45a4a5.jpg?1783906028"
+   },
+   {
+    "name": "Third Path Iconoclast",
+    "color": "UR",
+    "mana": 2,
+    "type": "Creature — Human Monk",
+    "img": "https://cards.scryfall.io/normal/front/c/a/ca29f373-7051-4cbe-bda8-e711fda4f9bb.jpg?1783907016"
+   },
+   {
+    "name": "Izzet Charm",
+    "color": "UR",
+    "mana": 2,
+    "type": "Instant",
+    "img": "https://cards.scryfall.io/normal/front/1/5/15af0592-a1cb-4b1e-b051-dde978939706.jpg?1783913287"
+   },
+   {
+    "name": "Abandon Attachments",
+    "color": "UR",
+    "mana": 2,
+    "type": "Instant — Lesson",
+    "img": "https://cards.scryfall.io/normal/front/7/4/74ca45a4-97ab-4255-9129-884e8b42b984.jpg?1783904933"
+   },
+   {
+    "name": "Prismari Charm",
+    "color": "UR",
+    "mana": 2,
+    "type": "Instant",
+    "img": "https://cards.scryfall.io/normal/front/8/f/8f6c2a5e-fe13-407c-aadd-c9caf2884ff1.jpg?1783903636"
+   },
+   {
+    "name": "Twinflame Travelers",
+    "color": "UR",
+    "mana": 4,
+    "type": "Creature — Elemental Sorcerer",
+    "img": "https://cards.scryfall.io/normal/front/5/f/5fc9f409-3aef-4403-bf17-6e9a72ecfada.jpg?1783904400"
+   },
+   {
+    "name": "Izzet Generatorium",
+    "color": "UR",
+    "mana": 2,
+    "type": "Artifact",
+    "img": "https://cards.scryfall.io/normal/front/c/6/c6d9537d-c6b9-46ef-834b-87750d79f1ae.jpg?1783911250"
+   },
+   {
+    "name": "Rush of Inspiration // Crackling Falls",
+    "color": "UR",
+    "mana": 3,
+    "type": "Instant // Land",
+    "img": "https://cards.scryfall.io/normal/front/7/0/70a25a3a-c12a-49d3-8a91-a108dfa9d3c5.jpg?1783911226"
+   }
+  ],
+  "UG": [
+   {
+    "name": "Growth Spiral",
+    "color": "UG",
+    "mana": 2,
+    "type": "Instant",
+    "img": "https://cards.scryfall.io/normal/front/1/e/1e10e2b4-9639-41ae-8b8e-253224d3d513.jpg?1783909637"
+   },
+   {
+    "name": "Coiling Oracle",
+    "color": "UG",
+    "mana": 2,
+    "type": "Creature — Snake Elf Druid",
+    "img": "https://cards.scryfall.io/normal/front/5/5/559ff1b1-018c-4e08-9531-8af20af47d05.jpg?1783913292"
+   },
+   {
+    "name": "Planar Genesis",
+    "color": "UG",
+    "mana": 2,
+    "type": "Instant",
+    "img": "https://cards.scryfall.io/normal/front/7/f/7fc9a10b-c9f9-4129-a671-ced0917ce78b.jpg?1783911246"
+   },
+   {
+    "name": "Kiora's Follower",
+    "color": "UG",
+    "mana": 2,
+    "type": "Creature — Merfolk",
+    "img": "https://cards.scryfall.io/normal/front/3/6/3666d3eb-fc62-4966-9149-aa3435650c29.jpg?1783913849"
+   },
+   {
+    "name": "Eureka Moment",
+    "color": "UG",
+    "mana": 4,
+    "type": "Instant",
+    "img": "https://cards.scryfall.io/normal/front/4/d/4d267ed8-e760-4f92-962b-f83dea822c45.jpg?1783903753"
+   },
+   {
+    "name": "Risen Reef",
+    "color": "UG",
+    "mana": 3,
+    "type": "Creature — Elemental",
+    "img": "https://cards.scryfall.io/normal/front/7/1/715ad2ff-7eae-42f1-bb3c-a3afc2c9b82a.jpg?1783904536"
+   },
+   {
+    "name": "Neoform",
+    "color": "UG",
+    "mana": 2,
+    "type": "Sorcery",
+    "img": "https://cards.scryfall.io/normal/front/9/2/92d8f67e-4f2f-4a1f-b190-7c3f39e477e4.jpg?1783933392"
+   },
+   {
+    "name": "Urban Evolution",
+    "color": "UG",
+    "mana": 5,
+    "type": "Sorcery",
+    "img": "https://cards.scryfall.io/normal/front/8/5/85df7b1b-7cd6-499d-aa9d-5599a79a3512.jpg?1783923221"
+   },
+   {
+    "name": "Bred for the Hunt",
+    "color": "UG",
+    "mana": 3,
+    "type": "Enchantment",
+    "img": "https://cards.scryfall.io/normal/front/d/1/d11dffef-98c8-400d-98a2-d4fa506f18c7.jpg?1783934723"
+   },
+   {
+    "name": "Repulsive Mutation",
+    "color": "UG",
+    "mana": 2,
+    "type": "Instant",
+    "img": "https://cards.scryfall.io/normal/front/7/1/71701c28-f113-4d38-8fd3-a19cd9749661.jpg?1783912838"
+   }
+  ],
+  "BR": [
+   {
+    "name": "Terminate",
+    "color": "BR",
+    "mana": 2,
+    "type": "Instant",
+    "img": "https://cards.scryfall.io/normal/front/3/7/379ffc67-4142-4ead-a871-0f851523745e.jpg?1783903230"
+   },
+   {
+    "name": "Rakdos Charm",
+    "color": "BR",
+    "mana": 2,
+    "type": "Instant",
+    "img": "https://cards.scryfall.io/normal/front/6/4/64b67170-1602-4050-80c0-ade2a6cac211.jpg?1783906024"
+   },
+   {
+    "name": "Mayhem Devil",
+    "color": "BR",
+    "mana": 3,
+    "type": "Creature — Devil",
+    "img": "https://cards.scryfall.io/normal/front/6/7/674f3a8a-4552-4289-b92a-06ce158f115c.jpg?1783906026"
+   },
+   {
+    "name": "Fire Covenant",
+    "color": "BR",
+    "mana": 3,
+    "type": "Instant",
+    "img": "https://cards.scryfall.io/normal/front/1/a/1a13437b-e0c7-4ca9-a0e2-b8cb1b5813ec.jpg?1783911521"
+   },
+   {
+    "name": "Bloodsoaked Insight // Sanguine Morass",
+    "color": "BR",
+    "mana": 7,
+    "type": "Sorcery // Land",
+    "img": "https://cards.scryfall.io/normal/front/0/a/0a08e0d2-1e60-47f5-9228-4c11a127089d.jpg?1783911225"
+   },
+   {
+    "name": "Stromkirk Captain",
+    "color": "BR",
+    "mana": 3,
+    "type": "Creature — Vampire Soldier",
+    "img": "https://cards.scryfall.io/normal/front/2/f/2f053406-d2e4-4443-81f1-025e3b27c65a.jpg?1783924943"
+   },
+   {
+    "name": "Murderous Redcap",
+    "color": "BR",
+    "mana": 4,
+    "type": "Creature — Goblin Assassin",
+    "img": "https://cards.scryfall.io/normal/front/a/c/acadf575-2076-4f0c-b66e-994898adf375.jpg?1783933770"
+   },
+   {
+    "name": "Kulrath Knight",
+    "color": "BR",
+    "mana": 5,
+    "type": "Creature — Elemental Knight",
+    "img": "https://cards.scryfall.io/normal/front/c/2/c28c15bd-6fb3-4250-81c4-d42f3efdb6f6.jpg?1783904541"
+   },
+   {
+    "name": "Vampire Socialite",
+    "color": "BR",
+    "mana": 2,
+    "type": "Creature — Vampire Noble",
+    "img": "https://cards.scryfall.io/normal/front/f/0/f07cbf04-2864-4407-800e-4d55c10d3426.jpg?1783925550"
+   },
+   {
+    "name": "Oni-Cult Anvil",
+    "color": "BR",
+    "mana": 2,
+    "type": "Artifact",
+    "img": "https://cards.scryfall.io/normal/front/c/8/c84db1e2-855c-4169-a9cc-a54c73c14e0c.jpg?1783923832"
+   }
+  ],
+  "BG": [
+   {
+    "name": "Putrefy",
+    "color": "BG",
+    "mana": 3,
+    "type": "Instant",
+    "img": "https://cards.scryfall.io/normal/front/a/d/ad6ed9f1-2014-49e2-91c6-2b55c8d60cdc.jpg?1783904538"
+   },
+   {
+    "name": "Revitalizing Repast // Old-Growth Grove",
+    "color": "BG",
+    "mana": 1,
+    "type": "Instant // Land",
+    "img": "https://cards.scryfall.io/normal/front/0/3/03522b6b-31ec-4126-8885-5dbb2248688b.jpg?1783911227"
+   },
+   {
+    "name": "Moldervine Reclamation",
+    "color": "BG",
+    "mana": 5,
+    "type": "Enchantment",
+    "img": "https://cards.scryfall.io/normal/front/f/3/f3e93085-ffcb-4f48-8649-3fcbc5e97699.jpg?1783903749"
+   },
+   {
+    "name": "Binding the Old Gods",
+    "color": "BG",
+    "mana": 4,
+    "type": "Enchantment — Saga",
+    "img": "https://cards.scryfall.io/normal/front/4/1/41802f18-7d46-431a-acb3-dbcc82eb415a.jpg?1783904539"
+   },
+   {
+    "name": "Grisly Salvage",
+    "color": "BG",
+    "mana": 2,
+    "type": "Instant",
+    "img": "https://cards.scryfall.io/normal/front/1/2/12a90f7a-28df-4017-b221-0e9234ff74a7.jpg?1783907026"
+   },
+   {
+    "name": "Skull Prophet",
+    "color": "BG",
+    "mana": 2,
+    "type": "Creature — Human Druid",
+    "img": "https://cards.scryfall.io/normal/front/e/a/ea53e2c9-0a3f-4fda-a6ab-9a558bb8f126.jpg?1783907020"
+   },
+   {
+    "name": "Insidious Roots",
+    "color": "BG",
+    "mana": 2,
+    "type": "Enchantment",
+    "img": "https://cards.scryfall.io/normal/front/0/b/0bb91a22-2040-4a37-85f8-5f22de8c5907.jpg?1783912846"
+   },
+   {
+    "name": "Corpsejack Menace",
+    "color": "BG",
+    "mana": 4,
+    "type": "Creature — Fungus",
+    "img": "https://cards.scryfall.io/normal/front/c/7/c74fbb14-d7ad-47ff-9171-37ed0fc2acff.jpg?1783935512"
+   },
+   {
+    "name": "Golgari Charm",
+    "color": "BG",
+    "mana": 2,
+    "type": "Instant",
+    "img": "https://cards.scryfall.io/normal/front/9/d/9d467e61-bbec-4cea-bd5d-f10555910c9d.jpg?1783933777"
+   },
+   {
+    "name": "Poison-Tip Archer",
+    "color": "BG",
+    "mana": 4,
+    "type": "Creature — Elf Archer",
+    "img": "https://cards.scryfall.io/normal/front/1/6/1677d49e-3d63-45bd-9849-01b1bdd95ad8.jpg?1783928303"
+   }
+  ],
+  "RG": [
+   {
+    "name": "Rhythm of the Wild",
+    "color": "RG",
+    "mana": 3,
+    "type": "Enchantment",
+    "img": "https://cards.scryfall.io/normal/front/c/2/c2a6453e-a373-44ec-807a-15c0c8b1af57.jpg?1783913277"
+   },
+   {
+    "name": "Goblin Anarchomancer",
+    "color": "RG",
+    "mana": 2,
+    "type": "Creature — Goblin Shaman",
+    "img": "https://cards.scryfall.io/normal/front/6/3/633a3423-501d-4b22-95a6-743233be521e.jpg?1783926814"
+   },
+   {
+    "name": "Stump Stomp // Burnwillow Clearing",
+    "color": "RG",
+    "mana": 2,
+    "type": "Sorcery // Land",
+    "img": "https://cards.scryfall.io/normal/front/4/9/49974246-0a3b-4ec9-b5ea-2a89df9bb0b5.jpg?1783911225"
+   },
+   {
+    "name": "Savage Ventmaw",
+    "color": "RG",
+    "mana": 6,
+    "type": "Creature — Dragon",
+    "img": "https://cards.scryfall.io/normal/front/5/0/50027d69-8bb0-444c-8e9b-4c9afd91cbda.jpg?1783908909"
+   },
+   {
+    "name": "Manamorphose",
+    "color": "RG",
+    "mana": 2,
+    "type": "Instant",
+    "img": "https://cards.scryfall.io/normal/front/f/a/faf9070e-14be-4ce5-a19a-6addc79359c1.jpg?1783930129"
+   },
+   {
+    "name": "Hull Breach",
+    "color": "RG",
+    "mana": 2,
+    "type": "Sorcery",
+    "img": "https://cards.scryfall.io/normal/front/3/f/3ff49b0b-322b-4b98-8604-d6716f3bec39.jpg?1783903224"
+   },
+   {
+    "name": "Fires of Yavimaya",
+    "color": "RG",
+    "mana": 3,
+    "type": "Enchantment",
+    "img": "https://cards.scryfall.io/normal/front/7/2/7294e30f-0356-4bcc-a264-4cd46d8f13a6.jpg?1783936820"
+   },
+   {
+    "name": "Spider Manifestation",
+    "color": "RG",
+    "mana": 2,
+    "type": "Creature — Spider Avatar",
+    "img": "https://cards.scryfall.io/normal/front/9/9/99223677-b8a5-48f1-8009-e8475eada7db.jpg?1783905310"
+   },
+   {
+    "name": "Zhur-Taa Druid",
+    "color": "RG",
+    "mana": 2,
+    "type": "Creature — Human Druid",
+    "img": "https://cards.scryfall.io/normal/front/b/8/b82d8359-4841-478c-851b-13a1a0f94737.jpg?1783937042"
+   },
+   {
+    "name": "Bitter Work",
+    "color": "RG",
+    "mana": 3,
+    "type": "Enchantment",
+    "img": "https://cards.scryfall.io/normal/front/3/e/3e8de6a9-9859-4ed2-8ece-ef80a7209be9.jpg?1783904931"
+   }
+  ]
+ },
+ "special": {
+  "Azorius Signet": {
+   "name": "Azorius Signet",
+   "color": "",
+   "mana": 2,
+   "type": "Artifact",
+   "img": "https://cards.scryfall.io/normal/front/a/f/af690536-b0bc-4d85-8bb8-f6856b9f927b.jpg?1789599829"
+  },
+  "Orzhov Signet": {
+   "name": "Orzhov Signet",
+   "color": "",
+   "mana": 2,
+   "type": "Artifact",
+   "img": "https://cards.scryfall.io/normal/front/9/0/90894726-1940-4291-a05c-b85cefbfa344.jpg?1783907008"
+  },
+  "Dimir Signet": {
+   "name": "Dimir Signet",
+   "color": "",
+   "mana": 2,
+   "type": "Artifact",
+   "img": "https://cards.scryfall.io/normal/front/0/8/0862060d-3198-4eeb-af8c-efeb27f42a99.jpg?1789599833"
+  },
+  "Rakdos Signet": {
+   "name": "Rakdos Signet",
+   "color": "",
+   "mana": 2,
+   "type": "Artifact",
+   "img": "https://cards.scryfall.io/normal/front/a/2/a263e71d-953f-4648-b326-33133cfa7e00.jpg?1789599847"
+  },
+  "Evolving Wilds": {
+   "name": "Evolving Wilds",
+   "color": "",
+   "mana": 0,
+   "type": "Land",
+   "img": "https://cards.scryfall.io/normal/front/c/0/c0318a48-30e4-4ef7-be3d-5e561c5ce428.jpg?1783903203"
+  },
+  "Ash Barrens": {
+   "name": "Ash Barrens",
+   "color": "",
+   "mana": 0,
+   "type": "Land",
+   "img": "https://cards.scryfall.io/normal/front/e/8/e8510205-4baa-4f1c-bf64-5d931e2ddf48.jpg?1783904155"
+  },
+  "Prophetic Prism": {
+   "name": "Prophetic Prism",
+   "color": "",
+   "mana": 2,
+   "type": "Artifact",
+   "img": "https://cards.scryfall.io/normal/front/2/6/261d621b-4dc3-49a0-a08b-40618270bec6.jpg?1783908606"
+  },
+  "Keeper of Kookus": {
+   "name": "Keeper of Kookus",
+   "color": "R",
+   "mana": 1,
+   "type": "Creature — Goblin",
+   "img": "https://cards.scryfall.io/normal/front/d/1/d11b6df4-449f-44ea-a4fa-f079bcd26a54.jpg?1783946988"
+  },
+  "Trading Post": {
+   "name": "Trading Post",
+   "color": "",
+   "mana": 4,
+   "type": "Artifact",
+   "img": "https://cards.scryfall.io/normal/front/0/3/03499a72-e865-46ff-bcb2-75e53e4b600e.jpg?1783903208"
+  }
+ },
+ "artifacts": [
+  {
+   "name": "Arcane Signet",
+   "color": "",
+   "mana": 2,
+   "type": "Artifact",
+   "img": "https://cards.scryfall.io/normal/front/c/6/c6b6117c-faab-4bbb-b851-07bd8061ef03.jpg?1789644435"
+  },
+  {
+   "name": "Swiftfoot Boots",
+   "color": "",
+   "mana": 2,
+   "type": "Artifact — Equipment",
+   "img": "https://cards.scryfall.io/normal/front/0/3/03f7e9fc-8e59-45c1-90fc-1d04d929b292.jpg?1785759388"
+  },
+  {
+   "name": "Lightning Greaves",
+   "color": "",
+   "mana": 2,
+   "type": "Artifact — Equipment",
+   "img": "https://cards.scryfall.io/normal/front/b/6/b61634ae-05be-4b56-8ebb-9d4ade902e42.jpg?1783903217"
+  },
+  {
+   "name": "Fellwar Stone",
+   "color": "",
+   "mana": 2,
+   "type": "Artifact",
+   "img": "https://cards.scryfall.io/normal/front/b/c/bc99f300-29c0-44e7-9560-7bbd1dda7556.jpg?1789599840"
+  },
+  {
+   "name": "Thought Vessel",
+   "color": "",
+   "mana": 2,
+   "type": "Artifact",
+   "img": "https://cards.scryfall.io/normal/front/6/e/6ec6a910-f6d0-4225-8b55-d329dc788c64.jpg?1783903209"
+  },
+  {
+   "name": "Mind Stone",
+   "color": "",
+   "mana": 2,
+   "type": "Artifact",
+   "img": "https://cards.scryfall.io/normal/front/b/3/b30a8f92-ce42-4b27-a893-bcf97fde228d.jpg?1785759375"
+  },
+  {
+   "name": "Commander's Sphere",
+   "color": "",
+   "mana": 3,
+   "type": "Artifact",
+   "img": "https://cards.scryfall.io/normal/front/a/0/a0d50603-e31f-4cd7-b4b6-49847d99eb2e.jpg?1783904531"
+  },
+  {
+   "name": "Talisman of Dominance",
+   "color": "",
+   "mana": 2,
+   "type": "Artifact",
+   "img": "https://cards.scryfall.io/normal/front/7/8/78d5366f-eb6d-4ec1-880b-111872863766.jpg?1789599840"
+  },
+  {
+   "name": "Lotus Petal",
+   "color": "",
+   "mana": 0,
+   "type": "Artifact",
+   "img": "https://cards.scryfall.io/normal/front/6/c/6c877da3-68fa-41d0-8a24-8c79fcd8ecc1.jpg?1783946602"
+  },
+  {
+   "name": "Talisman of Creativity",
+   "color": "",
+   "mana": 2,
+   "type": "Artifact",
+   "img": "https://cards.scryfall.io/normal/front/d/4/d4ba86c8-8052-4c9e-a0d0-ac6ad0b2679c.jpg?1789599844"
+  },
+  {
+   "name": "Talisman of Indulgence",
+   "color": "",
+   "mana": 2,
+   "type": "Artifact",
+   "img": "https://cards.scryfall.io/normal/front/3/6/36bd614f-ab3b-4ad1-ab5c-a7ca0a641f32.jpg?1789599847"
+  },
+  {
+   "name": "Wayfarer's Bauble",
+   "color": "",
+   "mana": 1,
+   "type": "Artifact",
+   "img": "https://cards.scryfall.io/normal/front/a/0/a0eac775-5652-406e-9a06-8d20d693098c.jpg?1793497492"
+  },
+  {
+   "name": "Talisman of Progress",
+   "color": "",
+   "mana": 2,
+   "type": "Artifact",
+   "img": "https://cards.scryfall.io/normal/front/4/5/454ed9c8-3ec1-4b65-bf3f-29a186742aed.jpg?1789599848"
+  },
+  {
+   "name": "Talisman of Hierarchy",
+   "color": "",
+   "mana": 2,
+   "type": "Artifact",
+   "img": "https://cards.scryfall.io/normal/front/0/c/0c959368-2f58-48de-b7a5-2bab408652b5.jpg?1783903737"
+  },
+  {
+   "name": "Ashnod's Altar",
+   "color": "",
+   "mana": 3,
+   "type": "Artifact",
+   "img": "https://cards.scryfall.io/normal/front/3/c/3c0f7157-a375-499c-92c7-d47d2e95dbad.jpg?1783915605"
+  },
+  {
+   "name": "Talisman of Conviction",
+   "color": "",
+   "mana": 2,
+   "type": "Artifact",
+   "img": "https://cards.scryfall.io/normal/front/a/3/a365885c-f7d9-4ea1-9125-5265055e5570.jpg?1783903211"
+  },
+  {
+   "name": "Herald's Horn",
+   "color": "",
+   "mana": 3,
+   "type": "Artifact",
+   "img": "https://cards.scryfall.io/normal/front/4/b/4bfa71d4-4125-4404-9c24-979401bae592.jpg?1783913840"
+  },
+  {
+   "name": "Dimir Signet",
+   "color": "",
+   "mana": 2,
+   "type": "Artifact",
+   "img": "https://cards.scryfall.io/normal/front/0/8/0862060d-3198-4eeb-af8c-efeb27f42a99.jpg?1789599833"
+  },
+  {
+   "name": "Ornithopter of Paradise",
+   "color": "",
+   "mana": 2,
+   "type": "Artifact Creature — Thopter",
+   "img": "https://cards.scryfall.io/normal/front/3/5/35e7c881-23a9-4703-b29f-a9e7a600e9e4.jpg?1783908822"
+  },
+  {
+   "name": "Foundry Inspector",
+   "color": "",
+   "mana": 3,
+   "type": "Artifact Creature — Construct",
+   "img": "https://cards.scryfall.io/normal/front/1/6/16debeb1-fb2b-4172-b6da-726416d4fb38.jpg?1783915599"
+  },
+  {
+   "name": "Burnished Hart",
+   "color": "",
+   "mana": 3,
+   "type": "Artifact Creature — Elk",
+   "img": "https://cards.scryfall.io/normal/front/6/5/65ebbff0-fbe6-4310-a33f-e00bb2534979.jpg?1783909049"
+  },
+  {
+   "name": "Haywire Mite",
+   "color": "",
+   "mana": 1,
+   "type": "Artifact Creature — Insect",
+   "img": "https://cards.scryfall.io/normal/front/6/f/6f813bc3-6d81-4555-8e4b-6ecd9a6757b7.jpg?1783903739"
+  },
+  {
+   "name": "Palladium Myr",
+   "color": "",
+   "mana": 3,
+   "type": "Artifact Creature — Myr",
+   "img": "https://cards.scryfall.io/normal/front/f/7/f7c6aba3-38c3-45d1-83e1-40829eb07862.jpg?1783915400"
+  },
+  {
+   "name": "Ornithopter",
+   "color": "",
+   "mana": 0,
+   "type": "Artifact Creature — Thopter",
+   "img": "https://cards.scryfall.io/normal/front/3/0/305078a5-ac18-4721-bba2-3434eba5b1cf.jpg?1783918410"
+  },
+  {
+   "name": "Meteor Golem",
+   "color": "",
+   "mana": 7,
+   "type": "Artifact Creature — Golem",
+   "img": "https://cards.scryfall.io/normal/front/a/1/a1a1cfec-72ca-499b-b621-fa2d8502ea20.jpg?1783903217"
+  },
+  {
+   "name": "Myr Retriever",
+   "color": "",
+   "mana": 2,
+   "type": "Artifact Creature — Myr",
+   "img": "https://cards.scryfall.io/normal/front/7/f/7f0149d4-0731-474a-a1c3-28c25e486c14.jpg?1783930101"
+  },
+  {
+   "name": "Crashing Drawbridge",
+   "color": "",
+   "mana": 2,
+   "type": "Artifact Creature — Wall",
+   "img": "https://cards.scryfall.io/normal/front/0/1/018257cf-8981-4691-92ab-6a33f77c9680.jpg?1783907014"
+  },
+  {
+   "name": "Jhoira's Familiar",
+   "color": "",
+   "mana": 4,
+   "type": "Artifact Creature — Bird",
+   "img": "https://cards.scryfall.io/normal/front/7/b/7b89a074-9aca-4f7f-953a-b401199be1cb.jpg?1783930106"
+  },
+  {
+   "name": "Millikin",
+   "color": "",
+   "mana": 2,
+   "type": "Artifact Creature — Construct",
+   "img": "https://cards.scryfall.io/normal/front/c/2/c2073453-4108-4039-a8c2-0f94dd7bf237.jpg?1783903738"
+  },
+  {
+   "name": "Silver Myr",
+   "color": "",
+   "mana": 2,
+   "type": "Artifact Creature — Myr",
+   "img": "https://cards.scryfall.io/normal/front/3/e/3ebcc053-21c6-4708-b9fc-532e3749962f.jpg?1783923938"
+  }
+ ],
+ "basics": {
+  "W": "https://cards.scryfall.io/normal/front/0/2/023d333b-14f2-40ad-bb76-8b9e38040f89.jpg?1783934946",
+  "U": "https://cards.scryfall.io/normal/front/0/c/0ce67a27-aa80-46ac-955a-8fea336995d9.jpg?1783934944",
+  "B": "https://cards.scryfall.io/normal/front/0/9/09eeb6aa-45ac-4a0e-bab2-1a004aac841f.jpg?1783934942",
+  "R": "https://cards.scryfall.io/normal/front/6/2/621aa8e1-aebf-4eea-beb5-7fb47700a87a.jpg?1783934941",
+  "G": "https://cards.scryfall.io/normal/front/a/e/ae21165c-cc6d-45cc-b5c1-97b73e85dddd.jpg?1783934939"
+ }
+}

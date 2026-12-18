@@ -1,0 +1,983 @@
+// Scene state is local. Items, AP and quest outcomes come from the server.
+let encounter = 0,
+  menuOpen = false,
+  lastStep = null,
+  beforeMove = null,
+  joinCode = false,
+  creating = false,
+  chosen = { offer: "", ids: new Set() },
+  revealed = "",
+  zoomed = "",
+  dealWith = "",
+  sealsOpen = false,
+  scrapFor = "",
+  scrapIds = new Set(),
+  seen = {};
+const phone = matchMedia("(hover: none) and (pointer: coarse)").matches;
+const lore = {
+  W: [
+    "Banner wehen über den Zinnen. Die Ritter von Benalia suchen tapfere Hände.",
+    "Weiße Karten · Ebenen",
+  ],
+  U: [
+    "Im Turm der Akademie brennt noch Licht. Die Bibliothek schläft nie.",
+    "Blaue Karten · Inseln · Petschaft",
+  ],
+  B: [
+    "Nebel kriecht über das Moor. Irgendwo flüstert die Kabale.",
+    "Schwarze Karten · Sümpfe",
+  ],
+  R: [
+    "Die Erde bebt. Über dem Krater kreist ein Drache.",
+    "Rote Karten · Gebirge",
+  ],
+  G: ["Zwischen den Stämmen glimmen Elfenaugen.", "Grüne Karten · Wälder"],
+  H: [
+    "Unter bunten Zeltdächern feilschen Händler aus allen Ebenen. Wer hier steht, kann mit jedem tauschen.",
+    "Shop · Quests · Tauschen ohne Petschaft",
+  ],
+  S: [
+    "Der lebende Wald atmet. Seine Wurzeln hüten seltene Länder.",
+    "Besondere Länder und Artefakte",
+  ],
+  V: [
+    "Im Visitarium wacht eine Sphinx über alles, was Planeswalker tun. Sie stellt nur eine Frage.",
+    "Ein Rätsel pro Reise",
+  ],
+  A: ["Die Menge tobt. Wer wagt ein Duell?", "Duelle unter Planeswalkern"],
+  X: [
+    "In diesen Höhlen fanden Urza und Mishra den Kraftstein der Thran. Noch immer schimmern Artefakte im Dunkel.",
+    "Artefakte · Karten gegen Treasure, Hinweise oder AP",
+  ],
+};
+const npcInfo = {
+  haendler: {
+    name: "Fahrender Händler",
+    sprite: "merchant",
+    line: "Er zieht von Ort zu Ort. Seine Ware ist verdeckt, aber ehrlich.",
+  },
+  norin: {
+    name: "Norin der Vorsichtige",
+    sprite: "norin",
+    line: "Er flieht vor jedem Planeswalker.",
+  },
+  wetterlicht: {
+    name: "Die Wetterlicht",
+    sprite: "ship",
+    line: "Das Luftschiff nimmt dich einmal pro Reise überallhin mit.",
+  },
+};
+const labels = {
+  W: "Ebenen",
+  U: "Inseln",
+  G: "Wälder",
+  B: "Sümpfe",
+  R: "Gebirge",
+};
+const motion = () => !matchMedia("(prefers-reduced-motion: reduce)").matches;
+function iconButton(icon, label, action, data = {}, extra = "") {
+  return `<button type="button" class="icon ${extra}" aria-label="${e(label)}" title="${e(label)}" data-action="${action}" data-body="${e(JSON.stringify(data))}">${sprite(icon)}</button>`;
+}
+function figure(id, small = false) {
+  const p = g.players[id];
+  return `<span class="figure ${small ? "small" : ""}" title="${e(p?.name)}">${sprite("hero", hue[p?.home || p?.loc])}</span>`;
+}
+function startMenu() {
+  document.body.className = "title";
+  const recent = localStorage.getItem("recent");
+  let choices;
+  if (joinCode)
+    choices = `<input id="code" aria-label="Raumcode" maxlength="5" autocomplete="off" placeholder="Raumcode">${primary("Beitreten", "enter")}${btn("Zurück", "joinCode")}`;
+  else if (creating)
+    choices = `<small class="kicker">Name des Abenteuers</small><input id="advname" class="wide" aria-label="Name des Abenteuers" maxlength="48" autocomplete="off" value="Schatten über Dominaria">${primary("Abenteuer erschaffen", "create")}${btn("Zurück", "creating")}`;
+  else
+    choices = `${recent ? primary("Weiterspielen", "resume") : ""}${phone ? "" : btn("Neues Abenteuer", "creating")}${btn("Beitreten", "joinCode")}${phone ? `<small class="note">Neue Abenteuer startet die Spielleitung am Laptop.</small>` : ""}`;
+  $("app").innerHTML = `<main class="start">
+ <div class="wordmark"><h1>Funkenreise</h1><div class="crest"></div><p class="tagline">Ein Planeswalker-Abenteuer</p></div>
+ <div class="choices">${choices}</div>
+ </main><div class="sound">${btn(sound ? "Ton an" : "Ton aus", "sound")}</div>`;
+  if (joinCode) $("code").focus();
+  if (creating) $("advname").select();
+}
+function lobby() {
+  const qr = qrcode(0, "M");
+  qr.addData(link());
+  qr.make();
+  const people = entries(g.players);
+  const list = people
+    .map(
+      ([id, p]) =>
+        `<span class="member">${figure(id)}<span>${who(id)}<small>${loc(p.home || p.loc)}</small></span></span>`,
+    )
+    .join("");
+  const party = `<div class="party"><small>${people.length} / 8 Planeswalker</small><div>${list || "<p>Noch niemand am Feuer.</p>"}</div></div>`;
+  if (g.admin || tv)
+    return `<div class="camp host frame">
+ <small class="kicker">Abenteuer</small><h2>${e(g.title)}</h2>
+ <div class="invitation"><div class="qr">${qr.createSvgTag()}</div><div><small>Raumcode</small><div class="code">${room}</div><small>${g.total} ${g.total === 1 ? "Runde" : "Runden"} · ${g.minutes ? g.minutes + " Minuten Reise" : "ohne Zeitlimit"}</small></div></div>
+ <p class="hint">Mitspielen, auch als Spielleitung: Code mit dem Handy scannen.</p>
+ ${party}
+ ${g.admin ? `${people.length ? primary("Aufbruch!", "next", { stage: "Lobby" }) : ""}<div class="subchoices">${btn("Regeln", "tab", { tab: "Regeln" })}${btn("Quests & Orte", "tab", { tab: "Quests" })}${btn("Kartenpool", "tab", { tab: "Kartenpool" })}<a href="${link()}&tv" target="_blank">TV</a></div>` : ""}
+ </div>`;
+  const waiting = g.me;
+  return `<div class="camp frame">
+ <small class="kicker">Am Lagerfeuer</small><h2>${e(g.title)}</h2>
+ ${party}
+ ${
+   !waiting && people.length < 8
+     ? `<div class="entry">${field("Dein Name", "name")}${select("Deine Heimat", "loc", Object.fromEntries(entries(colors).map(([k, v]) => [k, g.places[k] + " · " + v])), "G")}
+ ${primary("Ans Feuer setzen", "join")}</div>`
+     : waiting
+       ? "<p>Die Spielleitung gibt gleich das Zeichen zum Aufbruch …</p>"
+       : "<p>Am Feuer ist kein Platz mehr.</p>"
+ }
+ </div>`;
+}
+function coords() {
+  const xy = { ...pos };
+  let j = 0;
+  for (let k in g.places)
+    if (!xy[k])
+      xy[k] = [
+        [34, 33],
+        [61, 30],
+        [34, 63],
+        [54, 67],
+        [10, 56],
+      ][j++];
+  return xy;
+}
+// Milliseconds a planeswalker still needs on the road (3 s per journey).
+const TRAVEL = 3000;
+let arrival = 0;
+function road(id) {
+  const t = g.players?.[id];
+  if (!t?.eta) return 0;
+  return Math.max(0, t.eta * 1000 - (performance.now() - (g.at || 0)));
+}
+function residents() {
+  // Every figure on the map gets a slot next to its place.
+  const at = {};
+  for (const [id, p] of entries(g.players))
+    if (!p.out && id !== g.me) (at[p.loc] ||= []).push({ key: "p" + id, id });
+  for (const [key, k] of entries(g.npcs || {}))
+    if (g.stage === "Reise") (at[k] ||= []).push({ key, npc: key });
+  return at;
+}
+function map(here) {
+  const xy = coords(),
+    target = dest || here;
+  // Every road from here is drawn with its price, the chosen one bright.
+  let route = "";
+  if (here && g.routes?.length && g.p) {
+    const broke = !g.p.ap;
+    const lines = g.routes
+      .filter((k) => xy[k])
+      .map(
+        (k) =>
+          `<line class="${k === dest ? "chosen" : ""}" x1="${xy[here][0]}" y1="${xy[here][1]}" x2="${xy[k][0]}" y2="${xy[k][1]}"/>`,
+      )
+      .join("");
+    const tolls = g.routes
+      .filter((k) => xy[k])
+      .map((k) => {
+        const mx = xy[here][0] * 0.42 + xy[k][0] * 0.58,
+          my = xy[here][1] * 0.42 + xy[k][1] * 0.58;
+        return `<span class="toll ${k === dest ? "chosen" : ""}" style="left:${mx}%;top:${my}%">${sprite("ap")}1</span>`;
+      })
+      .join("");
+    route = `<svg class="roads ${broke ? "broke" : ""}" viewBox="0 0 100 100">${lines}</svg>${tolls}`;
+  }
+  const places = entries(g.places)
+    .map(([k, title]) => {
+      const current = k === here,
+        focus = target === k,
+        reachable = !here || current || g.routes.includes(k);
+      const [x, y] = xy[k];
+      const side = x > 70 ? "east" : x < 26 ? "west" : "";
+      const body = `${!current ? sprite("gem", hue[k] || "#b88742") : ""}<span class="placename ${side}">${e(title)}</span>`;
+      return `<button class="node ${current ? "current" : ""} ${focus ? "focus" : ""} ${reachable ? "" : "far"} ${g.ley[k] < 3 ? "weak" : ""}" style="left:${x}%;top:${y}%" data-action="dest" data-body="${e(JSON.stringify({ k }))}" aria-label="${e(title)}" ${!here || g.p?.offer || road(g.me) ? "disabled" : ""}>${body}</button>`;
+    })
+    .join("");
+  let folk = "";
+  for (const [k, list] of entries(residents())) {
+    const [x, y] = xy[k] || [50, 50];
+    // Planeswalkers stand right of the place, NPCs left, the airship above.
+    let right = 0,
+      left = 0;
+    list.forEach((f, i) => {
+      const dx =
+          f.npc === "wetterlicht"
+            ? 0
+            : f.npc
+              ? -6 - 5.5 * left++
+              : 6 + 4.6 * right++,
+        dy = f.npc === "wetterlicht" ? -13 : -1;
+      const art = f.npc
+        ? sprite(npcInfo[f.npc].sprite, f.npc === "norin" ? "#5d7a4a" : "")
+        : sprite("hero", hue[g.players[f.id].home || k]);
+      const label = f.npc ? npcInfo[f.npc].name : g.players[f.id].name;
+      const glow = f.id && hue[g.players[f.id].tint] ? `--glow:${hue[g.players[f.id].tint]};` : "";
+      folk += `<div class="folk ${f.npc || "walker-other"} ${glow ? "tinted" : ""} ${k === here ? "near" : ""} ${f.id && road(f.id) ? "moving" : ""}" data-key="${f.key}" data-loc="${k}" style="${glow}left:${x + dx}%;top:${y + dy}%;animation-delay:-${(i * 0.37).toFixed(2)}s" title="${e(label)}">${art}${f.npc ? "" : `<span class="tag">${e(label)}</span>`}</div>`;
+    });
+  }
+  let token = "";
+  if (here) {
+    const [x, y] = xy[here];
+    token = `<div class="walker ${road(g.me) ? "moving" : ""}" style="left:${x}%;top:${y}%"><i class="ring"></i>${sprite("hero", g.p ? hue[g.p.home] : "")}<span class="you">Du</span></div>`;
+  }
+  return `<div class="atlas">${route}${places}${folk}${token}</div>`;
+}
+function stock(p) {
+  return p.cards.length + Object.values(p.lands).reduce((a, b) => a + b, 0);
+}
+function hud() {
+  const p = g.p;
+  return `<header class="hud">
+ ${p && g.stage === "Reise" ? `<span id="stat-ap" title="Aktionspunkte">${sprite("ap")} ${p.ap} AP</span><span id="stat-coins" title="Treasure" aria-label="${p.coins} Treasure">${sprite("gold")} ${p.coins}</span><span id="stat-hints" title="Hinweise" aria-label="${p.hints} Hinweise">${sprite("clue")} ${p.hints}</span>` : `<span>${e(g.title)} · Runde ${g.round}/${g.total}</span>`}
+ <span class="fill"></span><span id="timer"></span>
+ ${p && g.sealed ? `<button id="seal" data-action="seals" data-body="{}" aria-label="Petschaft: Tauschpartner" title="Petschaft">${sprite("seal")}</button>` : ""}${p ? `<button id="bag" data-action="tab" data-body='{"tab":"Inventar"}' aria-label="Inventar" title="Inventar">${sprite("cards")} ${stock(p)}</button>` : ""}
+ ${tv ? "" : iconButton("menu", "Menü", "menu", {}, g.trades?.length ? "marked" : "")}
+ </header>`;
+}
+function gameMenu() {
+  const status = Object.values(g.players).filter(
+    (p) => p.ready && !p.out,
+  ).length;
+  return `<div class="curtain"><section class="frame gamemenu"><small class="kicker">${e(g.title)}</small><h2>Runde ${g.round} / ${g.total}</h2><small>Raum ${room} · ${g.demo ? "Demo-Binder" : "Eigener Binder"} · ${stageName()}</small>
+ <div class="choices">
+ ${btn("Weiterspielen", "menu")}
+ ${g.p && g.stage === "Reise" ? btn("Handel" + (g.trades.length ? " (" + g.trades.length + ")" : ""), "tab", { tab: "Handel" }) + btn(g.p.ready ? "Weiterreisen" : g.p.ap ? "Lager früh aufschlagen · +1 AP, +1 Karte" : "Lager aufschlagen", "ready", {}, "", !!g.p.offer) : ""}
+ ${g.admin ? btn("Spielleitung", "tab", { tab: "Leitung" }) : ""}
+ ${g.admin && !g.winner ? phaseButton() : ""}
+ ${btn(sound ? "Ton an" : "Ton aus", "sound")}
+ <a href="/">Zum Titelbild</a></div>
+ ${g.stage === "Reise" ? `<small>${status} von ${Object.values(g.players).filter((p) => !p.out).length} haben ihr Lager aufgeschlagen</small>` : ""}
+ </section></div>`;
+}
+function stageName() {
+  return (
+    {
+      Lobby: "Lagerfeuer",
+      Reise: "Reise",
+      Deckbau: "Deckbau",
+      Swiss: "Turnier",
+      Finale: "Finale",
+      Ende: "Ende",
+    }[g.stage] || g.stage
+  );
+}
+function phaseButton() {
+  const text = {
+    Reise: "Reise beenden · Deckbau",
+    Deckbau: "Turnier auslosen",
+    Swiss: g.round === g.total ? "Sieger ermitteln" : "Nächste Reise",
+    Finale: "Sieger ermitteln",
+  }[g.stage];
+  return text ? primary(text, "next", { stage: g.stage }, !!g.paused) : "";
+}
+function landName(i) {
+  return lands[i[5]] || "Land";
+}
+// A small card face with frame colour, cost, name and type line.
+function lens(i) {
+  return `<span class="zoom" role="button" aria-label="Karte vergrößern" title="Vergrößern" data-action="zoom" data-body="${e(JSON.stringify({ card: i }))}"><svg viewBox="0 0 16 10" aria-hidden="true"><path d="M1 5C3 1.6 5.4.6 8 .6s5 1 7 4.4C13 8.4 10.6 9.4 8 9.4S3 8.4 1 5Z" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="8" cy="5" r="2.3" fill="currentColor"/></svg></span>`;
+}
+function picture(i) {
+  if (i.startsWith("land-")) return g.basics?.[i[5]] || "";
+  return g.cards[i]?.img || "";
+}
+function mini(i, extra = "", bare = false) {
+  const src = picture(i);
+  if (src) {
+    const c = g.cards[i];
+    const title = c ? c.name : landName(i);
+    return `<div class="mtg img ${c?.kind === "legend" ? "legend" : ""}" data-card="${e(i)}" ${extra}><img src="${e(src)}" alt="${e(title)}" draggable="false" decoding="sync">${bare ? "" : lens(i)}</div>`;
+  }
+  if (i.startsWith("land-")) {
+    const k = i[5];
+    return `<div class="mtg land c-${k}" data-card="${e(i)}" ${extra}><span class="nm">${landName(i)}</span><span class="art">${sprite("gem", hue[k])}</span><span class="type">Standardland</span></div>`;
+  }
+  const c = g.cards[i];
+  if (!c)
+    return `<div class="mtg back" data-card="${e(i)}" ${extra}><span class="art">✦</span></div>`;
+  const frame =
+    c.color.length > 1 ? "gold" : c.color ? "c-" + c.color : "colorless";
+  const art =
+    c.kind === "sign"
+      ? sprite("seal")
+      : c.tags.includes("Kreatur")
+        ? sprite("hero", hue[c.color[0]])
+        : c.tags.includes("Land")
+          ? sprite("gem", "#c9b48a")
+          : sprite("sword");
+  return `<div class="mtg ${frame} ${c.kind === "legend" ? "legend" : ""}" data-card="${e(i)}" ${extra}><span class="nm">${e(c.name)}</span><b class="cost">${c.mana}</b><span class="art">${art}</span><span class="type">${e(c.tags.slice(0, 2).join(" · "))}</span></div>`;
+}
+// Several basic lands of one kind lie fanned on top of each other with a count.
+function stack(id, n, extra = "") {
+  return `<div class="stack" ${extra}>${Array.from({ length: Math.min(n, 3) }, (_, j) => `<div class="layer" style="--j:${j}">${mini(id + j)}</div>`).join("")}<b class="count">${n}</b></div>`;
+}
+function preview(o) {
+  return `<section class="frame dialog peek"><div class="dialogtop"><div class="place">${sprite("clue")} Du spähst voraus</div><small id="expiry"></small></div>
+ <h3>${e(o.q.title)}</h3>
+ <p class="pickline">${o.take < o.ids.length ? `Du darfst <b>${o.take} von ${o.ids.length}</b> behalten.` : `Du bekommst alle ${o.ids.length}.`} Tippe eine Karte an, um sie groß zu sehen.</p>
+ <div class="hand small">${o.ids.map((i) => `<button class="peekcard" data-action="zoom" data-body="${e(JSON.stringify({ card: i }))}" aria-label="Karte vergrößern">${mini(i, "", true)}</button>`).join("")}</div>
+ <div class="commands">${primary("Annehmen · " + o.q.cost + " AP", "take", { id: o.id })}${btn("Ablehnen", "release")}</div></section>`;
+}
+function reward(o) {
+  if (chosen.offer !== o.id)
+    chosen = {
+      offer: o.id,
+      ids: new Set(o.take >= o.ids.length ? o.ids : []),
+    };
+  const fresh = revealed !== o.id;
+  revealed = o.id;
+  const all = o.take >= o.ids.length;
+  const n = chosen.ids.size;
+  const bonus = o.bonus ? "land-" + g.p.loc + "-b" : "";
+  const landsOnly = o.ids.every((i) => i.startsWith("land-"));
+  return `<div class="curtain glory ${fresh && motion() ? "fresh" : ""}"><section class="reward">
+ <div class="rays" aria-hidden="true"></div>
+ <small class="kicker">${e(o.q.title)}</small><h2>Belohnung!</h2>
+ <p class="pickline">${all ? "" : `Wähle bis zu ${o.take === 1 ? "eine Karte" : o.take + " Karten"} · <b>${n} / ${o.take}</b><small>Jede ausgelassene Karte bringt 1 Treasure.</small>`}</p>
+ <div class="commands centered top">${primary(claimLabel(o.take - n), "pick", { id: o.id })}</div>
+ <div class="hand">${landsOnly ? stack(o.ids[0].slice(0, 7), o.ids.length, 'style="--i:0" data-chosen') : o.ids
+   .map((i, j) =>
+     all
+       ? mini(i, `style="--i:${j}" data-chosen`)
+       : `<button class="choose ${chosen.ids.has(i) ? "on" : ""}" style="--i:${j}" data-action="choose" data-body="${e(JSON.stringify({ card: i }))}" aria-pressed="${chosen.ids.has(i)}">${mini(i, chosen.ids.has(i) ? "data-chosen" : "")}</button>`,
+   )
+   .join("")}</div>
+ ${bonus ? `<div class="bonus"><small>Dazu</small>${stack(bonus, o.bonus, `style="--i:${o.ids.length}" data-chosen`)}</div>` : ""}
+ </section></div>`;
+}
+function claimLabel(left) {
+  return left > 0 ? `Annehmen · +${left} Treasure` : "Belohnung annehmen";
+}
+function npcPage(key) {
+  const info = npcInfo[key],
+    p = g.p;
+  let body = "";
+  if (key === "haendler")
+    body = g.opened
+      ? g.shop.length
+        ? `<div class="hand small shop">${g.shop
+            .map(
+              (i) =>
+                `<div class="ware">${mini(i)}<div class="row">${g.cards[i] ? "" : btn("Spähen", "inspect", { card: i }, "", !p.hints)}${btn("2 Treasure", "buy", { card: i }, "", p.coins < 2)}</div></div>`,
+            )
+            .join("")}</div>`
+        : "<p>Der Karren ist leer.</p>"
+      : `<div class="commands">${primary("Ware zeigen lassen", "shop")}</div>`;
+  if (key === "wetterlicht")
+    body = g.aboard
+      ? `<p>Wohin soll die Reise gehen? · 1 AP</p><div class="row dests">${entries(
+          g.places,
+        )
+          .filter(([k]) => k !== p.loc)
+          .map(([k, t]) => btn(t, "board", { dest: k }, "", !p.ap))
+          .join("")}</div>`
+      : "<p>Du bist auf dieser Reise schon mitgeflogen.</p>";
+  return `<div class="talk"><div class="portrait npc">${sprite(info.sprite, key === "norin" ? "#5d7a4a" : "")}</div><div><h3>${info.name}</h3><small>${info.line}</small></div></div>${body}`;
+}
+function company(k) {
+  const ids = entries(g.players)
+    .filter(([id, t]) => id !== g.me && t.loc === k && !t.out)
+    .map(([id]) => id);
+  if (!ids.length) return "";
+  const names = ids.map(who);
+  if (k !== g.p.loc)
+    return `<div class="company">${ids.map((i) => figure(i, true)).join("")}<span class="fill">${names.join(", ")} ${ids.length === 1 ? "ist" : "sind"} dort.</span></div>`;
+  return ids
+    .map(
+      (i) =>
+        `<button class="company" data-action="deal" data-body="${e(JSON.stringify({ id: i }))}">${figure(i, true)}<span class="fill">${who(i)} ist auch hier.</span><span class="go">Tauschen ›</span></button>`,
+    )
+    .join("");
+}
+function travel() {
+  const p = g.p,
+    c = p.loc,
+    k = dest || c;
+  const frame = (body, cls = "") =>
+    `<article class="frame dialog ${cls}" id="location">${body}</article>`;
+  if (p.offer && !p.offer.paid) return preview(p.offer);
+  const rest = road(g.me);
+  if (rest) {
+    const from = g.players[g.me].src;
+    clearTimeout(arrival);
+    arrival = setTimeout(render, rest + 60);
+    return frame(`<div class="dialogtop"><div class="place"><span>Unterwegs</span></div></div>
+ <p class="flavor">${e(loc(from))} → <b style="color:${hue[c] || "var(--gold)"}">${e(loc(c))}</b></p>
+ <div class="trek" style="--t:${TRAVEL}ms;--d:-${TRAVEL - rest}ms"><span class="mark from">${sprite("gem", hue[from] || "#b88742")}</span><span class="path"></span><span class="hiker">${sprite("hero", hue[g.p.home])}</span><span class="mark to">${sprite("gem", hue[c] || "#b88742")}</span></div>`);
+  }
+  const fading = g.ley[k] < 3 ? `<small>${g.ley[k] === 1 ? "Das Mana ist fast erschöpft" : "Das Mana schwindet"}</small>` : "";
+  const label = `<div class="place"><span style="color:${hue[k] || "var(--gold)"}">${loc(k)}</span>${fading}</div>`;
+  const [flavor, purpose] = lore[k] || ["Ein unbekannter Ort.", ""];
+  if (c !== k) {
+    const ok = g.routes.includes(k);
+    const npcs = entries(g.npcs || {})
+      .filter(([, at]) => at === k)
+      .map(([n]) => npcInfo[n].name);
+    const toll = ok
+      ? `<div class="tollbar ${p.ap ? "" : "broke"}">${sprite("ap")}<span>Die Reise kostet <b>1 AP</b></span><span class="fill"></span><span class="apleft">${p.ap} → <b>${Math.max(0, p.ap - 1)}</b> AP</span></div>`
+      : `<div class="tollbar broke"><span>Kein direkter Weg von ${loc(c)}. Reise über einen Nachbarort.</span></div>`;
+    return frame(`<div class="dialogtop">${label}</div><p class="flavor">${e(flavor)}</p>
+ ${purpose ? `<small class="purpose">${e(purpose)}</small>` : ""}${company(k)}
+ ${npcs.length ? `<small class="purpose">Dort: ${npcs.join(", ")}</small>` : ""}
+ ${toll}
+ <div class="commands">${ok ? primary(p.ap ? "Aufbrechen · 1 AP" : "Keine AP mehr", "move", { dest: k }, !p.ap) : ""}${btn("Zurück", "dest", { k: c })}</div>`);
+  }
+  const events = g.quests.map((q) => ({ key: "quest", q }));
+  for (const [n, at] of entries(g.npcs || {}))
+    if (at === c && n !== "norin") events.push({ key: "npc", n });
+  if (lore[c] && specials(c, p)) events.push({ key: "local" });
+  if (c === "H") events.push({ key: "exchange" });
+  if (!p.ap || p.ready) events.unshift({ key: "finish" });
+  if (!events.length) events.push({ key: "empty" });
+  encounter = (encounter + events.length) % events.length;
+  const q = events[encounter];
+  const page =
+    events.length > 1
+      ? `<div class="paging">${btn("‹", "cycle", { step: -1 }, "arrow")}<span>${encounter + 1} / ${events.length}</span>${btn("›", "cycle", { step: 1 }, "arrow")}</div>`
+      : "";
+  let story = "";
+  if (q.key === "finish")
+    story = p.ready
+      ? `<h3>Dein Lager steht.</h3><p>Du wartest am Feuer, bis alle Planeswalker zurück sind.</p>${g.players[g.me]?.rested ? `<p class="restnote">${sprite("ap")}<span>Früh gerastet: In der nächsten Reise hast du <b>1 AP mehr</b>, und in deinem ersten Duell startest du mit <b>einer Karte mehr</b>.</span></p>` : ""}<div class="commands">${primary("Weiterreisen", "ready")}${g.admin ? phaseButton() : ""}</div>`
+      : `<h3>Deine Kräfte sind erschöpft.</h3><p>Schlag dein Lager auf, bis die Reise endet.</p><div class="commands">${primary("Lager aufschlagen", "ready")}${g.admin ? phaseButton() : ""}</div>`;
+  else if (q.key === "local") story = `<div class="special">${specials(c, p)}</div>`;
+  else if (q.key === "exchange") story = exchange();
+  else if (q.key === "npc") story = npcPage(q.n);
+  else if (q.key === "empty")
+    story = `<p class="flavor">${e(flavor)}</p><p>Hier ist nichts mehr zu tun.</p>`;
+  else {
+    const t = q.q;
+    const tier = t.limit === "global" ? "q-legend" : t.limit === "player" ? "q-once" : "";
+    const note =
+      t.limit === "global"
+        ? "Legendär · nur ein Planeswalker"
+        : t.limit === "player"
+          ? "Einmalig für dich"
+          : t.limit === "phase"
+            ? "Einmal pro Reise"
+            : "Wiederholbar";
+    story = `<div class="talk ${tier}"><div class="portrait">${sprite(t.kind === "sign" ? "seal" : t.kind === "fixed" ? "gem" : "hero", t.kind === "fixed" ? "#ffd36b" : hue[c])}${tier === "q-legend" ? '<i class="glint"></i><i class="glint"></i><i class="glint"></i>' : ""}</div><div><h3>${e(t.title)}</h3><small>${note}</small></div></div>
+ <div class="commands">${primary("Annehmen · " + t.cost + " AP", "take", { key: t.key }, p.ap < t.cost)}${btn("Spähen · 1 Hinweis", "peek", { key: t.key }, "", p.ap < t.cost || !p.hints)}</div>`;
+  }
+  return frame(
+    `<div class="dialogtop">${label}${page}</div>${company(c)}${story}`,
+    q.key === "npc"
+      ? "npc-" + q.n
+      : q.key === "quest"
+        ? q.q.limit === "global"
+          ? "q-legend"
+          : q.q.limit === "player"
+            ? "q-once"
+            : ""
+        : "",
+  );
+}
+function render() {
+  const p = g.p,
+    stage = g.stage,
+    traveling = stage === "Reise",
+    lobbying = stage === "Lobby";
+  const opened = [...document.querySelectorAll("details[open]")].map(
+    (x) => x.querySelector("summary").textContent,
+  );
+  const tabs = lobbying
+    ? ["Lager", ...(g.admin ? ["Regeln", "Quests", "Kartenpool"] : [])]
+    : [
+        traveling ? "Welt" : "Turnier",
+        ...(p ? ["Inventar", ...(traveling ? ["Handel"] : [])] : []),
+        ...(g.admin ? ["Leitung"] : []),
+      ];
+  if (!tabs.includes(tab)) tab = tabs[0];
+  const home = tabs[0] === tab;
+  let page;
+  const back = btn("‹ Zurück", "tab", { tab: tabs[0] }, "back");
+  if (!home) {
+    const actions =
+      tab === "Leitung"
+        ? `<div class="row">${traveling ? btn(g.paused ? "Fortsetzen" : "Pause", "pause") + (g.deadline ? btn("+5 min", "extend") : "") : ""}${phaseButton()}</div>`
+        : "";
+    const content = {
+      Leitung: host,
+      Inventar: pool,
+      Quests: editor,
+      Kartenpool: cardpool,
+      Regeln: settings,
+      Handel: trade,
+    }[tab]();
+    page = `<main class="book"><div class="row between">${back}${actions}</div>${content}</main>`;
+  } else if (lobbying) page = `<main class="center">${lobby()}</main>`;
+  else if (!traveling)
+    page = `<main class="book">${round()}${g.admin && !g.winner ? phaseButton() : ""}</main>`;
+  else if (p && !p.out)
+    page = `<main class="journey">${map(p.loc)}${travel()}</main>`;
+  else
+    page = `<main class="journey spectator">${map("")}<div class="frame"><small class="kicker">${e(g.title)}</small><h2>Runde ${g.round}</h2>${entries(
+      g.players,
+    )
+      .map(
+        ([id, t]) =>
+          `<div class="item row between">${figure(id, true)}<span class="fill">${who(id)}${t.ready ? " · rastet" : ""}</span><b>${loc(t.loc)}</b></div>`,
+      )
+      .join("")}${g.admin ? phaseButton() : ""}</div></main>`;
+  document.body.className =
+    "game" +
+    (offline ? " offline" : "") +
+    (traveling && home ? " playing" : "") +
+    (lobbying && home ? " camping" : "");
+  const glory = p?.offer?.paid && traveling ? reward(p.offer) : "";
+  const dealing = p && dealWith && g.players[dealWith] ? deal(dealWith) : sealsOpen && p ? seals() : "";
+  const big = zoomed && picture(zoomed)
+    ? `<div class="curtain zoomview" data-action="zoom" data-body='{"card":""}'><img src="${e(picture(zoomed))}" alt="${e(g.cards[zoomed]?.name || landName(zoomed))}"><small>${e(g.cards[zoomed]?.type || "Standardland")} · Tippen zum Schließen</small></div>`
+    : "";
+  $("app").innerHTML =
+    `${lobbying ? "" : hud()}${page}${glory}${dealing}${big}${menuOpen && !tv ? gameMenu() : ""}${g.paused && !menuOpen ? `<div class="curtain"><div class="frame"><h2>Die Zeit ruht</h2>${g.admin ? primary("Fortsetzen", "pause") : ""}</div></div>` : ""}`;
+  for (const el of document.querySelectorAll("details"))
+    if (opened.includes(el.querySelector("summary").textContent))
+      el.open = true;
+  animateMap();
+  timer();
+  more();
+}
+// A small arrow bottom right whenever there is more to see further down.
+function scroller() {
+  const open = [...document.querySelectorAll(".curtain")].pop();
+  return open && open.scrollHeight > open.clientHeight + 4 ? open : null;
+}
+function more() {
+  let hint = $("more");
+  if (!hint) {
+    hint = document.createElement("button");
+    hint.id = "more";
+    hint.setAttribute("aria-label", "Weiter unten geht es weiter");
+    hint.innerHTML = "<span>▾</span>";
+    hint.addEventListener("click", () => {
+      const box = scroller();
+      const step = (box ? box.clientHeight : innerHeight) * 0.7;
+      (box || window).scrollBy({ top: step, behavior: "smooth" });
+    });
+    document.body.appendChild(hint);
+    addEventListener("scroll", more, true);
+    addEventListener("resize", more);
+  }
+  const box = scroller();
+  const left = box
+    ? box.scrollHeight - box.scrollTop - box.clientHeight
+    : document.documentElement.scrollHeight - scrollY - innerHeight;
+  hint.classList.toggle("shown", left > 60);
+}
+// Figures that changed place walk there instead of jumping.
+function animateMap() {
+  const xy = coords();
+  const walk = (el, from, to, ms, rest = ms) => {
+    if (!motion() || !xy[from] || !xy[to] || from === to) return;
+    const dx = xy[from][0] - xy[to][0],
+      dy = xy[from][1] - xy[to][1];
+    const move = el.animate(
+      [
+        { translate: `${dx}cqw ${dy}cqw` },
+        { translate: "0 0" },
+      ],
+      { duration: ms, easing: ms === TRAVEL ? "linear" : "ease-in-out" },
+    );
+    move.currentTime = ms - rest;
+  };
+  // Planeswalkers on the road keep walking across re-renders.
+  for (const el of document.querySelectorAll(".folk")) {
+    const key = el.dataset.key,
+      at = el.dataset.loc,
+      id = key.startsWith("p") ? key.slice(1) : "";
+    const rest = id ? road(id) : 0;
+    if (rest) walk(el, g.players[id].src, at, TRAVEL, rest);
+    else if (seen[key] && seen[key] !== at)
+      walk(el, seen[key], at, el.classList.contains("wetterlicht") ? 2600 : 1600);
+    seen[key] = at;
+  }
+  const walker = document.querySelector(".walker");
+  const rest = g.me ? road(g.me) : 0;
+  if (walker && rest) walk(walker, g.players[g.me].src, g.p.loc, TRAVEL, rest);
+  beforeMove = null;
+}
+// Copies of cards travel from where they are shown to the inventory.
+function fly(sources, opts = {}) {
+  const bag = $("bag");
+  if (!bag || !motion() || !sources.length) {
+    bump();
+    return;
+  }
+  const to = bag.getBoundingClientRect();
+  sources.forEach(({ rect, html }, j) => {
+    const ghost = document.createElement("div");
+    ghost.className = "ghost";
+    ghost.innerHTML = html;
+    Object.assign(ghost.style, {
+      left: rect.left + "px",
+      top: rect.top + "px",
+      width: rect.width + "px",
+      height: rect.height + "px",
+    });
+    document.body.appendChild(ghost);
+    const dx = to.left + to.width / 2 - (rect.left + rect.width / 2),
+      dy = to.top + to.height / 2 - (rect.top + rect.height / 2);
+    const out = opts.out;
+    const frames = out
+      ? [
+          { transform: "translate(0,0) scale(.25)", opacity: 1, offset: 0 },
+          {
+            transform: `translate(${-dx * 0.4}px,${-dy * 0.4 - 60}px) scale(.8) rotate(-8deg)`,
+            opacity: 1,
+            offset: 0.5,
+          },
+          {
+            transform: `translate(${-dx * 0.7}px,${-dy * 0.7 - 40}px) scale(.5) rotate(-14deg)`,
+            opacity: 0,
+          },
+        ]
+      : [
+          { transform: "translate(0,0) scale(1)", offset: 0 },
+          {
+            transform: `translate(${dx * 0.35}px,${dy * 0.35 - 70}px) scale(1.08) rotate(${j % 2 ? 6 : -6}deg)`,
+            offset: 0.35,
+          },
+          {
+            transform: `translate(${dx}px,${dy}px) scale(.12) rotate(${j % 2 ? 20 : -20}deg)`,
+            opacity: 0.4,
+          },
+        ];
+    if (out) {
+      ghost.style.left = to.left + to.width / 2 - rect.width / 2 + "px";
+      ghost.style.top = to.top + to.height / 2 - rect.height / 2 + "px";
+    }
+    ghost
+      .animate(frames, {
+        duration: 900,
+        delay: j * 110,
+        easing: "cubic-bezier(.5,0,.4,1)",
+        fill: "both",
+      })
+      .finished.then(() => {
+        ghost.remove();
+        if (!out) {
+          bump();
+          sparkle(to);
+        }
+      });
+  });
+}
+function bump() {
+  const bag = $("bag");
+  if (!bag) return;
+  bag.classList.remove("bump");
+  void bag.offsetWidth;
+  bag.classList.add("bump");
+}
+function sparkle(rect) {
+  if (!motion()) return;
+  for (let j = 0; j < 6; j++) {
+    const s = document.createElement("i");
+    s.className = "spark";
+    s.style.left = rect.left + rect.width / 2 + "px";
+    s.style.top = rect.top + rect.height / 2 + "px";
+    document.body.appendChild(s);
+    const a = (j / 6) * Math.PI * 2;
+    s.animate(
+      [
+        { transform: "translate(0,0) scale(1)", opacity: 1 },
+        {
+          transform: `translate(${Math.cos(a) * 34}px,${Math.sin(a) * 34}px) scale(.2)`,
+          opacity: 0,
+        },
+      ],
+      { duration: 520, easing: "ease-out" },
+    ).finished.then(() => s.remove());
+  }
+}
+function floatText(anchor, text, good = true) {
+  const el = $(anchor);
+  if (!el || !motion()) return;
+  const r = el.getBoundingClientRect();
+  const f = document.createElement("span");
+  f.className = "float " + (good ? "good" : "bad");
+  f.textContent = text;
+  f.style.left = r.left + r.width / 2 + "px";
+  f.style.top = r.bottom + "px";
+  document.body.appendChild(f);
+  f.animate(
+    [
+      { transform: "translate(-50%,0)", opacity: 0 },
+      { transform: "translate(-50%,8px)", opacity: 1, offset: 0.2 },
+      { transform: "translate(-50%,30px)", opacity: 0 },
+    ],
+    { duration: 1400, easing: "ease-out" },
+  ).finished.then(() => f.remove());
+}
+// Cards that arrive without a visible source pop up in the middle first.
+function arrive(ids, title) {
+  if (!ids.length) return;
+  chime("trade");
+  const box = document.createElement("div");
+  box.className = "arrival";
+  box.innerHTML = `<small class="kicker">${e(title)}</small><div class="hand">${ids.map((i) => mini(i)).join("")}</div>`;
+  document.body.appendChild(box);
+  setTimeout(
+    () => {
+      const sources = [...box.querySelectorAll(".mtg")].map((el) => ({
+        rect: el.getBoundingClientRect(),
+        html: el.outerHTML,
+      }));
+      box.remove();
+      fly(sources);
+    },
+    motion() ? 1500 : 0,
+  );
+}
+function depart(ids, title) {
+  if (!ids.length) return;
+  const bag = $("bag");
+  if (!bag) return;
+  const r = bag.getBoundingClientRect();
+  const html = ids.map((i) => mini(i));
+  fly(
+    html.map((h) => ({
+      rect: { left: r.left, top: r.top, width: 96, height: 134 },
+      html: h,
+    })),
+    { out: true },
+  );
+  if (title) toast(title);
+}
+// Selecting a card only flips its own frame; nothing is redrawn.
+function pickIn(set, id, max, selector, swap) {
+  if (set.has(id)) set.delete(id);
+  else if (set.size < max) set.add(id);
+  else if (swap) {
+    set.clear();
+    set.add(id);
+  }
+  for (const b of document.querySelectorAll(selector)) {
+    const on = set.has(JSON.parse(b.dataset.body).card);
+    b.classList.toggle("on", on);
+    b.setAttribute("aria-pressed", on);
+    b.querySelector(".mtg")?.toggleAttribute("data-chosen", on);
+  }
+}
+function syncCount(label, n, need, button) {
+  const el = document.querySelector(label);
+  if (el) el.textContent = label.endsWith(" b") ? `${n} / ${need}` : `${n} / ${need} gewählt`;
+  const b = document.querySelector(button);
+  if (b) b.disabled = n !== need;
+}
+function uiAction(a, d) {
+  if (a === "joinCode" || a === "creating") {
+    if (a === "joinCode") joinCode = !joinCode;
+    else creating = !creating;
+    startMenu();
+    return true;
+  }
+  if (a === "sound") {
+    sound = !sound;
+    localStorage.setItem("nebelklang", sound ? "on" : "off");
+    chime("join");
+    if (!g) startMenu();
+    else render();
+    return true;
+  }
+  chime(a);
+  if (a === "zoom") {
+    zoomed = d.card;
+    render();
+    return true;
+  }
+  if (a === "deal") {
+    dealWith = d.id || "";
+    sealsOpen = false;
+    render();
+    return true;
+  }
+  if (a === "seals") {
+    sealsOpen = !sealsOpen;
+    dealWith = "";
+    render();
+    return true;
+  }
+  if (a === "scrapfor") {
+    scrapFor = d.resource || "";
+    scrapIds = new Set();
+    render();
+    return true;
+  }
+  if (a === "sacrifice") {
+    const need = scrapFor === "ap" ? 2 : 1;
+    pickIn(scrapIds, d.card, need, ".sacrifice", need === 1);
+    syncCount(".scrapline b", scrapIds.size, need, '[data-action="scrap"]');
+    return true;
+  }
+  if (a === "menu") {
+    menuOpen = !menuOpen;
+    render();
+    return true;
+  }
+  if (a === "cycle") {
+    encounter += d.step;
+    render();
+    return true;
+  }
+  if (a === "choose") {
+    const o = g.p.offer;
+    pickIn(chosen.ids, d.card, o.take, ".reward .choose", o.take === 1);
+    const label = document.querySelector(".reward .pickline b");
+    if (label) label.textContent = `${chosen.ids.size} / ${o.take}`;
+    const claim = document.querySelector('.reward [data-action="pick"]');
+    if (claim) claim.lastChild.textContent = claimLabel(o.take - chosen.ids.size);
+    return true;
+  }
+  if (a === "dest" || a === "show") encounter = 0;
+  if (a === "tab" || a === "show") {
+    menuOpen = false;
+    window.scrollTo(0, 0);
+  }
+  if (a === "move") lastStep = g.p.loc;
+  if (a === "board") lastStep = g.p.loc;
+  return false;
+}
+function afterUpdate(action, v) {
+  if (g?.stage !== v.stage) {
+    menuOpen = false;
+    encounter = 0;
+  }
+  if (action === "move" || action === "board") {
+    beforeMove = lastStep;
+    encounter = 0;
+    scrapFor = "";
+  }
+  if (action === "scrap") {
+    scrapFor = "";
+    scrapIds = new Set();
+  }
+  if (action === "trade" || action === "accept") sealsOpen = false;
+  if (action === "take" && v.p?.offer?.paid) chime("reveal");
+  if (action === "ready") {
+    menuOpen = false;
+    encounter = 0;
+  }
+  if (action === "settings") tab = "Lager";
+}
+document.addEventListener("keydown", (ev) => {
+  if (
+    ev.target.matches("input,select,textarea") ||
+    working ||
+    ev.altKey ||
+    ev.ctrlKey ||
+    ev.metaKey
+  )
+    return;
+  if (ev.key === "Escape") {
+    if (!g) {
+      joinCode = false;
+      creating = false;
+      startMenu();
+      return;
+    }
+    if (zoomed) zoomed = "";
+    else if (menuOpen) menuOpen = false;
+    else if (dest) dest = "";
+    else if (
+      ["Inventar", "Handel", "Quests", "Kartenpool", "Leitung", "Regeln"].includes(
+        tab,
+      )
+    )
+      tab = "";
+    else if (!tv && g.stage !== "Lobby") menuOpen = true;
+    render();
+  }
+  if (["ArrowDown", "ArrowUp"].includes(ev.key)) {
+    const items = [
+      ...document.querySelectorAll(
+        ".choices button:not(:disabled), .choices a",
+      ),
+    ];
+    if (items.length) {
+      ev.preventDefault();
+      const n = items.indexOf(document.activeElement);
+      items[
+        n < 0
+          ? 0
+          : (n + (ev.key === "ArrowUp" ? -1 : 1) + items.length) % items.length
+      ].focus();
+    }
+  }
+  if (ev.key === "ArrowLeft" || ev.key === "ArrowRight")
+    document
+      .querySelectorAll(".paging .arrow")
+      [ev.key === "ArrowLeft" ? 0 : 1]?.click();
+});
+function pool() {
+  const p = g.p,
+    n = stock(p);
+  const cards = p.cards.map((id) => ({ ...g.cards[id], id }));
+  const matching = cards.filter((c) => !filter || c.tags.includes(filter));
+  const filters = { "": "Alle Karten" };
+  for (const role of roles)
+    filters[role] =
+      role + " · " + cards.filter((c) => c.tags.includes(role)).length;
+  const curve = Array.from(
+    { length: 7 },
+    (_, i) => cards.filter((c) => Math.min(6, c.mana) === i).length,
+  );
+  const landRow = `<div class="lands">${entries(p.lands)
+    .map(
+      ([k, x]) =>
+        `<span class="landchip c-${k}" title="${lands[k]}">${sprite("gem", hue[k])}<b>${x}</b><small>${labels[k]}</small></span>`,
+    )
+    .join("")}</div>`;
+  const stats = `<div class="curve">${curve.map((x, j) => `<div>${x}<i style="height:${(x * 65) / Math.max(1, ...curve)}px"></i>${j}${j === 6 ? "+" : ""}</div>`).join("")}</div><small>Manakosten deiner Karten</small>`;
+  const list = matching
+    .map(
+      (
+        c,
+      ) => `<div class="slot">
+ ${c.img ? `<span class="thumb"><img src="${e(c.img)}" alt="" loading="lazy">${lens(c.id)}</span>` : `<span class="mana" style="border-color:${hue[c.color[0]] || "var(--rim)"}">${c.mana}</span>`}
+ <span class="fill">${e(c.name)}<small>${[...c.color].map((k) => colors[k]).join(" / ") || "Farblos"} · ${e(c.tags.join(" · "))}</small></span></div>`,
+    )
+    .join("");
+  return `<section class="frame satchel"><h2>Inventar</h2>
+ <p>${n} von ${size()} Karten für das Deck dieser Runde gesammelt.</p>
+ ${landRow}
+ ${fold("Manakurve", stats)}
+ <select aria-label="Kartenrolle" id="roleFilter">${options(filters, filter)}</select>
+ ${list || "<p>Noch keine Karten. Nimm eine Quest an!</p>"}</section>`;
+}
+document.addEventListener("change", (ev) => {
+  if (ev.target.id === "roleFilter") {
+    filter = ev.target.value;
+    render();
+  }
+});
+let swipe;
+document.addEventListener(
+  "touchstart",
+  (ev) => {
+    swipe =
+      ev.target.closest(".dialog") && ev.touches.length === 1
+        ? ev.touches[0]
+        : null;
+  },
+  { passive: true },
+);
+document.addEventListener(
+  "touchend",
+  (ev) => {
+    if (!swipe) return;
+    const dx = ev.changedTouches[0].clientX - swipe.clientX,
+      dy = ev.changedTouches[0].clientY - swipe.clientY;
+    if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.5)
+      document.querySelectorAll(".paging .arrow")[dx < 0 ? 1 : 0]?.click();
+    swipe = null;
+  },
+  { passive: true },
+);
