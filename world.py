@@ -54,7 +54,7 @@ def routes(g, loc):
         return [v for v in g["places"] if v != loc and (v in COLORS or loc in g["paths"].get(v, []))]
     return list(g["paths"][loc])+[v for v in g["paths"] if loc in g["paths"][v] and v not in g["paths"][loc]]
 
-DEMO = json.loads((Path(__file__).parent/"demo_cards.json").read_text())
+DEMO = json.loads((Path(__file__).parent/"demo_cards.json").read_text(encoding="utf-8"))
 
 BASICS = DEMO["basics"]
 
