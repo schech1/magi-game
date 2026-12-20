@@ -7,10 +7,13 @@ TRAVEL=3  # seconds a planeswalker is on the road
 from world import (COLORS, BIOMES, PLACES, PATHS, ROLES, TAGS, NPCS, QUEST_DEFAULTS, BASICS, CONDITIONS, require, code,
                    inventory, demo, reward, ley, routes, default_quests)
 from tournament import standings, match, draw, advance, result
+from cards import collection
 
-def new(title=""):
+def new(title="",binder=None):
+    """A fresh campaign. Uses the card database when there is one, otherwise the demo binder."""
+    pool=binder if binder is not None else collection()
     g=dict(players={},stage="Lobby",round=1,total=3,minutes=20,ap=[16,12,16],
-                tie=True,places=PLACES.copy(),paths=PATHS.copy(),cards=demo(),demo=True,
+                tie=True,places=PLACES.copy(),paths=PATHS.copy(),cards=pool or demo(),demo=not pool,
                 quests=default_quests(),taken=[],shop=[],returns={},games=[],log=[],trades=[],
                 clock=0,paused=0,deadline=0,rev=0,winner=None,title=title.strip()[:48] or "Schatten über Dominaria")
     legends={"keeper":"Keeper of Kookus","handelsposten":"Trading Post"}
@@ -117,7 +120,7 @@ def quests(g,p,pool):
         kind=q.get("kind","rich")
         if kind=="fixed" and q.get("fixed") not in pool:
             continue
-        if kind=="sign" and not any(v["kind"]=="sign" for v in pool.values()):
+        if kind in ("sign","wild") and not any(v["kind"]==kind for v in pool.values()):
             continue
         if kind=="lands" and c not in COLORS:
             continue
@@ -445,7 +448,7 @@ def configure(g,d):
         if cond!="role":
             q["need"]=""
         if q["kind"]=="fixed":
-            require(q["fixed"] in g["cards"] and g["cards"][q["fixed"]]["kind"]=="legend","Wähle eine legendäre Karte.")
+            require(q["fixed"] in g["cards"] and g["cards"][q["fixed"]]["kind"] in ("legend","quest"),"Wähle eine Legende oder Questkarte.")
             require(not any(x.get("fixed")==q["fixed"] for x in g["quests"] if x["key"]!=d["key"]),"Diese Legende ist schon an eine Quest gebunden.")
             q.update(limit="global",take=1,show=1)
         else:
@@ -605,7 +608,7 @@ def view(g,me,admin):
         for i in g["returns"]:
             expose(i)
         if g["stage"]=="Lobby":
-            v["legends"]={i:c["name"] for i,c in pool.items() if c["kind"]=="legend"}
+            v["legends"]={i:c["name"] for i,c in pool.items() if c["kind"] in ("legend","quest")}
     if me:
         p=g["players"][me]
         v["p"]={k:value for k,value in p.items() if k not in ["riddle","history"]}

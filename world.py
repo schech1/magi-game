@@ -9,7 +9,8 @@ BIOMES = dict(zip(COLORS, ["Ebene", "Insel", "Sumpf", "Gebirge", "Wald"]))
 NAMES = ["Benalia", "Tolarianische Akademie", "Urborg", "Shiv", "Llanowar",
          "Bazaar of Baghdad", "Yavimaya", "Visitarium", "Arena von Estark", "Caves of Koilos"]
 PLACES = dict(zip(COLORS+"HSVAX", NAMES))
-ROLES = ["Günstige Kreatur","Spotremoval","Card Draw","Massremoval","Ramp","Counterspell","Große Kreatur","Elf","Farbfixing"]
+ROLES = ["Günstige Kreatur","Spotremoval","Card Draw","Massremoval","Ramp","Counterspell","Große Kreatur","Elf","Farbfixing",
+         "Artefakt/Verzauberung entfernen","Bounce","Discard","Friedhof zurückholen","Lebensgewinn"]
 SIGNS = ["Azorius","Orzhov","Dimir","Rakdos"]
 PATHS = dict(H=COLORS+"SVAX", S="HGW", V="HWU", A="HUB", X="HBR")
 TAGS = dict(W=[0,1,3,6,0], U=[0,2,5,6,5], B=[0,1,2,3,1], R=[0,1,2,6,0], G=[0,4,6,7,7])

@@ -6,10 +6,12 @@ import os
 from pathlib import Path
 import secrets
 import sqlite3
+import re
 import time
 from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
 import threading
 from urllib.parse import urlsplit
+import cards
 import game
 from world import code, require
 
@@ -77,13 +79,15 @@ class GameServer(ThreadingHTTPServer):
 
 class Handler(BaseHTTPRequestHandler):
     timeout = 15
-    def send(self,data,typ="application/json",status=200):
+    def send(self,data,typ="application/json",status=200,cache="no-store",location=""):
         if not isinstance(data,bytes):
             data=json.dumps(data).encode()
         self.send_response(status)
         self.send_header("Content-Type",typ)
         self.send_header("Content-Length",str(len(data)))
-        self.send_header("Cache-Control","no-store")
+        self.send_header("Cache-Control",cache)
+        if location:
+            self.send_header("Location",location)
         self.send_header("X-Content-Type-Options","nosniff")
         self.send_header("Referrer-Policy","no-referrer")
         self.send_header("Content-Security-Policy","default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://cards.scryfall.io; connect-src 'self' https://api.scryfall.com; frame-ancestors 'none'")
@@ -94,6 +98,17 @@ class Handler(BaseHTTPRequestHandler):
         path=urlsplit(self.path).path
         if path=="/":
             path="/index.html"
+        scan=re.fullmatch(r"/img/([0-9a-f-]{36})\.jpg",path)
+        if scan:
+            # Card scans come from the local cache, otherwise straight from Scryfall.
+            local=DATA/"images"/(scan[1]+".jpg")
+            if local.is_file():
+                self.send(local.read_bytes(),"image/jpeg",cache="public, max-age=604800")
+            elif url:=cards.image_url(scan[1]):
+                self.send(b"","text/plain",302,cache="public, max-age=3600",location=url)
+            else:
+                self.send({},status=404)
+            return
         if "/" in path[1:] or not (ROOT/"public"/path[1:]).is_file():
             self.send({},status=404)
             return

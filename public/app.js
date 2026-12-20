@@ -26,6 +26,11 @@ const roles = [
   "Große Kreatur",
   "Elf",
   "Farbfixing",
+  "Artefakt/Verzauberung entfernen",
+  "Bounce",
+  "Discard",
+  "Friedhof zurückholen",
+  "Lebensgewinn",
 ];
 const cities = ["WUBRG", "WBR", "UBR", "WB", "G", "U", "WUBRG", "G", "S"];
 const pos = {
@@ -314,7 +319,7 @@ function card(i, actions = "", pocket = false) {
   if (!c)
     return `<div class="card">${i.startsWith("land-") ? lands[i[5]] : "✦ Verdeckte Karte"} ${actions}</div>`;
   return `<div class="card" style="--color:${hue[c.color[0]] || "#b5b2ac"}"><strong>${e(c.name)}</strong> · ${c.mana}
- <small>${[...c.color].map((k) => colors[k]).join(" / ") || "Farblos"} · ${e(c.tags.join(" · "))}</small>${pocket && c.pocket ? `<small>${e(i)} · Fach ${e(c.pocket)}</small>` : ""}${actions}</div>`;
+ <small>${[...c.color].map((k) => colors[k]).join(" / ") || "Farblos"} · ${e(c.tags.join(" · "))}</small>${pocket && c.pocket ? `<small>${e(i)} · ${e(c.pocket)}</small>` : ""}${actions}</div>`;
 }
 function specials(c, p) {
   if (c === "H")

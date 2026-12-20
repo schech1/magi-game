@@ -10,7 +10,7 @@ class Campaign(unittest.TestCase):
     def setUp(self):
         game.TRAVEL=0
         random.seed(41)
-        self.g=g=new()
+        self.g=g=new(binder=demo())
         self.ids=[join(g,dict(name=str(i),loc="G")) for i in range(8)]
         start(g)
         self.p=g["players"][self.ids[0]]
@@ -278,5 +278,49 @@ class Campaign(unittest.TestCase):
             v=server.request(con,data)
             self.assertEqual(len(v["p"]["cards"]),3)
             self.assertEqual(v["p"]["ap"],14)
+
+class Collection(unittest.TestCase):
+    """Games built from the card database (cards.sqlite3)."""
+    def setUp(self):
+        game.TRAVEL=0
+        random.seed(7)
+        self.g=g=new()
+        self.assertFalse(g["demo"],"cards.sqlite3 fehlt oder ist leer")
+        self.ids=[join(g,dict(name=str(i),loc="B")) for i in range(3)]
+        start(g)
+
+    def test_cards(self):
+        cards=self.g["cards"].values()
+        weaver=next(c for c in cards if c["name"]=="Hate Weaver")
+        self.assertEqual(weaver["color"],"UBR")
+        woodland=next(c for c in cards if c["name"]=="Blighted Woodland")
+        self.assertEqual(woodland["color"],"G")
+        self.assertIn("Land",woodland["tags"])
+        self.assertTrue(any(c["foil"] for c in cards))
+        self.assertTrue(all(c["img"].startswith("/img/") and c["rarity"] and c["set"] for c in cards))
+        self.assertTrue(all(t in ROLES+["Kreatur","Land","Artefakt"] for c in cards for t in c["tags"]))
+        research=next(c for c in cards if c["name"]=="Compulsive Research")
+        self.assertNotIn("Discard",research["tags"])
+
+    def test_offer_is_reserved(self):
+        g=self.g
+        a,b=[g["players"][i] for i in self.ids[:2]]
+        act(g,self.ids[0],False,dict(action="take",key="expeditionB"))
+        offered=a["offer"]["ids"]
+        pool=inventory(g)
+        self.assertTrue(offered and not set(offered)&set(pool))
+        self.assertFalse(set(offered)&set(view(g,self.ids[1],False)["cards"]))
+        for _ in range(30):
+            ids,_=reward(g,b,dict(key="x",kind="rich",show=6),inventory(g))
+            self.assertFalse(set(ids)&set(offered))
+        start_offer=a["offer"]["id"]
+        act(g,self.ids[0],False,dict(action="pick",id=start_offer,ids=offered[:1]))
+        self.assertIn(offered[0],a["cards"])
+        self.assertTrue(set(offered[1:])<=set(inventory(g)))
+
+    def test_special_quests_hidden_without_cards(self):
+        p=self.g["players"][self.ids[0]]
+        p["loc"]="S"
+        self.assertNotIn("wurzeln",[q["key"] for q in quests(self.g,p,inventory(self.g))])
 
 if __name__=="__main__":unittest.main()
