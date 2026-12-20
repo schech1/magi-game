@@ -1,0 +1,13 @@
+# Spielleitung
+
+Vor der ersten echten Partie jede Kopie einmal im Binder beschriften und mit [diesem Format](kartenimport.md) importieren. Lege Standardländer nach Typ getrennt bereit. Verwende denselben physischen Binder jeweils in nur einer laufenden Kampagne. Ein Raum sieht den Bestand anderer Räume nicht.
+
+Eröffne die Kampagne, speichere die Einstellungen und wähle bei Bedarf Selbst mitspielen. Erst wenn alle Plätze belegt sind, starte die Reise. Spätere Beitritte sind Zuschauer. Die TV-Schaltfläche liefert eine öffentliche Ansicht ohne Handkarten. Bei Netzunterbrechung denselben Raum im gleichen Browserprofil laden.
+
+Während der Reise pausiert die Leitung bei Problemen oder gibt fünf Minuten zusätzlich. Bereitmeldungen sind ein Signal für die Leitung. Sie beendet die Phase manuell oder lässt den Timer ablaufen. Noch offene bezahlte Angebote werden automatisch aufgefüllt.
+
+Unter Leitung zuerst Rückgaben entgegennehmen und bestätigen. Danach die nach Pocket sortierte Ausgabe durcharbeiten. Die Spielerliste zeigt Standardländer und erlaubt AP- oder Ressourcenkorrekturen. Eine freie normale Karten-ID weist eine Karte direkt zu. Im Deckbau ergänzt die Gilde günstige Kreaturen bis zur Zielmenge, sofern verfügbar.
+
+Bei einem Tausch einer ausgehändigten Karte erst die Rückgabe des alten Besitzers bestätigen, dann neu ausgeben. Die Software erzwingt diese Reihenfolge im Übergabeprozess noch nicht. Vergleicht am Ende alle realen Karten mit dem Binder.
+
+Vor der Auslosung kann die Leitung einen Ausstieg erfassen. Der verbleibende Pool muss separat eingefordert werden. Bei einem falschen Ergebnis vor der nächsten Phase unter Ergebnis festlegen korrigieren. Vor Auswerten prüfen, ob alle Ergebnisse und Rückgaben stimmen.
