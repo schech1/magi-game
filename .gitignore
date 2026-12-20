@@ -1,14 +1,53 @@
-### macOS
-# Finder metadata
+# --- Laufzeitdaten des Spiels ---
+# Spielstand (game.sqlite3) und heruntergeladene Kartenbilder (data/images)
+data/
+
+# --- Build- und Arbeitsreste ---
+output/
+tmp/
+dist/
+build/
+*.tgz
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.venv/
+venv/
+env/
+
+# --- Node (Playwright, Prettier) ---
+node_modules/
+npm-debug.log*
+playwright-report/
+test-results/
+
+# --- Lokale Konfiguration und Geheimnisse ---
+.env
+.env.*
+*.local
+
+# --- Logs ---
+*.log
+
+# --- Editoren ---
+.vscode/
+.idea/
+*.swp
+*~
+
+# --- Claude Code (lokale Einstellungen) ---
+.claude/settings.local.json
+
+# --- macOS ---
 .DS_Store
-
-# Thumbnails
 ._*
-
-# Custom folder icons
-Icon
-
-# Volume root files
+Icon?
 .DocumentRevisions-V100
 .fseventsd
 .Spotlight-V100
@@ -16,3 +55,7 @@ Icon
 .Trashes
 .VolumeIcon.icns
 .com.apple.timemachine.donotpresent
+
+# --- Windows ---
+Thumbs.db
+desktop.ini
