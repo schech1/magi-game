@@ -6,7 +6,8 @@ Die installierte Version nutzt die auf dem LAN-Host vorhandene Python-Standardbi
 |---|---|---|
 | server.py | Statische Dateien, JSON-Befehle, Transaktion, Zugang | request, Handler |
 | game.py | Kampagne, Phasen, Rechte, Inventar, Handel und Quests | act, explore, special, view |
-| world.py | Orte, Tags, Demoexemplare und Ziehungen | inventory, reward, ley |
+| world.py | Orte, Ring der Regionen, Rollen, Demoexemplare und Ziehungen | inventory, reward, ley, routes |
+| cards.py | Kartendatenbank cards.sqlite3: Import, Scryfall-Daten, Rollen, Bilder | import_csv, collection |
 | tournament.py | Paarung, Punkte, Finale und Ergebnis | draw, standings, advance |
 | public | Browser und Pixelgrafik | [Client](../public/README.md) |
 

@@ -1,6 +1,6 @@
 # Weltfortschritt und Events
 
-Wechselnde Ley-Linien, neue Händlerangebote, Questphasen und persönliche AP-Boni verändern den Spielverlauf. Eigene Welt-Events sind noch nicht als Modul umgesetzt.
+Wechselnde Ley-Linien, neue Händlerangebote, Questphasen und persönliche Funken-Boni verändern den Spielverlauf. Eigene Welt-Events sind noch nicht als Modul umgesetzt.
 
 ## Am Spieltisch
 

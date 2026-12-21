@@ -1,7 +1,7 @@
 # Spielelemente
 
 - [Welt und Bewegung](welt.md)
-- [AP, Schätze und Hinweise](ressourcen.md)
+- [Funken, Schätze und Hinweise](ressourcen.md)
 - [Länder und Schreine](laender.md)
 - [Ley-Linien](ley.md)
 - [Questarten](quests.md)

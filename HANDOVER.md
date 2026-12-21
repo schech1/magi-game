@@ -12,26 +12,28 @@
 ## Umbau „Funkenreise“ (18.12.2026, noch nicht auf dem LAN-Host installiert)
 
 - Neuer Titel **Funkenreise · Ein Planeswalker-Abenteuer**. Orte aus Dominaria: Benalia, Tolarianische Akademie, Urborg, Shiv, Llanowar, Bazaar of Baghdad (Mitte), Yavimaya, Visitarium (Sphinx), Arena von Estark, Caves of Koilos (Artefakte).
-- Quests sind Daten in `g["quests"]` (`world.default_quests`). Je Farbregion: „Erkunde X“ (1 AP, drei Karten der Region, einmal pro Spieler), eine günstige Quest (1 AP, 2 aus 4) und eine bessere (2 AP, 3 aus 6). Dazu Bibliotheksschein in Tolaria (1 AP, Petschaft), Yavimayas Wurzeln und Der letzte Hüter ab Runde 2. Die Spielleitung bearbeitet, löscht und ergänzt alles im Tab „Quests & Orte“. Questtexte erklären die Belohnung bewusst nicht. Gezeigt/Behalten muss später an den echten Kartenpool angepasst werden.
+- Quests sind Daten in `g["quests"]` (`world.default_quests`). Je Farbregion: „Erkunde X“ (1 Funke, drei Karten der Region, einmal pro Spieler), eine günstige Quest (1 Funke, 2 aus 4) und eine bessere (2 Funken, 3 aus 6). Dazu Bibliotheksschein in Tolaria (1 Funke, Petschaft), Yavimayas Wurzeln und Der letzte Hüter ab Runde 2. Die Spielleitung bearbeitet, löscht und ergänzt alles im Tab „Quests & Orte“. Questtexte erklären die Belohnung bewusst nicht. Gezeigt/Behalten muss später an den echten Kartenpool angepasst werden.
 - Belohnungen werden nie automatisch vergeben. Der Spieler wählt und bestätigt mit „Belohnung annehmen“. Die Karten fliegen ins Inventar oben rechts.
 - Standardländer: Jede Quest in einer Farbregion bringt pro Reise zusätzlich 3, dann 2, dann 1 Standardland (`game.bonus`). Mehrere gleiche Länder liegen als Stapel mit Zahl.
-- Bazaar of Baghdad: Shop mit 6 Karten für je 2 Treasure, für alle gleich, neu bei jedem Reisestart (`g["bazaar"]`). Dazu „Feilschen im Basar“ (2 AP, beliebige Karten, wiederholbar) und „Der Handelsposten“ (legendär, Trading Post).
-- Caves of Koilos: „Tief in den Höhlen von Koilos“ (1 AP, Artefakte) und die Verwertung von Karten.
+- Bazaar of Baghdad: Shop mit 6 Karten für je 2 Treasure, für alle gleich, neu bei jedem Reisestart (`g["bazaar"]`). Dazu „Feilschen im Basar“ (2 Funken, beliebige Karten, wiederholbar) und „Der Handelsposten“ (legendär, Trading Post).
+- Caves of Koilos: „Tief in den Höhlen von Koilos“ (1 Funke, Artefakte) und die Verwertung von Karten.
 - Quest-Stufen: einmalig pro Spieler violett, legendär (einmal am Tisch) gold mit Glitzern.
 - Zugangsbedingungen im Quest-Editor (`cond`): N Karten einer Farbe, N Artefakte, N Länder, alle fünf Farben, als Erster am Ort (`g["firsts"]`), bestimmte Karte, N Karten einer Rolle. Eine Quest erscheint nur, wenn sie erfüllbar ist.
-- Reisen dauert 3 Sekunden (`game.TRAVEL`). In der Zeit läuft die Figur sichtbar über die Karte, auch bei den anderen Spielern, und der Server lehnt andere Aktionen mit „Du bist noch unterwegs.“ ab. Die eigene Figur hat einen pulsierenden Ring und ein „Du“-Schild.
+- Aktionspunkte heißen Funken und erscheinen als glühende Kugeln (`orbs` in app.js). Intern heißt das Feld weiter `ap`.
+- Die Farbregionen liegen auf einem Ring (`world.RING`, WUBRG). Reisen zu Nachbarn ist kostenlos und dauert 10 Sekunden (`game.TRAVEL`). Weltenwandeln (`move` mit `warp`) erreicht jeden Ort in 2 Sekunden (`game.WARP`) und kostet einen Funken. In der Zeit läuft die Figur sichtbar über die Karte, auch bei den anderen Spielern, und der Server lehnt andere Aktionen mit „Du bist noch unterwegs.“ ab.
+- Reisen haben kein festes Zeitlimit. Die Spielleitung startet mit `omen` den Endspurt (Dauer `g["minutes"]`), alle sehen „Das Jahr neigt sich dem Ende zu“. Die eigene Figur hat einen pulsierenden Ring und ein „Du“-Schild.
 - Mitspieler leuchten auf der Karte in der Farbe, von der sie die meisten Karten haben (`game.tint`). Der eigene Ring pulsiert dezent alle 3,2 s.
 - Beim Reisen läuft die eigene Figur im Dialog von Ort zu Ort. Die Lupe auf Karten ist ein Augen-Symbol; beim Spähen vergrößert ein Antippen der Karte.
-- Belohnung: Man darf weniger Karten wählen als erlaubt; jede ausgelassene Karte bringt 1 Treasure (`game.finish`). Auswahl und Annehmen stehen oben, ein Pfeil unten rechts zeigt weiteren Inhalt an.
-- Frühes Lager: Wer mit AP übrig das Lager aufschlägt, ist `rested`: +1 AP zu Beginn der nächsten Reise, und die Paarungsanzeige meldet „startet mit einer Karte mehr auf der Hand“ (am Tisch umzusetzen).
+- Belohnung: Man darf weniger Karten wählen als erlaubt. Liegengelassenes bringt einen Hinweis pro Quest, in Koilos ein Treasure pro Karte (`game.finish`). Hinweise sind auf sechs begrenzt (`world.CLUE_CAP`, `game.clue`). Jeder neu entdeckte Ort bringt einen Hinweis. Auswahl und Annehmen stehen oben, ein Pfeil unten rechts zeigt weiteren Inhalt an.
+- Frühes Lager: Wer mit Funken übrig das Lager aufschlägt, ist `rested`: +1 Funke zu Beginn der nächsten Reise, und die Paarungsanzeige meldet „startet mit einer Karte mehr auf der Hand“ (am Tisch umzusetzen).
 - Caves of Koilos auf der Weltkarte: Felsbogen mit zerbrochenem Thran-Tor, phyrexianischem Glühen, Dünen und Stacheln, nach den Artworks von Caves of Koilos (APC, DMU), Thran Portal und Portal to Phyrexia. Neu malbar mit `tools/koilos_map.py` (braucht Pillow) aus der alten `world.webp`.
-- Plünderer von Koilos: erst die Belohnung wählen (1 AP für 2 Karten, 1 Treasure oder 1 Hinweis für 1 Karte), dann die Karten als Bilder. Karten in offenen Angeboten sind ausgenommen.
+- Plünderer von Koilos: erst die Belohnung wählen (1 Funke für 2 Karten, 1 Treasure oder 1 Hinweis für 1 Karte), dann die Karten als Bilder. Karten in offenen Angeboten sind ausgenommen.
 - Kartenwahl (Belohnung, Koilos) schaltet nur den Rahmen der Karte um (`pickIn`, `syncCount`), es wird nichts neu gezeichnet.
 - Tauschen: eigene Seite „Die Tauschbörse“ im Basar. „X ist auch hier“ öffnet den Tauschdialog mit X. Mit Petschaft erscheint oben ein Petschaft-Symbol, das alle anderen Petschaft-Träger (`sealers`) zeigt und von dort den Tauschdialog öffnet.
 - Die Deckmarkierung im Inventar ist entfernt, sie hatte keine Spielwirkung.
-- Die Währung heißt in der Oberfläche „Treasure“. Die Karte zeigt alle Wege vom Standort mit „1 AP“.
+- Die Währung heißt in der Oberfläche „Treasure“. Die Karte zeigt die kostenlosen Wege vom Standort.
 - Handel aus der Ferne nur, wenn beide ein Petschaft besitzen. Ohne Petschaft nur gemeinsam im Bazaar of Baghdad. Handelsangebote laufen als animierte Bahnen zwischen zwei Figuren.
-- Wandernde NPCs in `g["npcs"]` (`game.wander`): Fahrender Händler (Laden ist dort, wo er steht), Norin der Vorsichtige (flieht, wenn jemand ankommt, einmal +1 Hinweis), die Wetterlicht (einmal pro Reise 1 AP zu jedem Ort). Andere Planeswalker stehen als Figuren auf der Karte und im Ortsdialog.
+- Wandernde NPCs in `g["npcs"]` (`game.wander`): Fahrender Händler (Laden ist dort, wo er steht), Norin der Vorsichtige (flieht, wenn jemand ankommt, einmal +1 Hinweis), die Wetterlicht (einmal pro Reise kostenlos zu jedem Ort). Andere Planeswalker stehen als Figuren auf der Karte und im Ortsdialog.
 - Lagerfächer sieht nur die Spielleitung. Neue Abenteuer werden nur am Laptop erstellt, mit Namen. Die Leitung spielt bei Bedarf per Handy über den QR-Code mit.
 - Der Demo-Binder besteht aus echten Karten (Commons und Uncommons) aus [demo_cards.json](demo_cards.json), erzeugt mit `python3 tools/scryfall_demo.py`. Bilder kommen vom Scryfall-CDN, Handys brauchen also Internet. Beim Binder-Import sucht der Browser die Bilder per Namen über die Scryfall-API. Räume, die vor dieser Umstellung angelegt wurden, behalten die erfundenen Karten.
 - Alte Räume werden beim Laden durch `game.upgrade` ergänzt. Tests: 10 Regeltests, `tabletest.py` und `playtest.cjs` bestanden lokal auf Port 8791.
@@ -53,8 +55,9 @@ Beim Übergabecheck war der Arbeitsbaum sauber und kein Git-Remote konfiguriert.
 | Datei | Aufgabe |
 |---|---|
 | [server.py](server.py) | Python 3.11+, HTTP, POST /api, SQLite, Zugriff je Sitzung und Schutz vor mehrfach ausgeführten Befehlen |
-| [game.py](game.py) | Phasen, AP, Quests, Inventar, Handel und rollenabhängige Sicht in `view` |
-| [world.py](world.py) | Demobinder, Wege, Kartenrollen, Ziehung, Verfügbarkeit und Ley-Linien |
+| [game.py](game.py) | Phasen, Funken, Quests, Inventar, Handel und rollenabhängige Sicht in `view` |
+| [world.py](world.py) | Demobinder, Wege und Ring, Kartenrollen, Ziehung, Verfügbarkeit und Ley-Linien |
+| [cards.py](cards.py) | Kartendatenbank `cards.sqlite3` aus dem ManaBox-Export, Rollen, Farbidentität, Bilder ([Kartenimport](docs/kartenimport.md)) |
 | [tournament.py](tournament.py) | Swiss, Freilose, Gegnerpunkte, Entscheidungsspiele und Rangliste |
 | [public/app.js](public/app.js) | Abfragen alle 1,8 Sekunden, lokale Sitzung, Aktionen, Spezialorte, Turnier, Verwaltung und Editor |
 | [public/scene.js](public/scene.js) | Titel, Lobby, Karte, Begegnungen, Inventar, Wischen und Menü |
@@ -92,7 +95,7 @@ Die letzten beiden Prüfungen legen eigene Demoräume an. Standardziel ist local
 
 ## Sinnvolle nächste Schritte bei einem Folgeauftrag
 
-1. **Echten Binder testen.** Noch keine Sammlung des Nutzers importiert. Standardmäßig gibt es fiktive Karten. [Importformat](docs/kartenimport.md) und [CSV-Beispiel](public/beispiel.csv) beachten. In der Lobby zuerst importieren, danach eigene Quests erstellen. Derselbe physische Binder darf derzeit nur in einer aktiven Kampagne eingesetzt werden.
+1. **Echten Binder testen.** Die Sammlung des Nutzers liegt in `cards.sqlite3` (1060 Exemplare aus `cardpool.csv`) und wird für neue Abenteuer automatisch verwendet. Pflege mit `cards.py`, siehe [Kartenimport](docs/kartenimport.md). Derselbe physische Binder darf derzeit nur in einer aktiven Kampagne eingesetzt werden.
 2. **Kartenausgabe absichern.** Ein bereits ausgehändigtes Exemplar kann nach einem Handel für den neuen Besitzer zur Ausgabe erscheinen, während die alte Rückgabe noch offen ist. Bisher prüft die Leitung die Reihenfolge. Die nächste technische Verbesserung wäre eine serverseitige Sperre vor erneuter Ausgabe samt Test für Rückgabe und Übergabe.
-3. **Spielbarkeit prüfen.** Die Deckziele wachsen von 30 über 40 auf 60 Karten. Die AP-Budgets sind 16, 12 und 16. Die Länderfolge startet je Spieler und Biom pro Reise neu, der persönliche Eid bleibt verbraucht. Besonders Runde drei mit realen Farben, Mana und knappen Rollen testen. [Balancing](docs/balancing.md)
+3. **Spielbarkeit prüfen.** Die Deckziele wachsen von 30 über 40 auf 60 Karten. Die Funken-Budgets sind 16, 12 und 16. Die Länderfolge startet je Spieler und Biom pro Reise neu, der persönliche Eid bleibt verbraucht. Besonders Runde drei mit realen Farben, Mana und knappen Rollen testen. [Balancing](docs/balancing.md)
 4. **Später ausbauen.** Sitzungswiederherstellung, raumübergreifendes Inventar, komplexe Questbedingungen, NPC-Dialoge und Vorlagen, Koop und Welt-Events sind noch offen. Diese Liste ist eine Priorisierung für künftige Aufträge.

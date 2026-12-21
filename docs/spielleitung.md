@@ -4,9 +4,9 @@ Vor der ersten echten Partie jede Kopie einmal im Binder beschriften und mit [di
 
 Eröffne die Kampagne, speichere die Einstellungen und wähle bei Bedarf Selbst mitspielen. Erst wenn alle Plätze belegt sind, starte die Reise. Spätere Beitritte sind Zuschauer. Die TV-Schaltfläche liefert eine öffentliche Ansicht ohne Handkarten. Bei Netzunterbrechung denselben Raum im gleichen Browserprofil laden.
 
-Während der Reise pausiert die Leitung bei Problemen oder gibt fünf Minuten zusätzlich. Bereitmeldungen sind ein Signal für die Leitung. Sie beendet die Phase manuell oder lässt den Timer ablaufen. Noch offene bezahlte Angebote werden automatisch aufgefüllt.
+Eine Reise läuft ohne Zeitlimit. Unter Spielleitung startet „Endspurt“ den Timer mit der in den Regeln eingestellten Dauer, alle sehen „Das Jahr neigt sich dem Ende zu“. Die Leitung pausiert bei Problemen oder gibt fünf Minuten zusätzlich. Bereitmeldungen sind ein Signal für die Leitung. Sie beendet die Phase manuell oder lässt den Timer ablaufen. Noch offene bezahlte Angebote werden automatisch aufgefüllt.
 
-Unter Leitung zuerst Rückgaben entgegennehmen und bestätigen. Danach die nach Pocket sortierte Ausgabe durcharbeiten. Die Spielerliste zeigt Standardländer und erlaubt AP- oder Ressourcenkorrekturen. Eine freie normale Karten-ID weist eine Karte direkt zu. Im Deckbau ergänzt die Gilde günstige Kreaturen bis zur Zielmenge, sofern verfügbar.
+Unter Leitung zuerst Rückgaben entgegennehmen und bestätigen. Danach die nach Pocket sortierte Ausgabe durcharbeiten. Die Spielerliste zeigt Standardländer und erlaubt Korrekturen an Funken, Schätzen und Hinweisen. Eine freie normale Karten-ID weist eine Karte direkt zu. Im Deckbau ergänzt die Gilde günstige Kreaturen bis zur Zielmenge, sofern verfügbar.
 
 Bei einem Tausch einer ausgehändigten Karte erst die Rückgabe des alten Besitzers bestätigen, dann neu ausgeben. Die Software erzwingt diese Reihenfolge im Übergabeprozess noch nicht. Vergleicht am Ende alle realen Karten mit dem Binder.
 
