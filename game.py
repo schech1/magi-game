@@ -34,11 +34,16 @@ def upgrade(g):
     g.setdefault("title","Schatten über Dominaria")
     g.setdefault("bazaar",[])
     g.setdefault("firsts",{})
+    for q in g["quests"]:
+        for k,v in QUEST_DEFAULTS.items():
+            q.setdefault(k,v)
     if not any(q.get("kind") for q in g["quests"]):
         old=[{**QUEST_DEFAULTS,**q,"kind":"fixed" if q.get("fixed") else "rich","show":3} for q in g["quests"]]
         g["quests"]=default_quests()+old
     for p in g["players"].values():
         p.setdefault("home",p["loc"])
+        p.setdefault("unlocked",[])
+        p.setdefault("rumors",[])
     return fresh
 
 def wander(g,force=False):
@@ -74,7 +79,8 @@ def join(g,d):
     require(d["loc"] in list(COLORS),"Wähle ein Startgebiet.")
     key=code(5)
     g["players"][key]=dict(name=n,loc=d["loc"],home=d["loc"],cards=[],sent=[],history=[],lands={k:0 for k in COLORS},
-                          coins=1,hints=2,ap=0,done=[],counts={},offer=None,ready=False,visited=[],flags=[],out=False,deck=[])
+                          coins=1,hints=2,ap=0,done=[],counts={},offer=None,ready=False,visited=[],flags=[],out=False,deck=[],
+                          unlocked=[],rumors=[])
     return key
 
 def clue(p,n=1):
@@ -82,6 +88,38 @@ def clue(p,n=1):
     gained=max(0,min(n,CLUE_CAP-p["hints"]))
     p["hints"]+=gained
     return gained
+
+def locked(q):
+    """A quest with a price has to be unlocked with clues or Treasure first."""
+    return bool(q.get("price_hints") or q.get("price_coins"))
+
+def missing(p,q):
+    return max(0,q.get("price_hints",0)-p["hints"])+max(0,q.get("price_coins",0)-p["coins"])
+
+def reveal(g,p,loc):
+    """At most one new rumour per visit: the first locked quest here that is almost affordable."""
+    for q in g["quests"]:
+        k=q["key"]
+        if (q["loc"]==loc and locked(q) and k not in p["unlocked"] and k not in p["rumors"]
+                and q.get("phase",1)<=g["round"] and missing(p,q)<=q.get("near",1)
+                and not (q.get("limit")=="player" and k in p["done"]) and not (q.get("limit")=="global" and k in g["taken"])):
+            p["rumors"].append(k)
+            return "Ein Gerücht macht die Runde: „"+q["title"]+"“"
+    return ""
+
+def rumors(g,p):
+    """Rumours heard about the current place that are not unlocked yet. They stay once heard."""
+    return [q for q in g["quests"] if q["loc"]==p["loc"] and q["key"] in p["rumors"] and q["key"] not in p["unlocked"]
+            and q.get("phase",1)<=g["round"]]
+
+def unlock(g,p,key):
+    q=next((q for q in rumors(g,p) if q["key"]==key),None)
+    require(q,"Dieses Gerücht kennst du hier nicht.")
+    require(not missing(p,q),"Dir fehlen noch Hinweise oder Treasure.")
+    p["hints"]-=q.get("price_hints",0)
+    p["coins"]-=q.get("price_coins",0)
+    p["unlocked"].append(key)
+    return "Der Nebel lichtet sich: „"+q["title"]+"“"
 
 def tier(g):
     return min(g["round"]-1,2)
@@ -121,6 +159,8 @@ def quests(g,p,pool):
         limit=q.get("limit","repeat")
         if (limit=="player" and k in p["done"]) or (limit=="phase" and k in p["flags"]) or (limit=="global" and k in g["taken"]):
             continue
+        if locked(q) and k not in p.get("unlocked",[]):
+            continue
         me=next((i for i,t in g["players"].items() if t is p),None)
         if not fulfilled(g,me,p,q):
             continue
@@ -152,20 +192,21 @@ def finish(g,p,chosen):
             and all(i in o["ids"] for i in chosen),"Bitte höchstens die angezeigte Anzahl wählen.")
     gain(g,p,chosen)
     left=o["take"]-len(chosen)
+    msg=""
     if left and o["q"].get("kind")=="artifacts":
         p["coins"]+=left    # artefacts left in Koilos are melted down into Treasure
-    elif left:
-        clue(p)             # elsewhere what you leave behind teaches you something: one clue per quest
+    elif left and clue(p):  # elsewhere what you leave behind teaches you something: one clue per quest
+        msg=reveal(g,p,p["loc"])   # a clue found on a quest can bring up a rumour right here
     p["offer"]=None
     p["last"]=chosen
+    return msg
 
 def explore(g,p,d,pool):
     action=d["action"]
     o=p["offer"]
     if action=="pick":
         require(o and o["id"]==d["id"],"Angebot abgelaufen.")
-        finish(g,p,d["ids"])
-        return
+        return finish(g,p,d["ids"])
     if action=="release":
         require(o and not o["paid"],"Wähle zuerst deine Belohnung.")
         p["offer"]=None
@@ -209,8 +250,9 @@ def explore(g,p,d,pool):
         g["taken"].append(k)
         log(g,p["name"]+" hat „"+q["title"]+"“ vollendet.")
     p["coins"]+=q.get("coins",0)
-    clue(p,q.get("hints",0))
     o.update(paid=True,expires=0)
+    if clue(p,q.get("hints",0)):
+        return reveal(g,p,loc)
 
 def start(g):
     stats=standings(g)
@@ -219,6 +261,7 @@ def start(g):
     free=[i for i,v in inventory(g).items() if v["kind"]=="normal"]
     g["bazaar"]=random.sample(free,min(6,len(free)))
     for i,p in g["players"].items():
+        reveal(g,p,p["loc"])   # the place a journey starts from counts as a visit
         p.update(counts={},flags=[],visited=[p["loc"]],ready=False,last=[],riddle=None,
                  ap=g["ap"][tier(g)]+min(2,stats[i]["streak"])+int(p.get("rested",False)),rested=False)
     log(g,"Die Reise beginnt · Runde "+str(g["round"]))
@@ -308,6 +351,9 @@ def special(g,me,p,d,pool):
         p["visited"].append(dest)
         p["riddle"]=None
         g.setdefault("firsts",{}).setdefault(dest,me)
+        news=reveal(g,p,dest)
+        if news:
+            msg=(msg+" · " if msg else "")+news
         norin=g["npcs"]["norin"]
         if norin["loc"]==dest:
             wander_one(g,"norin")
@@ -327,7 +373,10 @@ def special(g,me,p,d,pool):
         p.update(src=loc,arrive=time.time()+WARP,trip=WARP,warp=False)
         p["visited"].append(dest)
         p["riddle"]=None
-        return "Die Wetterlicht setzt dich in "+g["places"][dest]+" ab."
+        news=reveal(g,p,dest)
+        return "Die Wetterlicht setzt dich in "+g["places"][dest]+" ab."+(" · "+news if news else "")
+    elif action=="unlock":
+        return unlock(g,p,d["key"])
     elif action=="scout":
         require(p["ap"]>=1 and p["hints"]<CLUE_CAP,"Kein Funke übrig oder dein Notizbuch ist voll.")
         p["ap"]-=1
@@ -450,8 +499,10 @@ def configure(g,d):
         g["paths"][key]=[d["loc"]]
     elif d["action"]=="quest":
         kinds=("lands","cards","rich","any","artifacts","wild","sign","fixed")
+        for k,v in (("price_hints",0),("price_coins",0),("near",1)):
+            d.setdefault(k,v)
         require(d["loc"] in g["places"] and d["kind"] in kinds and d["limit"] in ("repeat","player","phase","global"),"Quest prüfen.")
-        require(all(type(d[k])==int and 0<=d[k]<=100 for k in ("show","take","cost","phase","count","coins","hints")),"Ganze Zahlen von 0 bis 100 verwenden.")
+        require(all(type(d[k])==int and 0<=d[k]<=100 for k in ("show","take","cost","phase","count","coins","hints","price_hints","price_coins","near")),"Ganze Zahlen von 0 bis 100 verwenden.")
         require(1<=d["take"]<=d["show"]<=8 and d["cost"]>=1,"Gezeigte und wählbare Karten prüfen (1 bis 8).")
         require(1<=d["phase"]<=12,"Startrunde prüfen.")
         require(d["kind"]!="lands" or d["loc"] in COLORS,"Standardländer gibt es nur in den fünf Farbregionen.")
@@ -460,7 +511,7 @@ def configure(g,d):
         require(cond!="role" or d["need"] in ROLES,"Rolle für die Bedingung wählen.")
         require(cond!="color" or d.get("color"),"Farbe für die Bedingung wählen.")
         require(cond!="card" or 0<len(str(d.get("card","")).strip())<=100,"Kartenname für die Bedingung eintragen.")
-        q={k:d[k] for k in ("loc","kind","cost","tag","show","take","fixed","limit","need","count","phase","hints","coins")}
+        q={k:d[k] for k in ("loc","kind","cost","tag","show","take","fixed","limit","need","count","phase","hints","coins","price_hints","price_coins","near")}
         q.update(cond=cond,color=d.get("color",""),card=str(d.get("card","")).strip()[:100])
         if cond!="role":
             q["need"]=""
@@ -639,6 +690,8 @@ def view(g,me,admin):
         v["p"]={k:value for k,value in p.items() if k not in ["riddle","history"]}
         v.update(bonus=bonus(g,p),routes=routes(g,p["loc"]),riddle=p["riddle"][0] if p.get("riddle") else "",
                  quests=[{k:x for k,x in q.items() if k not in ("fixed","need")} for q in quests(g,p,pool)],
+                 rumors=[dict(key=q["key"],title=q["title"],price_hints=q["price_hints"],price_coins=q["price_coins"],
+                              ready=not missing(p,q)) for q in rumors(g,p)],
                  trades=[t for t in g["trades"] if me in t["pair"]],
                  partners=[i for i,t in g["players"].items() if tradeable(g,p,t)],sealed=sealed(g,p),
                  sealers=[i for i,t in g["players"].items() if t is not p and not t["out"] and sealed(g,t)],

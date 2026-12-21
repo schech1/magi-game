@@ -11,6 +11,8 @@ class Campaign(unittest.TestCase):
         game.TRAVEL=game.WARP=0
         random.seed(41)
         self.g=g=new(binder=demo())
+        for q in g["quests"]:
+            q["price_hints"]=0    # unlocking is tested in Rumors
         self.ids=[join(g,dict(name=str(i),loc="G")) for i in range(8)]
         start(g)
         self.p=g["players"][self.ids[0]]
@@ -313,15 +315,15 @@ class Campaign(unittest.TestCase):
             server.request(con,data)
             data.update(action="next",stage="Lobby",nonce=code())
             server.request(con,data)
-            data.update(action="take",key="expeditionG",nonce=code())
+            data.update(action="take",key="streifG",nonce=code())
             server.request(con,data)
             v=server.request(con,data)
             o=v["p"]["offer"]
             self.assertTrue(o["paid"])
             data.update(action="pick",id=o["id"],ids=o["ids"][:o["take"]],nonce=code())
             v=server.request(con,data)
-            self.assertEqual(len(v["p"]["cards"]),3)
-            self.assertEqual(v["p"]["ap"],14)
+            self.assertEqual(len(v["p"]["cards"]),o["take"])
+            self.assertEqual(v["p"]["ap"],15)
 
 class Collection(unittest.TestCase):
     """Games built from the card database (cards.sqlite3)."""
@@ -349,6 +351,7 @@ class Collection(unittest.TestCase):
     def test_offer_is_reserved(self):
         g=self.g
         a,b=[g["players"][i] for i in self.ids[:2]]
+        a["unlocked"].append("expeditionB")
         act(g,self.ids[0],False,dict(action="take",key="expeditionB"))
         offered=a["offer"]["ids"]
         pool=inventory(g)
@@ -366,5 +369,64 @@ class Collection(unittest.TestCase):
         p=self.g["players"][self.ids[0]]
         p["loc"]="S"
         self.assertNotIn("wurzeln",[q["key"] for q in quests(self.g,p,inventory(self.g))])
+
+class Rumors(unittest.TestCase):
+    def setUp(self):
+        game.TRAVEL=game.WARP=0
+        random.seed(5)
+        self.g=g=new(binder=demo())
+        self.me=join(g,dict(name="A",loc="G"))
+        start(g)
+        self.p=g["players"][self.me]
+
+    def do(self,action,**data):
+        return act(self.g,self.me,False,dict(action=action,**data))
+
+    def keys(self):
+        return [q["key"] for q in quests(self.g,self.p,inventory(self.g))]
+
+    def test_rumor_then_unlock(self):
+        p=self.p
+        self.assertEqual(p["rumors"],["expeditionG"])      # two clues at the start: heard at once
+        self.assertNotIn("expeditionG",self.keys())
+        v=view(self.g,self.me,False)
+        self.assertEqual(v["rumors"][0]["key"],"expeditionG")
+        self.assertTrue(v["rumors"][0]["ready"])
+        msg=self.do("unlock",key="expeditionG")
+        self.assertIn("Nebel",msg)
+        self.assertEqual(p["hints"],0)
+        self.assertIn("expeditionG",self.keys())
+        self.assertEqual(view(self.g,self.me,False)["rumors"],[])
+        with self.assertRaises(ValueError):
+            self.do("unlock",key="expeditionG")
+
+    def test_too_far_off_and_one_per_visit(self):
+        g,p=self.g,self.p
+        p["hints"]=0
+        g["quests"].append({**QUEST_DEFAULTS,"key":"extraW","loc":"W","title":"Zweites Gerücht","kind":"cards",
+                            "cost":1,"show":3,"take":2,"price_hints":1})
+        self.do("move",dest="W")                            # 0 clues + 1 for the new place: expeditionW misses 1
+        self.assertEqual(p["hints"],1)
+        self.assertEqual([k for k in p["rumors"] if k.endswith("W")],["expeditionW"])
+        self.do("move",dest="G")
+        self.do("move",dest="W")                            # next visit brings the next rumour
+        self.assertIn("extraW",p["rumors"])
+        p["hints"]=0
+        self.do("move",dest="G")
+        with self.assertRaises(ValueError):
+            self.do("unlock",key="expeditionG")             # heard, but not affordable
+
+    def test_clue_from_quest_reveals(self):
+        g,p=self.g,self.p
+        p["rumors"]=[]
+        p["hints"]=0
+        g["quests"]=[q for q in g["quests"] if q["key"]!="expeditionG"]
+        g["quests"].append({**QUEST_DEFAULTS,"key":"hidden","loc":"G","title":"Versteckt","kind":"cards",
+                            "cost":1,"show":3,"take":2,"price_hints":2})
+        self.do("take",key="streifG")
+        o=p["offer"]
+        self.do("pick",id=o["id"],ids=o["ids"][:o["take"]-1])  # leave one card: +1 clue, still 1 short
+        self.assertEqual(p["hints"],1)
+        self.assertIn("hidden",p["rumors"])
 
 if __name__=="__main__":unittest.main()

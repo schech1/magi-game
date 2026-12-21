@@ -28,7 +28,10 @@ ERRANDS = {
     "G": ("Elfenpfade", "Rat der Llanowar-Ältesten"),
 }
 QUEST_DEFAULTS = dict(tag="", need="", count=0, coins=0, hints=0, fixed="", phase=1, limit="repeat",
-                      cond="", color="", card="")
+                      cond="", color="", card="",
+                      # Unlocking: clues and treasure are spent once, the quest then stays open for that player.
+                      # It shows up as a rumour as soon as at most `near` of the price is missing.
+                      price_hints=0, price_coins=0, near=1)
 CONDITIONS = ("", "role", "color", "artifacts", "lands", "allcolors", "first", "card")
 NPCS = ["haendler", "norin", "wetterlicht"]
 
@@ -40,7 +43,7 @@ def default_quests():
         cheap, rich = ERRANDS[c]
         add(key="erkunde"+c, loc=c, title="Erkunde "+PLACES[c], kind="cards", cost=1, show=3, take=3, limit="player", coins=1)
         add(key="streif"+c, loc=c, title=cheap, kind="cards", cost=1, show=4, take=2)
-        add(key="expedition"+c, loc=c, title=rich, kind="rich", cost=2, show=6, take=3)
+        add(key="expedition"+c, loc=c, title=rich, kind="rich", cost=2, show=6, take=3, price_hints=2)
     add(key="schein", loc="U", title="Der Bibliotheksschein", kind="sign", cost=1, show=4, take=1, limit="player")
     add(key="wurzeln", loc="S", title="Yavimayas Wurzeln", kind="wild", cost=2, show=2, take=2, limit="player")
     add(key="keeper", loc="R", title="Der letzte Hüter", kind="fixed", cost=4, show=1, take=1, limit="global", phase=2)

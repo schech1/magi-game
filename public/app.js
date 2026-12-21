@@ -623,7 +623,7 @@ function editor() {
         ? `<div class="questgroup"><small style="color:${hue[k] || "var(--gold)"}">${e(title)}</small>${list
             .map(
               (x) =>
-                `<button class="questrow ${x.key === edit ? "selected" : ""} ${x.limit === "global" ? "q-legend" : x.limit === "player" ? "q-once" : ""}" data-action="edit" data-body="${e(JSON.stringify({ key: x.key }))}"><span class="fill">${e(x.title)}</span><small>${x.cost} Funken · ${x.take}/${x.show}${x.phase > 1 ? " · ab Runde " + x.phase : ""}</small></button>`,
+                `<button class="questrow ${x.key === edit ? "selected" : ""} ${x.limit === "global" ? "q-legend" : x.limit === "player" ? "q-once" : ""}" data-action="edit" data-body="${e(JSON.stringify({ key: x.key }))}"><span class="fill">${e(x.title)}</span><small>${x.cost} Funken · ${x.take}/${x.show}${x.phase > 1 ? " · ab Runde " + x.phase : ""}${x.price_hints || x.price_coins ? " · Gerücht" : ""}</small></button>`,
             )
             .join("")}</div>`
         : "";
@@ -643,6 +643,11 @@ function editor() {
    .map(([l, k, v]) => field(l, k, q[k] ?? v, "number"))
    .join("")}</div>
  ${select("Häufigkeit", "limit", limits, q.limit || "repeat")}
+ ${fold(
+   "Freischalten (Gerücht)",
+   `<p>Mit einem Preis ist die Quest zuerst verborgen. Fehlt dem Spieler höchstens die Gerüchte-Schwelle, erscheint sie im Nebel. Nach dem Bezahlen bleibt sie für ihn offen. Pro Besuch taucht höchstens ein neues Gerücht auf.</p>
+ <div class="grid">${field("Preis in Hinweisen", "price_hints", q.price_hints || 0, "number")}${field("Preis in Treasure", "price_coins", q.price_coins || 0, "number")}${field("Gerücht ab fehlenden", "near", q.near ?? 1, "number")}</div>`,
+ )}
  ${fold(
    "Zugangsbedingung und Extras",
    `<p>Die Quest erscheint nur, wenn der Spieler die Bedingung erfüllt. Bei „Legendär“ bekommt sie der Erste, der sie erfüllt und annimmt.</p>
@@ -783,7 +788,7 @@ document.addEventListener("click", async (ev) => {
     d = { key: edit, loc: val("qloc") };
     for (let k of ["title", "kind", "limit", "tag", "need", "fixed", "cond", "color", "card"])
       d[k] = val(k);
-    for (let k of ["cost", "show", "take", "count", "phase", "coins", "hints"])
+    for (let k of ["cost", "show", "take", "count", "phase", "coins", "hints", "price_hints", "price_coins", "near"])
       d[k] = +val(k);
   }
   if (a === "unquest" && !confirm("Diese Quest löschen?")) return;

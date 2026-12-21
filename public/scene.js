@@ -424,6 +424,7 @@ function travel() {
  <div class="commands">${ok ? primary("Reisen · 10 s", "move", { dest: k }) : ""}${rich("Weltenwandeln " + orbs(1), "move", { dest: k, warp: true }, ok ? "" : "primary", !p.ap)}${btn("Zurück", "dest", { k: c })}</div>`);
   }
   const events = g.quests.map((q) => ({ key: "quest", q }));
+  for (const r of g.rumors || []) events.push({ key: "rumor", r });
   for (const [n, at] of entries(g.npcs || {}))
     if (at === c && n !== "norin") events.push({ key: "npc", n });
   if (lore[c] && specials(c, p)) events.push({ key: "local" });
@@ -442,7 +443,18 @@ function travel() {
     story = p.ready
       ? `<h3>Dein Lager steht.</h3><p>Du wartest am Feuer, bis alle Planeswalker zurück sind.</p>${g.players[g.me]?.rested ? `<p class="restnote">${sprite("ap")}<span>Früh gerastet: In der nächsten Reise hast du <b>1 Funken mehr</b>, und in deinem ersten Duell startest du mit <b>einer Karte mehr</b>.</span></p>` : ""}<div class="commands">${primary("Weiterreisen", "ready")}${g.admin ? phaseButton() : ""}</div>`
       : `<h3>Deine Funken sind verglüht.</h3><p>Reisen, handeln und Schreine gehen weiter. Wenn du fertig bist, schlag dein Lager auf.</p><div class="commands">${primary("Lager aufschlagen", "ready")}${g.admin ? phaseButton() : ""}</div>`;
-  else if (q.key === "local") story = `<div class="special">${specials(c, p)}</div>`;
+  else if (q.key === "rumor") {
+    const r = q.r;
+    const price = [
+      r.price_hints ? `${r.price_hints} ${sprite("clue")}` : "",
+      r.price_coins ? `${r.price_coins} ${sprite("gold")}` : "",
+    ]
+      .filter(Boolean)
+      .join(" ");
+    story = `<div class="talk rumor"><div class="portrait">${sprite("clue")}<i class="mist"></i></div><div><h3>${e(r.title)}</h3><small>Ein Gerücht · noch im Nebel</small></div></div>
+ <p class="flavor">${r.ready ? "Was du weißt, reicht, um der Spur zu folgen." : "Dir fehlt noch ein Stück, um der Spur zu folgen."}</p>
+ <div class="commands">${rich("Dem Gerücht folgen · " + price, "unlock", { key: r.key }, "primary", !r.ready)}</div>`;
+  } else if (q.key === "local") story = `<div class="special">${specials(c, p)}</div>`;
   else if (q.key === "exchange") story = exchange();
   else if (q.key === "npc") story = npcPage(q.n);
   else if (q.key === "empty")
@@ -465,7 +477,9 @@ function travel() {
     `<div class="dialogtop">${label}${page}</div>${company(c)}${story}`,
     q.key === "npc"
       ? "npc-" + q.n
-      : q.key === "quest"
+      : q.key === "rumor"
+        ? "q-rumor"
+        : q.key === "quest"
         ? q.q.limit === "global"
           ? "q-legend"
           : q.q.limit === "player"

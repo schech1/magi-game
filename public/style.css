@@ -2553,3 +2553,44 @@ button:disabled .orb {
     opacity: 0;
   }
 }
+
+/* ── Gerüchte: gesperrte Quests im Nebel ─────────────────────────── */
+.dialog.q-rumor {
+  border-color: #b8925a;
+  background: linear-gradient(145deg, #3a2c1cf9, #1a130cfa 75%);
+  filter: sepia(0.35);
+}
+.q-rumor h3 {
+  color: #e6cfa2;
+}
+.q-rumor .portrait {
+  position: relative;
+  overflow: hidden;
+  border-color: #b8925a;
+  background: radial-gradient(#6e5434, #1a120a);
+}
+.q-rumor .portrait .mist {
+  position: absolute;
+  inset: -40%;
+  background:
+    radial-gradient(circle at 30% 40%, #e9dcc4aa 0 18%, transparent 40%),
+    radial-gradient(circle at 70% 60%, #e9dcc488 0 16%, transparent 38%);
+  animation: mist 6s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+.q-rumor .flavor {
+  color: #cdb68c;
+}
+@keyframes mist {
+  from { transform: translateX(-12%); opacity: 0.75; }
+  to { transform: translateX(12%); opacity: 0.45; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .q-rumor .portrait .mist { animation: none; }
+}
+
+.q-rumor .commands svg {
+  width: 1.2em;
+  height: 1.2em;
+  vertical-align: -0.25em;
+}
