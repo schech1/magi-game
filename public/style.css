@@ -2450,3 +2450,106 @@ button.company:focus-visible {
   height: 18px;
   margin-top: 3px;
 }
+
+/* ── Funken, Weltenwandeln, Endspurt ─────────────────────────────── */
+.orbs {
+  display: inline-flex;
+  gap: 3px;
+  margin-left: 6px;
+  vertical-align: middle;
+}
+.orb {
+  display: inline-block;
+  width: 0.62em;
+  height: 0.62em;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fffbe6 0 18%, #ffd36b 40%, #ff8a3d 75%, #b2431a);
+  box-shadow: 0 0 6px #ffb54a, 0 0 2px #fff3c4;
+  animation: ember 1.6s ease-in-out infinite alternate;
+}
+.orb.big {
+  width: 0.8em;
+  height: 0.8em;
+  vertical-align: -0.05em;
+}
+.orbs .orb:nth-child(2n) {
+  animation-delay: -0.8s;
+}
+button:disabled .orb {
+  filter: grayscale(1) brightness(0.6);
+  box-shadow: none;
+  animation: none;
+}
+@keyframes ember {
+  to {
+    box-shadow: 0 0 10px #ffcf6b, 0 0 3px #fff3c4;
+    filter: brightness(1.15);
+  }
+}
+#stat-hints.full {
+  color: #ffb3a3;
+}
+.trek.warp .path {
+  border-bottom: 3px dotted #b98cff;
+  box-shadow: 0 6px 14px -6px #b98cffaa;
+}
+.trek.warp .hiker {
+  animation: warp var(--t) ease-in var(--d) forwards;
+}
+@keyframes warp {
+  0% {
+    left: 18px;
+    opacity: 1;
+    filter: none;
+  }
+  45% {
+    opacity: 0;
+    filter: drop-shadow(0 0 8px #b98cff) brightness(2);
+  }
+  55% {
+    left: calc(100% - 58px);
+    opacity: 0;
+  }
+  100% {
+    left: calc(100% - 58px);
+    opacity: 1;
+    filter: none;
+  }
+}
+.omen {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 20px;
+  text-align: center;
+  pointer-events: none;
+  background: radial-gradient(ellipse at center, #1a0f05cc, #080e1aee 70%);
+  animation: omen 6.5s ease-in-out forwards;
+}
+.omen b {
+  font-family: Grenze, serif;
+  font-size: clamp(32px, 7vw, 64px);
+  color: var(--gold);
+  text-shadow: 0 0 18px #ff9a3d, 0 3px 0 #3a2208;
+}
+.omen small {
+  color: var(--paper);
+  font-size: clamp(14px, 2.6vw, 20px);
+}
+@keyframes omen {
+  0% {
+    opacity: 0;
+  }
+  12%,
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}

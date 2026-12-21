@@ -47,7 +47,7 @@ const lore = {
   A: ["Die Menge tobt. Wer wagt ein Duell?", "Duelle unter Planeswalkern"],
   X: [
     "In diesen Höhlen fanden Urza und Mishra den Kraftstein der Thran. Noch immer schimmern Artefakte im Dunkel.",
-    "Artefakte · Karten gegen Treasure, Hinweise oder AP",
+    "Artefakte · Karten gegen Treasure, Hinweise oder Funken",
   ],
 };
 const npcInfo = {
@@ -114,7 +114,7 @@ function lobby() {
   if (g.admin || tv)
     return `<div class="camp host frame">
  <small class="kicker">Abenteuer</small><h2>${e(g.title)}</h2>
- <div class="invitation"><div class="qr">${qr.createSvgTag()}</div><div><small>Raumcode</small><div class="code">${room}</div><small>${g.total} ${g.total === 1 ? "Runde" : "Runden"} · ${g.minutes ? g.minutes + " Minuten Reise" : "ohne Zeitlimit"}</small></div></div>
+ <div class="invitation"><div class="qr">${qr.createSvgTag()}</div><div><small>Raumcode</small><div class="code">${room}</div><small>${g.total} ${g.total === 1 ? "Runde" : "Runden"} · Endspurt ${g.minutes} min</small></div></div>
  <p class="hint">Mitspielen, auch als Spielleitung: Code mit dem Handy scannen.</p>
  ${party}
  ${g.admin ? `${people.length ? primary("Aufbruch!", "next", { stage: "Lobby" }) : ""}<div class="subchoices">${btn("Regeln", "tab", { tab: "Regeln" })}${btn("Quests & Orte", "tab", { tab: "Quests" })}${btn("Kartenpool", "tab", { tab: "Kartenpool" })}<a href="${link()}&tv" target="_blank">TV</a></div>` : ""}
@@ -147,8 +147,9 @@ function coords() {
       ][j++];
   return xy;
 }
-// Milliseconds a planeswalker still needs on the road (3 s per journey).
-const TRAVEL = 3000;
+// Walking to a neighbour takes 10 s, a planeswalk 2 s; the server says which.
+const TRAVEL = 10000;
+const trip = (id) => (g.players?.[id]?.trip || TRAVEL / 1000) * 1000;
 let arrival = 0;
 function road(id) {
   const t = g.players?.[id];
@@ -170,7 +171,6 @@ function map(here) {
   // Every road from here is drawn with its price, the chosen one bright.
   let route = "";
   if (here && g.routes?.length && g.p) {
-    const broke = !g.p.ap;
     const lines = g.routes
       .filter((k) => xy[k])
       .map(
@@ -178,15 +178,8 @@ function map(here) {
           `<line class="${k === dest ? "chosen" : ""}" x1="${xy[here][0]}" y1="${xy[here][1]}" x2="${xy[k][0]}" y2="${xy[k][1]}"/>`,
       )
       .join("");
-    const tolls = g.routes
-      .filter((k) => xy[k])
-      .map((k) => {
-        const mx = xy[here][0] * 0.42 + xy[k][0] * 0.58,
-          my = xy[here][1] * 0.42 + xy[k][1] * 0.58;
-        return `<span class="toll ${k === dest ? "chosen" : ""}" style="left:${mx}%;top:${my}%">${sprite("ap")}1</span>`;
-      })
-      .join("");
-    route = `<svg class="roads ${broke ? "broke" : ""}" viewBox="0 0 100 100">${lines}</svg>${tolls}`;
+    // Roads to the neighbours are free; everything else is a planeswalk.
+    route = `<svg class="roads" viewBox="0 0 100 100">${lines}</svg>`;
   }
   const places = entries(g.places)
     .map(([k, title]) => {
@@ -234,7 +227,7 @@ function stock(p) {
 function hud() {
   const p = g.p;
   return `<header class="hud">
- ${p && g.stage === "Reise" ? `<span id="stat-ap" title="Aktionspunkte">${sprite("ap")} ${p.ap} AP</span><span id="stat-coins" title="Treasure" aria-label="${p.coins} Treasure">${sprite("gold")} ${p.coins}</span><span id="stat-hints" title="Hinweise" aria-label="${p.hints} Hinweise">${sprite("clue")} ${p.hints}</span>` : `<span>${e(g.title)} · Runde ${g.round}/${g.total}</span>`}
+ ${p && g.stage === "Reise" ? `<span id="stat-ap" title="Funken" aria-label="${p.ap} Funken"><i class="orb big"></i> ${p.ap}</span><span id="stat-coins" title="Treasure" aria-label="${p.coins} Treasure">${sprite("gold")} ${p.coins}</span><span id="stat-hints" title="Hinweise · höchstens ${g.cap || 6}" aria-label="${p.hints} Hinweise" class="${p.hints >= (g.cap || 6) ? "full" : ""}">${sprite("clue")} ${p.hints}</span>` : `<span>${e(g.title)} · Runde ${g.round}/${g.total}</span>`}
  <span class="fill"></span><span id="timer"></span>
  ${p && g.sealed ? `<button id="seal" data-action="seals" data-body="{}" aria-label="Petschaft: Tauschpartner" title="Petschaft">${sprite("seal")}</button>` : ""}${p ? `<button id="bag" data-action="tab" data-body='{"tab":"Inventar"}' aria-label="Inventar" title="Inventar">${sprite("cards")} ${stock(p)}</button>` : ""}
  ${tv ? "" : iconButton("menu", "Menü", "menu", {}, g.trades?.length ? "marked" : "")}
@@ -247,7 +240,7 @@ function gameMenu() {
   return `<div class="curtain"><section class="frame gamemenu"><small class="kicker">${e(g.title)}</small><h2>Runde ${g.round} / ${g.total}</h2><small>Raum ${room} · ${g.demo ? "Demo-Binder" : "Eigener Binder"} · ${stageName()}</small>
  <div class="choices">
  ${btn("Weiterspielen", "menu")}
- ${g.p && g.stage === "Reise" ? btn("Handel" + (g.trades.length ? " (" + g.trades.length + ")" : ""), "tab", { tab: "Handel" }) + btn(g.p.ready ? "Weiterreisen" : g.p.ap ? "Lager früh aufschlagen · +1 AP, +1 Karte" : "Lager aufschlagen", "ready", {}, "", !!g.p.offer) : ""}
+ ${g.p && g.stage === "Reise" ? btn("Handel" + (g.trades.length ? " (" + g.trades.length + ")" : ""), "tab", { tab: "Handel" }) + btn(g.p.ready ? "Weiterreisen" : g.p.ap ? "Lager früh aufschlagen · +1 Funke, +1 Karte" : "Lager aufschlagen", "ready", {}, "", !!g.p.offer) : ""}
  ${g.admin ? btn("Spielleitung", "tab", { tab: "Leitung" }) : ""}
  ${g.admin && !g.winner ? phaseButton() : ""}
  ${btn(sound ? "Ton an" : "Ton aus", "sound")}
@@ -322,7 +315,7 @@ function preview(o) {
  <h3>${e(o.q.title)}</h3>
  <p class="pickline">${o.take < o.ids.length ? `Du darfst <b>${o.take} von ${o.ids.length}</b> behalten.` : `Du bekommst alle ${o.ids.length}.`} Tippe eine Karte an, um sie groß zu sehen.</p>
  <div class="hand small">${o.ids.map((i) => `<button class="peekcard" data-action="zoom" data-body="${e(JSON.stringify({ card: i }))}" aria-label="Karte vergrößern">${mini(i, "", true)}</button>`).join("")}</div>
- <div class="commands">${primary("Annehmen · " + o.q.cost + " AP", "take", { id: o.id })}${btn("Ablehnen", "release")}</div></section>`;
+ <div class="commands">${rich("Annehmen " + orbs(o.q.cost), "take", { id: o.id }, "primary")}${btn("Ablehnen", "release")}</div></section>`;
 }
 function reward(o) {
   if (chosen.offer !== o.id)
@@ -371,11 +364,11 @@ function npcPage(key) {
       : `<div class="commands">${primary("Ware zeigen lassen", "shop")}</div>`;
   if (key === "wetterlicht")
     body = g.aboard
-      ? `<p>Wohin soll die Reise gehen? · 1 AP</p><div class="row dests">${entries(
+      ? `<p>Wohin soll die Reise gehen? Die Wetterlicht nimmt dich kostenlos mit.</p><div class="row dests">${entries(
           g.places,
         )
           .filter(([k]) => k !== p.loc)
-          .map(([k, t]) => btn(t, "board", { dest: k }, "", !p.ap))
+          .map(([k, t]) => btn(t, "board", { dest: k }))
           .join("")}</div>`
       : "<p>Du bist auf dieser Reise schon mitgeflogen.</p>";
   return `<div class="talk"><div class="portrait npc">${sprite(info.sprite, key === "norin" ? "#5d7a4a" : "")}</div><div><h3>${info.name}</h3><small>${info.line}</small></div></div>${body}`;
@@ -404,12 +397,14 @@ function travel() {
   if (p.offer && !p.offer.paid) return preview(p.offer);
   const rest = road(g.me);
   if (rest) {
-    const from = g.players[g.me].src;
+    const from = g.players[g.me].src,
+      ms = trip(g.me),
+      warp = g.players[g.me].warp;
     clearTimeout(arrival);
     arrival = setTimeout(render, rest + 60);
-    return frame(`<div class="dialogtop"><div class="place"><span>Unterwegs</span></div></div>
+    return frame(`<div class="dialogtop"><div class="place"><span>${warp ? "Du wandelst zwischen den Welten" : "Unterwegs"}</span></div></div>
  <p class="flavor">${e(loc(from))} → <b style="color:${hue[c] || "var(--gold)"}">${e(loc(c))}</b></p>
- <div class="trek" style="--t:${TRAVEL}ms;--d:-${TRAVEL - rest}ms"><span class="mark from">${sprite("gem", hue[from] || "#b88742")}</span><span class="path"></span><span class="hiker">${sprite("hero", hue[g.p.home])}</span><span class="mark to">${sprite("gem", hue[c] || "#b88742")}</span></div>`);
+ <div class="trek ${warp ? "warp" : ""}" style="--t:${ms}ms;--d:-${ms - rest}ms"><span class="mark from">${sprite("gem", hue[from] || "#b88742")}</span><span class="path"></span><span class="hiker">${sprite("hero", hue[g.p.home])}</span><span class="mark to">${sprite("gem", hue[c] || "#b88742")}</span></div>`);
   }
   const fading = g.ley[k] < 3 ? `<small>${g.ley[k] === 1 ? "Das Mana ist fast erschöpft" : "Das Mana schwindet"}</small>` : "";
   const label = `<div class="place"><span style="color:${hue[k] || "var(--gold)"}">${loc(k)}</span>${fading}</div>`;
@@ -420,20 +415,21 @@ function travel() {
       .filter(([, at]) => at === k)
       .map(([n]) => npcInfo[n].name);
     const toll = ok
-      ? `<div class="tollbar ${p.ap ? "" : "broke"}">${sprite("ap")}<span>Die Reise kostet <b>1 AP</b></span><span class="fill"></span><span class="apleft">${p.ap} → <b>${Math.max(0, p.ap - 1)}</b> AP</span></div>`
-      : `<div class="tollbar broke"><span>Kein direkter Weg von ${loc(c)}. Reise über einen Nachbarort.</span></div>`;
+      ? `<div class="tollbar"><span><b>Reisen</b> zum Nachbarort ist kostenlos und dauert 10 Sekunden. <b>Weltenwandeln</b> bringt dich sofort hin, kostet aber einen Funken.</span></div>`
+      : `<div class="tollbar ${p.ap ? "" : "broke"}"><span>${p.ap ? `Kein direkter Weg von ${e(loc(c))}. Möchtest du weltenwandeln?` : `Kein direkter Weg und kein Funke mehr. Reise über einen Nachbarort.`}</span><span class="fill"></span>${orbs(1)}</div>`;
     return frame(`<div class="dialogtop">${label}</div><p class="flavor">${e(flavor)}</p>
  ${purpose ? `<small class="purpose">${e(purpose)}</small>` : ""}${company(k)}
  ${npcs.length ? `<small class="purpose">Dort: ${npcs.join(", ")}</small>` : ""}
  ${toll}
- <div class="commands">${ok ? primary(p.ap ? "Aufbrechen · 1 AP" : "Keine AP mehr", "move", { dest: k }, !p.ap) : ""}${btn("Zurück", "dest", { k: c })}</div>`);
+ <div class="commands">${ok ? primary("Reisen · 10 s", "move", { dest: k }) : ""}${rich("Weltenwandeln " + orbs(1), "move", { dest: k, warp: true }, ok ? "" : "primary", !p.ap)}${btn("Zurück", "dest", { k: c })}</div>`);
   }
   const events = g.quests.map((q) => ({ key: "quest", q }));
   for (const [n, at] of entries(g.npcs || {}))
     if (at === c && n !== "norin") events.push({ key: "npc", n });
   if (lore[c] && specials(c, p)) events.push({ key: "local" });
   if (c === "H") events.push({ key: "exchange" });
-  if (!p.ap || p.ready) events.unshift({ key: "finish" });
+  if (p.ready) events.unshift({ key: "finish" });
+  else if (!p.ap) events.push({ key: "finish" });
   if (!events.length) events.push({ key: "empty" });
   encounter = (encounter + events.length) % events.length;
   const q = events[encounter];
@@ -444,8 +440,8 @@ function travel() {
   let story = "";
   if (q.key === "finish")
     story = p.ready
-      ? `<h3>Dein Lager steht.</h3><p>Du wartest am Feuer, bis alle Planeswalker zurück sind.</p>${g.players[g.me]?.rested ? `<p class="restnote">${sprite("ap")}<span>Früh gerastet: In der nächsten Reise hast du <b>1 AP mehr</b>, und in deinem ersten Duell startest du mit <b>einer Karte mehr</b>.</span></p>` : ""}<div class="commands">${primary("Weiterreisen", "ready")}${g.admin ? phaseButton() : ""}</div>`
-      : `<h3>Deine Kräfte sind erschöpft.</h3><p>Schlag dein Lager auf, bis die Reise endet.</p><div class="commands">${primary("Lager aufschlagen", "ready")}${g.admin ? phaseButton() : ""}</div>`;
+      ? `<h3>Dein Lager steht.</h3><p>Du wartest am Feuer, bis alle Planeswalker zurück sind.</p>${g.players[g.me]?.rested ? `<p class="restnote">${sprite("ap")}<span>Früh gerastet: In der nächsten Reise hast du <b>1 Funken mehr</b>, und in deinem ersten Duell startest du mit <b>einer Karte mehr</b>.</span></p>` : ""}<div class="commands">${primary("Weiterreisen", "ready")}${g.admin ? phaseButton() : ""}</div>`
+      : `<h3>Deine Funken sind verglüht.</h3><p>Reisen, handeln und Schreine gehen weiter. Wenn du fertig bist, schlag dein Lager auf.</p><div class="commands">${primary("Lager aufschlagen", "ready")}${g.admin ? phaseButton() : ""}</div>`;
   else if (q.key === "local") story = `<div class="special">${specials(c, p)}</div>`;
   else if (q.key === "exchange") story = exchange();
   else if (q.key === "npc") story = npcPage(q.n);
@@ -463,7 +459,7 @@ function travel() {
             ? "Einmal pro Reise"
             : "Wiederholbar";
     story = `<div class="talk ${tier}"><div class="portrait">${sprite(t.kind === "sign" ? "seal" : t.kind === "fixed" ? "gem" : "hero", t.kind === "fixed" ? "#ffd36b" : hue[c])}${tier === "q-legend" ? '<i class="glint"></i><i class="glint"></i><i class="glint"></i>' : ""}</div><div><h3>${e(t.title)}</h3><small>${note}</small></div></div>
- <div class="commands">${primary("Annehmen · " + t.cost + " AP", "take", { key: t.key }, p.ap < t.cost)}${btn("Spähen · 1 Hinweis", "peek", { key: t.key }, "", p.ap < t.cost || !p.hints)}</div>`;
+ <div class="commands">${rich("Annehmen " + orbs(t.cost), "take", { key: t.key }, "primary", p.ap < t.cost)}${btn("Spähen · 1 Hinweis", "peek", { key: t.key }, "", p.ap < t.cost || !p.hints)}</div>`;
   }
   return frame(
     `<div class="dialogtop">${label}${page}</div>${company(c)}${story}`,
@@ -500,7 +496,7 @@ function render() {
   if (!home) {
     const actions =
       tab === "Leitung"
-        ? `<div class="row">${traveling ? btn(g.paused ? "Fortsetzen" : "Pause", "pause") + (g.deadline ? btn("+5 min", "extend") : "") : ""}${phaseButton()}</div>`
+        ? `<div class="row">${traveling ? btn(g.paused ? "Fortsetzen" : "Pause", "pause") + (g.deadline ? btn("+5 min", "extend") : btn("Endspurt · " + g.minutes + " min", "omen", { minutes: g.minutes })) : ""}${phaseButton()}</div>`
         : "";
     const content = {
       Leitung: host,
@@ -574,7 +570,7 @@ function more() {
 // Figures that changed place walk there instead of jumping.
 function animateMap() {
   const xy = coords();
-  const walk = (el, from, to, ms, rest = ms) => {
+  const walk = (el, from, to, ms, rest = ms, linear = rest !== ms || ms === TRAVEL) => {
     if (!motion() || !xy[from] || !xy[to] || from === to) return;
     const dx = xy[from][0] - xy[to][0],
       dy = xy[from][1] - xy[to][1];
@@ -583,7 +579,7 @@ function animateMap() {
         { translate: `${dx}cqw ${dy}cqw` },
         { translate: "0 0" },
       ],
-      { duration: ms, easing: ms === TRAVEL ? "linear" : "ease-in-out" },
+      { duration: ms, easing: linear ? "linear" : "ease-in-out" },
     );
     move.currentTime = ms - rest;
   };
@@ -593,14 +589,14 @@ function animateMap() {
       at = el.dataset.loc,
       id = key.startsWith("p") ? key.slice(1) : "";
     const rest = id ? road(id) : 0;
-    if (rest) walk(el, g.players[id].src, at, TRAVEL, rest);
+    if (rest) walk(el, g.players[id].src, at, trip(id), rest, true);
     else if (seen[key] && seen[key] !== at)
       walk(el, seen[key], at, el.classList.contains("wetterlicht") ? 2600 : 1600);
     seen[key] = at;
   }
   const walker = document.querySelector(".walker");
   const rest = g.me ? road(g.me) : 0;
-  if (walker && rest) walk(walker, g.players[g.me].src, g.p.loc, TRAVEL, rest);
+  if (walker && rest) walk(walker, g.players[g.me].src, g.p.loc, trip(g.me), rest, true);
   beforeMove = null;
 }
 // Copies of cards travel from where they are shown to the inventory.

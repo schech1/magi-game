@@ -66,6 +66,15 @@ function random() {
 }
 let token = tv ? random() : localStorage.getItem("access" + room) || random();
 fireflies();
+// A large message for everyone at once, e.g. when the game master starts the final minutes.
+function announce(title, line) {
+  const el = document.createElement("div");
+  el.className = "omen";
+  el.innerHTML = `<b>${e(title)}</b><small>${e(line)}</small>`;
+  document.body.appendChild(el);
+  if (typeof chime === "function") chime("reveal");
+  setTimeout(() => el.remove(), 6500);
+}
 function toast(s) {
   $("toast").hidden = false;
   $("toast").textContent = s;
@@ -77,6 +86,12 @@ const btn = (text, action, data = {}, cls = "", off = false) =>
   `<button class="${cls}" data-action="${action}" data-body="${e(JSON.stringify(data))}" ${off ? "disabled" : ""}>${e(text)}</button>`;
 const primary = (text, a, d = {}, off = false) =>
   btn(text, a, d, "primary", off);
+// Sparks are shown as small glowing orbs instead of "2 AP".
+const orbs = (n) =>
+  `<span class="orbs" aria-label="${n} ${n === 1 ? "Funke" : "Funken"}">${'<i class="orb"></i>'.repeat(Math.max(0, n))}</span>`;
+// A button whose label already is safe HTML (text parts escaped by the caller).
+const rich = (html, action, data = {}, cls = "", off = false) =>
+  `<button class="${cls}" data-action="${action}" data-body="${e(JSON.stringify(data))}" ${off ? "disabled" : ""}>${html}</button>`;
 const options = (obj, cur = "") =>
   entries(obj)
     .map(
@@ -188,6 +203,7 @@ async function rpc(action, data = {}, poll = false) {
     )
       return;
     afterUpdate(action, v);
+    const omen = g && g.stage === "Reise" && v.stage === "Reise" && !g.deadline && v.deadline;
     const nameValue = $("name")?.value,
       locValue = $("loc")?.value;
     const old = g;
@@ -216,6 +232,7 @@ async function rpc(action, data = {}, poll = false) {
     clockDiff = v.now * 1000 - Date.now();
     render();
     react(old, v, action);
+    if (omen) announce("Das Jahr neigt sich dem Ende zu …", "Die Reise endet in " + Math.round((v.deadline - v.now) / 60) + " Minuten.");
     if (nameValue && $("name")) $("name").value = nameValue;
     if (locValue && $("loc")) $("loc").value = locValue;
     if (action === "next" || action === "join") $("toast").hidden = true;
@@ -308,8 +325,8 @@ function settings() {
     "Regeln",
     `${field("Name des Abenteuers", "advtitle", g.title)}
  ${field("Turnierrunden (1–12)", "total", g.total, "number")}
- ${field("Minuten pro Reise (0 = ohne Limit)", "minutes", g.minutes, "number")}
- <div class="row">${g.ap.map((x, i) => `<div class="fill">${field("AP Reise " + (i + 1) + (i === 2 ? "+" : ""), "ap" + i, x, "number")}</div>`).join("")}</div>
+ ${field("Endspurt in Minuten (1–90)", "minutes", g.minutes, "number")}
+ <div class="row">${g.ap.map((x, i) => `<div class="fill">${field("Funken Reise " + (i + 1) + (i === 2 ? "+" : ""), "ap" + i, x, "number")}</div>`).join("")}</div>
  ${select("Gleichstand an der Spitze", "tie", { yes: "Gegnerpunkte, dann Finale", no: "Direkt ins Finale" }, g.tie ? "yes" : "no")}
  ${primary("Regeln speichern", "settings")}`,
   );
@@ -331,7 +348,7 @@ function specials(c, p) {
       (i) => g.cards[i].kind === "normal" && !g.cards[i].tags.includes("Land") && !offered.has(i),
     );
     const deals = {
-      ap: ["1 AP", 2, "ap"],
+      ap: ["1 Funke", 2, "ap"],
       coins: ["1 Treasure", 1, "gold"],
       hints: ["1 Hinweis", 1, "clue"],
     };
@@ -540,7 +557,7 @@ function host() {
         `<p>${entries(t.lands)
           .map(([k, v]) => lands[k] + " " + v)
           .join(" · ")}</p>
- ${["ap", "coins", "hints"].map((key, j) => `<div class="row">${btn("−", "correct", { key, player, delta: -1 })}${["AP", "Treasure", "Hinweise"][j]} ${t[key]}${btn("+", "correct", { key, player, delta: 1 })}</div>`).join("")}
+ ${["ap", "coins", "hints"].map((key, j) => `<div class="row">${btn("−", "correct", { key, player, delta: -1 })}${["Funken", "Treasure", "Hinweise"][j]} ${t[key]}${btn("+", "correct", { key, player, delta: 1 })}</div>`).join("")}
  ${
    g.stage === "Deckbau"
      ? `<p>Abenteurergilde · bis zu 4 günstige Kreaturen ergänzen, falls weniger als ${[18, 23, 36][Math.min(2, g.round - 1)]} Nichtländer vorliegen.</p><div class="row">${entries(
@@ -606,7 +623,7 @@ function editor() {
         ? `<div class="questgroup"><small style="color:${hue[k] || "var(--gold)"}">${e(title)}</small>${list
             .map(
               (x) =>
-                `<button class="questrow ${x.key === edit ? "selected" : ""} ${x.limit === "global" ? "q-legend" : x.limit === "player" ? "q-once" : ""}" data-action="edit" data-body="${e(JSON.stringify({ key: x.key }))}"><span class="fill">${e(x.title)}</span><small>${x.cost} AP · ${x.take}/${x.show}${x.phase > 1 ? " · ab Runde " + x.phase : ""}</small></button>`,
+                `<button class="questrow ${x.key === edit ? "selected" : ""} ${x.limit === "global" ? "q-legend" : x.limit === "player" ? "q-once" : ""}" data-action="edit" data-body="${e(JSON.stringify({ key: x.key }))}"><span class="fill">${e(x.title)}</span><small>${x.cost} Funken · ${x.take}/${x.show}${x.phase > 1 ? " · ab Runde " + x.phase : ""}</small></button>`,
             )
             .join("")}</div>`
         : "";
@@ -618,7 +635,7 @@ function editor() {
  ${select("Ort", "qloc", g.places, q.loc)}
  ${select("Belohnung", "kind", kinds, q.kind || "cards")}
  <div class="grid">${[
-   ["AP-Kosten", "cost", 1],
+   ["Funken-Kosten", "cost", 1],
    ["Karten gezeigt", "show", 3],
    ["Davon behalten", "take", 2],
    ["Ab Runde", "phase", 1],

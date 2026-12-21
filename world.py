@@ -13,6 +13,9 @@ ROLES = ["Günstige Kreatur","Spotremoval","Card Draw","Massremoval","Ramp","Cou
          "Artefakt/Verzauberung entfernen","Bounce","Discard","Friedhof zurückholen","Lebensgewinn"]
 SIGNS = ["Azorius","Orzhov","Dimir","Rakdos"]
 PATHS = dict(H=COLORS+"SVAX", S="HGW", V="HWU", A="HUB", X="HBR")
+# The five regions lie on a ring in WUBRG order; walking only reaches the two neighbours.
+RING = {c: COLORS[i-1]+COLORS[(i+1)%5] for i, c in enumerate(COLORS)}
+CLUE_CAP = 6   # a planeswalker's notebook holds at most this many clues
 TAGS = dict(W=[0,1,3,6,0], U=[0,2,5,6,5], B=[0,1,2,3,1], R=[0,1,2,6,0], G=[0,4,6,7,7])
 REL = {"W":"Licht","U":"Nebel","B":"Asche","R":"Funken","G":"Dornen"}
 
@@ -52,7 +55,7 @@ def require(ok, msg):
 
 def routes(g, loc):
     if loc in COLORS:
-        return [v for v in g["places"] if v != loc and (v in COLORS or loc in g["paths"].get(v, []))]
+        return [v for v in g["places"] if v != loc and (v in RING[loc] or loc in g["paths"].get(v, []))]
     return list(g["paths"][loc])+[v for v in g["paths"] if loc in g["paths"][v] and v not in g["paths"][loc]]
 
 DEMO = json.loads((Path(__file__).parent/"demo_cards.json").read_text(encoding="utf-8"))

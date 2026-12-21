@@ -8,7 +8,7 @@ import server
 
 class Campaign(unittest.TestCase):
     def setUp(self):
-        game.TRAVEL=0
+        game.TRAVEL=game.WARP=0
         random.seed(41)
         self.g=g=new(binder=demo())
         self.ids=[join(g,dict(name=str(i),loc="G")) for i in range(8)]
@@ -53,7 +53,7 @@ class Campaign(unittest.TestCase):
         self.do("take",key="keeper")
         with self.assertRaises(ValueError):
             self.do("take",1,key="keeper")
-        self.assertEqual(self.g["players"][self.ids[1]]["ap"],13)
+        self.assertEqual(self.g["players"][self.ids[1]]["ap"],14)   # walking is free
 
     def test_explore_lands_once(self):
         self.do("take",key="erkundeG")
@@ -70,13 +70,57 @@ class Campaign(unittest.TestCase):
         keys=[q["key"] for q in quests(self.g,self.p,inventory(self.g))]
         self.assertEqual(keys,["streifG","expeditionG"])
 
-    def test_fewer_cards_pay_treasure(self):
+    def test_fewer_cards_give_a_clue(self):
         self.do("take",key="streifG")
         o=self.p["offer"]
-        coins=self.p["coins"]
+        coins,hints=self.p["coins"],self.p["hints"]
+        self.do("pick",id=o["id"],ids=[])
+        self.assertEqual((self.p["coins"],self.p["hints"]),(coins,hints+1))   # one clue per quest, however many left
+        self.assertEqual(self.p["cards"],[])
+
+    def test_koilos_pays_treasure(self):
+        self.p["loc"]="X"
+        self.do("take",key="koilos")
+        o=self.p["offer"]
+        coins,hints=self.p["coins"],self.p["hints"]
         self.do("pick",id=o["id"],ids=o["ids"][:o["take"]-1])
-        self.assertEqual(self.p["coins"],coins+1)
-        self.assertEqual(len(self.p["cards"]),o["take"]-1)
+        self.assertEqual((self.p["coins"],self.p["hints"]),(coins+1,hints))
+
+    def test_walk_and_planeswalk(self):
+        p=self.p
+        ap=p["ap"]
+        self.do("move",dest="R")          # neighbour on the ring: free
+        self.assertEqual(p["ap"],ap)
+        with self.assertRaises(ValueError):
+            self.do("move",dest="U")      # not a neighbour of R
+        self.do("move",dest="U",warp=True)
+        self.assertEqual((p["loc"],p["ap"]),("U",ap-1))
+        p["ap"]=0
+        with self.assertRaises(ValueError):
+            self.do("move",dest="G",warp=True)
+        self.do("move",dest="B")          # still free without sparks
+        self.do("move",dest="H")
+        self.assertEqual(p["loc"],"H")
+        self.assertEqual(sorted(routes(self.g,"W")),["G","H","S","U","V"])
+
+    def test_clue_cap(self):
+        p=self.p
+        p["hints"]=CLUE_CAP-1
+        self.do("move",dest="R")
+        self.do("move",dest="B")
+        self.assertEqual(p["hints"],CLUE_CAP)
+        with self.assertRaises(ValueError):
+            self.do("scout")
+
+    def test_omen(self):
+        g=self.g
+        self.assertEqual(g["deadline"],0)
+        with self.assertRaises(ValueError):
+            self.do("omen",1,minutes=5)   # only the game master
+        self.do("omen",minutes=5)
+        self.assertAlmostEqual(g["deadline"]-time.time(),300,delta=2)
+        with self.assertRaises(ValueError):
+            self.do("omen",minutes=5)
 
     def test_early_camp(self):
         g=self.g
@@ -147,7 +191,7 @@ class Campaign(unittest.TestCase):
         self.claim()
         self.assertTrue({"Probe color","Probe lands"} <= shown())
         self.do("move",1,dest="H")
-        self.do("move",1,dest="G")
+        self.do("move",1,dest="G",warp=True)
         self.do("move",dest="H")
         self.do("move",dest="G")
         self.assertNotIn("Probe first",shown())
@@ -177,7 +221,7 @@ class Campaign(unittest.TestCase):
         self.do("move",dest="H")
         self.do("move",dest="X")
         self.assertNotEqual(norin["loc"],"X")
-        self.assertEqual(self.p["hints"],hints+1)
+        self.assertEqual(self.p["hints"],hints+3)   # two new places and Norin's lost note
 
     def test_lands(self):
         p=self.p
@@ -200,7 +244,7 @@ class Campaign(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.do("trade",player=self.ids[1],card=i,price=1)
         for n in range(2):
-            self.do("move",n,dest="U")
+            self.do("move",n,dest="U",warp=True)
             self.do("take",n,key="schein")
             o=self.g["players"][self.ids[n]]["offer"]
             self.assertEqual(o["take"],1)
@@ -208,7 +252,7 @@ class Campaign(unittest.TestCase):
             self.claim(n)
             with self.assertRaises(ValueError):
                 self.do("take",n,key="schein")
-        self.do("move",1,dest="G")
+        self.do("move",1,dest="G",warp=True)
         self.do("send",player=self.ids[0],card=i)
         self.do("trade",player=self.ids[1],card=i,price=1)
         self.do("accept",1,id=self.g["trades"][0]["id"])
@@ -282,7 +326,7 @@ class Campaign(unittest.TestCase):
 class Collection(unittest.TestCase):
     """Games built from the card database (cards.sqlite3)."""
     def setUp(self):
-        game.TRAVEL=0
+        game.TRAVEL=game.WARP=0
         random.seed(7)
         self.g=g=new()
         self.assertFalse(g["demo"],"cards.sqlite3 fehlt oder ist leer")

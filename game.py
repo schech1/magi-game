@@ -3,8 +3,9 @@ import random
 import time
 import json
 
-TRAVEL=3  # seconds a planeswalker is on the road
-from world import (COLORS, BIOMES, PLACES, PATHS, ROLES, TAGS, NPCS, QUEST_DEFAULTS, BASICS, CONDITIONS, require, code,
+TRAVEL=10  # seconds a planeswalker walks to a neighbouring place
+WARP=2     # seconds of a planeswalk to any place, costs one spark
+from world import (COLORS, BIOMES, PLACES, PATHS, ROLES, TAGS, NPCS, QUEST_DEFAULTS, BASICS, CONDITIONS, CLUE_CAP, require, code,
                    inventory, demo, reward, ley, routes, default_quests)
 from tournament import standings, match, draw, advance, result
 from cards import collection
@@ -12,7 +13,7 @@ from cards import collection
 def new(title="",binder=None):
     """A fresh campaign. Uses the card database when there is one, otherwise the demo binder."""
     pool=binder if binder is not None else collection()
-    g=dict(players={},stage="Lobby",round=1,total=3,minutes=20,ap=[16,12,16],
+    g=dict(players={},stage="Lobby",round=1,total=3,minutes=5,ap=[16,12,16],
                 tie=True,places=PLACES.copy(),paths=PATHS.copy(),cards=pool or demo(),demo=not pool,
                 quests=default_quests(),taken=[],shop=[],returns={},games=[],log=[],trades=[],
                 clock=0,paused=0,deadline=0,rev=0,winner=None,title=title.strip()[:48] or "Schatten über Dominaria")
@@ -75,6 +76,12 @@ def join(g,d):
     g["players"][key]=dict(name=n,loc=d["loc"],home=d["loc"],cards=[],sent=[],history=[],lands={k:0 for k in COLORS},
                           coins=1,hints=2,ap=0,done=[],counts={},offer=None,ready=False,visited=[],flags=[],out=False,deck=[])
     return key
+
+def clue(p,n=1):
+    """Clues gained, up to the notebook's limit. Returns how many were actually noted."""
+    gained=max(0,min(n,CLUE_CAP-p["hints"]))
+    p["hints"]+=gained
+    return gained
 
 def tier(g):
     return min(g["round"]-1,2)
@@ -144,7 +151,11 @@ def finish(g,p,chosen):
     require(o and o["paid"] and len(chosen)<=o["take"] and len(set(chosen))==len(chosen)
             and all(i in o["ids"] for i in chosen),"Bitte höchstens die angezeigte Anzahl wählen.")
     gain(g,p,chosen)
-    p["coins"]+=o["take"]-len(chosen)   # every card left behind is paid out as Treasure
+    left=o["take"]-len(chosen)
+    if left and o["q"].get("kind")=="artifacts":
+        p["coins"]+=left    # artefacts left in Koilos are melted down into Treasure
+    elif left:
+        clue(p)             # elsewhere what you leave behind teaches you something: one clue per quest
     p["offer"]=None
     p["last"]=chosen
 
@@ -164,7 +175,7 @@ def explore(g,p,d,pool):
         require(not d.get("id"),"Die Vorschau ist abgelaufen.")
         q=next((q for q in quests(g,p,pool) if q["key"]==d["key"]),None)
         require(q,"Diese Quest ist nicht mehr verfügbar.")
-        require(p["ap"]>=q["cost"],"Nicht genug AP.")
+        require(p["ap"]>=q["cost"],"Nicht genug Funken.")
         ids,sub=reward(g,p,q,pool)
         require(ids,"Hier gibt es nichts mehr zu holen.")
         if q.get("tag") and sub:
@@ -179,7 +190,7 @@ def explore(g,p,d,pool):
         p["hints"]-=1
         o["seen"]=True
         return
-    require(p["ap"]>=q["cost"],"Nicht genug AP.")
+    require(p["ap"]>=q["cost"],"Nicht genug Funken.")
     p["ap"]-=q["cost"]
     loc=p["loc"]
     k=q["key"]
@@ -198,12 +209,13 @@ def explore(g,p,d,pool):
         g["taken"].append(k)
         log(g,p["name"]+" hat „"+q["title"]+"“ vollendet.")
     p["coins"]+=q.get("coins",0)
-    p["hints"]+=q.get("hints",0)
+    clue(p,q.get("hints",0))
     o.update(paid=True,expires=0)
 
 def start(g):
     stats=standings(g)
-    g.update(stage="Reise",deadline=time.time()+60*g["minutes"] if g["minutes"] else 0,paused=0,shop=[],trades=[],bazaar=[])
+    # A journey has no clock until the game master announces the end of the year.
+    g.update(stage="Reise",deadline=0,paused=0,shop=[],trades=[],bazaar=[])
     free=[i for i,v in inventory(g).items() if v["kind"]=="normal"]
     g["bazaar"]=random.sample(free,min(6,len(free)))
     for i,p in g["players"].items():
@@ -280,14 +292,19 @@ def special(g,me,p,d,pool):
     players=g["players"]
     if action=="move":
         dest=d["dest"]
-        require(dest in routes(g,loc) and p["ap"]>=1,"Reise nicht möglich.")
+        warp=bool(d.get("warp"))
+        require(dest in g["places"] and dest!=loc,"Unbekanntes Ziel.")
+        if warp:
+            require(p["ap"]>=1,"Für das Weltenwandeln fehlt dir ein Funke.")
+            p["ap"]-=1
+        else:
+            require(dest in routes(g,loc),"Kein direkter Weg. Wandle zwischen den Welten.")
         p["loc"]=dest
-        p["ap"]-=1
-        p.update(src=loc,arrive=time.time()+TRAVEL)
+        trip=WARP if warp else TRAVEL
+        p.update(src=loc,arrive=time.time()+trip,trip=trip,warp=warp)
         msg=""
-        if dest not in p["visited"] and dest in COLORS:
-            p["hints"]+=1
-            msg="Neues Land entdeckt · +1 Hinweis"
+        if dest not in p["visited"]:
+            msg="Neuer Ort entdeckt"+(" · +1 Hinweis" if clue(p) else " · dein Notizbuch ist voll")
         p["visited"].append(dest)
         p["riddle"]=None
         g.setdefault("firsts",{}).setdefault(dest,me)
@@ -296,26 +313,25 @@ def special(g,me,p,d,pool):
             wander_one(g,"norin")
             if "norin" not in p["flags"]:
                 p["flags"].append("norin")
-                p["hints"]+=1
+                clue(p)
                 return "Norin der Vorsichtige erschrickt und flieht. Er hat etwas verloren: +1 Hinweis"
             return "Norin der Vorsichtige ergreift die Flucht."
         return msg
     elif action=="board":
         ship=g["npcs"]["wetterlicht"]
         dest=d["dest"]
-        require(ship["loc"]==loc and "wetterlicht" not in p["flags"] and dest in g["places"] and dest!=loc and p["ap"]>=1,"Die Wetterlicht nimmt dich nicht mit.")
-        p["ap"]-=1
+        require(ship["loc"]==loc and "wetterlicht" not in p["flags"] and dest in g["places"] and dest!=loc,"Die Wetterlicht nimmt dich nicht mit.")
         p["flags"].append("wetterlicht")
         p["loc"]=ship["loc"]=dest
         ship["next"]=time.time()+90
-        p.update(src=loc,arrive=time.time()+TRAVEL)
+        p.update(src=loc,arrive=time.time()+WARP,trip=WARP,warp=False)
         p["visited"].append(dest)
         p["riddle"]=None
         return "Die Wetterlicht setzt dich in "+g["places"][dest]+" ab."
     elif action=="scout":
-        require(p["ap"]>=1,"Zu wenig AP.")
+        require(p["ap"]>=1 and p["hints"]<CLUE_CAP,"Kein Funke übrig oder dein Notizbuch ist voll.")
         p["ap"]-=1
-        p["hints"]+=1
+        clue(p)
     elif action=="shrine":
         require(loc in COLORS and p["lands"][d["from"]]>0,"Kein passendes Land.")
         p["lands"][d["from"]]-=1
@@ -352,8 +368,9 @@ def special(g,me,p,d,pool):
         ids=d["ids"]
         require(loc=="X" and key in ["ap","hints","coins"] and len(set(ids))==len(ids)==(2 if key=="ap" else 1),"Falsche Anzahl.")
         if key=="ap":
-            require("scrap" not in p["flags"],"AP schon erhalten.")
+            require("scrap" not in p["flags"],"Funken schon erhalten.")
             p["flags"].append("scrap")
+        require(key!="hints" or p["hints"]<CLUE_CAP,"Dein Notizbuch ist voll.")
         for i in ids:
             require(g["cards"][i]["kind"]=="normal" and "Land" not in g["cards"][i]["tags"],"Geschützte Karte.")
             discard(g,p,i)
@@ -420,7 +437,7 @@ def special(g,me,p,d,pool):
 def configure(g,d):
     require(g["stage"]=="Lobby","Nur in der Lobby änderbar.")
     if d["action"]=="settings":
-        require(1<=d["total"]<=12 and 0<=d["minutes"]<=90 and len(d["ap"])==3 and all(1<=x<=100 for x in d["ap"]),"Einstellungen prüfen.")
+        require(1<=d["total"]<=12 and 1<=d["minutes"]<=90 and len(d["ap"])==3 and all(1<=x<=100 for x in d["ap"]),"Einstellungen prüfen.")
         for k in ["total","minutes","ap","tie"]:
             g[k]=d[k]
         if d.get("title"):
@@ -485,6 +502,13 @@ def act(g,me,admin,d):
     if a in ("settings","quest","unquest","title","place","import"):
         require(admin,"Nur Spielleitung.")
         configure(g,d)
+        return
+    if a=="omen":
+        require(admin and g["stage"]=="Reise" and not g["deadline"],"Der Endspurt läuft schon oder es ist keine Reise.")
+        minutes=d.get("minutes",g["minutes"])
+        require(type(minutes)==int and 1<=minutes<=90,"Minuten prüfen (1 bis 90).")
+        g["deadline"]=(g["paused"] or time.time())+60*minutes
+        log(g,"Das Jahr neigt sich dem Ende zu · noch "+str(minutes)+" Minuten")
         return
     if a=="pause":
         require(admin and g["stage"]=="Reise","Keine Questphase.")
@@ -590,7 +614,7 @@ def view(g,me,admin):
     pool=inventory(g)
     v={k:g[k] for k in ("rev","stage","total","round","places","deadline","paused","winner","games","ap","minutes","tie","demo","title")}
     v.update(me=me,admin=admin,players={},stats=standings(g),ley=ley(g,pool),log=g["log"] if admin else [],cards={},now=time.time(),
-             npcs={k:n["loc"] for k,n in g["npcs"].items()},basics=BASICS)
+             npcs={k:n["loc"] for k,n in g["npcs"].items()},basics=BASICS,cap=CLUE_CAP)
     def expose(i):
         if i in g["cards"]:
             c=g["cards"][i]
@@ -598,7 +622,8 @@ def view(g,me,admin):
     for i,t in g["players"].items():
         v["players"][i]={k:t[k] for k in ("name","loc","ready","out","home")}
         v["players"][i]["rested"]=t.get("rested",False)
-        v["players"][i].update(src=t.get("src",t["loc"]),eta=round(max(0,t.get("arrive",0)-time.time()),2),tint=tint(g,t))
+        v["players"][i].update(src=t.get("src",t["loc"]),eta=round(max(0,t.get("arrive",0)-time.time()),2),tint=tint(g,t),
+                               trip=t.get("trip",TRAVEL),warp=t.get("warp",False))
         if admin:
             v["players"][i].update({k:t[k] for k in ("ap","coins","hints","sent","lands","cards")})
             for x in t["cards"]:
