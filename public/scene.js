@@ -727,7 +727,7 @@ function runePage() {
         ? "Sieh hin und hör zu …"
         : "Jetzt du. Berühre die Steine in derselben Reihenfolge."
       : "Fünf Steine, fünf Stimmen. Sie singen dir etwas vor, und du antwortest.";
-  const steps = [4, 6, 8].map((k) => `<li class="${n > k || (over && n === last) ? "won" : ""}"><b>${k}</b>${{ 4: `1 ${sprite("clue")}`, 6: `+1 ${sprite("clue")}`, 8: "Zauber oder Buch" }[k]}</li>`).join("");
+  const steps = [3, 4, 6, 8, 10].map((k) => `<li class="${n > k || (over && n === last) ? "won" : ""}"><b>${k}</b>${{ 3: `1 ${sprite("clue")}`, 4: "1 Karte", 6: "2 Karten", 8: "2 Karten + Buch", 10: "3 Karten + Buch" }[k]}</li>`).join("");
   const stones = ["W", "U", "B", "R", "G"]
     .map((c, i) => {
       const a = -Math.PI / 2 + (i * 2 * Math.PI) / 5;
@@ -755,10 +755,13 @@ async function sing() {
   rune = { guess: "", busy: true, shown: c.n };
   document.querySelector(".runes").classList.remove("yours");
   const seq = c.seq,
-    beat = 760 - 45 * c.n;
+    // Even pace at first, from the sixth rune on every round is faster.
+    beat = c.n < 6 ? 620 : 520 - 40 * (c.n - 6);
   const line = $("runeline");
   if (line) line.textContent = "„Sieh hin und hör zu …“";
   await pause(900);
+  // Cards just won take the stage first.
+  while (document.querySelector(".arrival")) await pause(200);
   for (const s of seq) {
     // Whoever turns the page meanwhile sees the round again from the start.
     if (!flash(s, beat * 0.62)) {

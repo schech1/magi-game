@@ -50,18 +50,23 @@ def brew(g,p,ids,pool):
         return "Agatha: Die edlen Seelen sind mir ausgegangen. Dieser Sud fällt bescheidener aus." if fine else "Agatha: Welch glücklicher Sud! Er ist edler als seine Zutaten."
 
 # ── The runes: repeat what the stones show. Every round adds one, a mistake ends the game.
-FIRST,LAST=3,8
+FIRST,LAST=3,10
+# What a finished round adds. In total: 4 one card, 6 two, 8 two and a book, 10 three and a book.
+PRIZE={3:"clue",4:"spell",6:"spell",8:"book",10:"spell"}
+NUMBER={3:"Drei",4:"Vier",6:"Sechs",8:"Acht",10:"Zehn"}
 BOOK=re.compile(r"\b(Tome|Book|Codex|Grimoire|Scroll|Library|Archive|Almanac|Encyclopedia|Tablet)s?\b")
 
-def lesson(g,pool):
-    """What the academy teaches: a counterspell or a spell that draws cards, and a book from its shelves."""
-    normal={i:v for i,v in pool.items() if v["kind"]=="normal"}
+def lesson(g,pool,want,known):
+    """What the academy teaches: a counterspell, a spell that draws cards, or a book from its shelves. Never the same card twice."""
+    normal={i:v for i,v in pool.items() if v["kind"]=="normal" and v["name"] not in known}
     spells=[i for i,v in normal.items() if "U" in v["color"] and {"Counterspell","Card Draw"}&set(v["tags"])]
     books=[i for i,v in normal.items() if "Artefakt" in v["tags"] and BOOK.search(v["name"])]
-    out=distinct(g["cards"],spells,1)+distinct(g["cards"],books,1)
-    if len(out)<2:
-        out=distinct(g["cards"],spells or books,2)
-    return out
+    return distinct(g["cards"],(books or spells) if want=="book" else (spells or books),1)
+
+def sequence(seq=""):
+    while len(seq)<LAST:
+        seq+=random.choice([c for c in COLORS if c!=seq[-1:]])
+    return seq
 
 def circle(p):
     """What the player may see: only the part of the sequence that is due now."""
@@ -72,10 +77,7 @@ def runes(g,me,p,guess,pool):
     require(p["loc"]=="U","Der Runenkreis liegt in der Tolarianischen Akademie.")
     r=p.get("runes")
     if not r:
-        seq=random.choice(COLORS)
-        while len(seq)<LAST:
-            seq+=random.choice([c for c in COLORS if c!=seq[-1]])
-        p["runes"]=dict(seq=seq,n=FIRST,over=False)
+        p["runes"]=dict(seq=sequence(),n=FIRST,over=False,got=[])
         return
     require(not r["over"],"Die Runen schweigen bis zur nächsten Reise.")
     require(isinstance(guess,str) and 0<len(guess)<=r["n"],"Die Runen haben dich nicht verstanden.")
@@ -83,15 +85,20 @@ def runes(g,me,p,guess,pool):
     if guess!=r["seq"][:n]:
         r["over"]=True
         return "Die Runen erlöschen."
+    r["seq"]=sequence(r["seq"])     # journeys begun with a shorter game
     msg="Richtig!"
-    if n in (4,6):
-        msg=("Vier" if n==4 else "Sechs")+" Runen · "+("+1 Hinweis" if game.clue(p) else "dein Notizbuch ist voll")
+    prize=PRIZE.get(n)
+    if prize=="clue":
+        msg=NUMBER[n]+" Runen · "+("+1 Hinweis" if game.clue(p) else "dein Notizbuch ist voll")
+    elif prize:
+        got=r.setdefault("got",[])
+        out=lesson(g,pool,prize,got)
+        got+=[g["cards"][i]["name"] for i in out]
+        game.gain(g,p,out)
+        msg=NUMBER[n]+" Runen · "+(("ein Buch" if prize=="book" else "eine Karte")+" der Akademie" if out else "die Regale sind leer")
     if n==LAST:
         r["over"]=True
         game.feat(g,me,"Die Runen der Akademie",p["loc"])
-        out=lesson(g,pool)
-        if out:
-            game.present(p,out,"Die Lektion der Akademie")
-        return "Acht Runen! Die Akademie öffnet ihre Regale."
-    r["n"]+=1
+    else:
+        r["n"]+=1
     return msg

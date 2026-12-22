@@ -12,9 +12,13 @@ Zwei gleichfarbige Karten, Artefakte und mehrfarbige Karten lehnt Agatha mit ein
 
 | Runen | Belohnung |
 |---|---|
-| 4 | 1 Hinweis |
-| 6 | noch 1 Hinweis |
-| 8 | Zur Wahl: ein Zauber, der kontert oder Karten zieht, oder ein Buch |
+| 3 | 1 Hinweis |
+| 4 | dazu 1 Karte |
+| 6 | insgesamt 2 Karten |
+| 8 | insgesamt 2 Karten und 1 Buch |
+| 10 | insgesamt 3 Karten und 1 Buch |
+
+Die Karten sind blaue Zauber und Kreaturen, die kontern oder Karten ziehen. Du bekommst sie sofort und ohne Auswahl. Ab der Runde mit sechs Runen spielt der Kreis die Folge jedes Mal schneller vor.
 
 Ein Fehler beendet das Spiel. Was du schon gewonnen hast, behältst du.
 

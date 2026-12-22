@@ -1113,18 +1113,21 @@ class Minigames(unittest.TestCase):
             self.do("runes")
         p.update(loc="U",hints=0,coins=0)
         self.do("runes")
-        for n in range(3,9):
+        p["runes"].update(seq=p["runes"]["seq"][:8])        # a journey begun with the shorter game
+        for n in range(3,11):
             v=view(g,self.ids[0],False)
             self.assertEqual((v["circle"]["n"],len(v["circle"]["seq"])),(n,n))
             self.assertNotIn("runes",v["p"])        # the rest of the sequence stays secret
             self.assertFalse(any(a==b for a,b in zip(v["circle"]["seq"],v["circle"]["seq"][1:])))
             self.do("runes",guess=v["circle"]["seq"])
-            self.assertEqual((p["hints"],p["coins"]),(int(n>=4)+int(n>=6),0))
-        cards=[g["cards"][i] for i in p["offer"]["ids"]]
-        self.assertEqual(len(cards),2)
-        self.assertTrue("U" in cards[0]["color"] and {"Counterspell","Card Draw"}&set(cards[0]["tags"]))
-        self.assertIn("Tome",cards[1]["name"])
-        self.do("pick",id=p["offer"]["id"],ids=p["offer"]["ids"][:1])
+            self.assertEqual((p["hints"],p["coins"]),(1,0))
+            self.assertEqual(len(p["cards"]),sum(n>=k for k in (4,6,8,10)))
+        self.assertIsNone(p["offer"])
+        cards=[g["cards"][i] for i in p["cards"]]
+        book=cards.pop(2)
+        self.assertIn("Tome",book["name"])
+        self.assertTrue(all("U" in c["color"] and {"Counterspell","Card Draw"}&set(c["tags"]) for c in cards))
+        self.assertEqual(len({c["name"] for c in cards}),3)
         with self.assertRaises(ValueError):
             self.do("runes",guess="W")
         self.assertNotIn("U",view(g,self.ids[0],False)["alive"])

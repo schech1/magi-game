@@ -3319,18 +3319,20 @@ button.tile:not(:disabled):hover { filter: brightness(1.08); }
 }
 .runesteps {
   display: flex;
-  gap: 8px;
+  gap: 5px;
   padding: 0;
   margin: 10px 0;
   list-style: none;
 }
 .runesteps li {
   flex: 1;
-  padding: 6px 8px;
+  min-width: 0;
+  padding: 6px 5px;
   border: 1px solid var(--line);
   border-radius: 8px;
   color: var(--dim);
-  line-height: 1.15;
+  font-size: 14px;
+  line-height: 1.2;
 }
 .runesteps li b {
   display: block;

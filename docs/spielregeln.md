@@ -36,7 +36,7 @@ Commodore Guff leitet die Abenteurergilde im Basar. Einmal pro Reise füllt er e
 
 Habt ihr in einer Farbregion alle drei Quests je einmal abgeschlossen, erscheint Mangara. Für je eine Karte aus beiden Nachbarregionen gibt er euch den Diamanten der Region. Er hat jeden nur einmal, wer zuerst kommt, bekommt ihn. Tocasia lässt euch an ihrer Dig Site pro Reise dreimal kostenlos graben: Tippt ein Feld an, bis es aufbricht. Auch dort liegen fünf Diamanten.
 
-In Urborg rührt Agatha in ihrem Seelenkessel. Gebt ihr einmal pro Reise zwei einfarbige Karten verschiedener Farben, und ihr bekommt eine Karte, die beide Farben hat. Zwei seltenere Zutaten ergeben eine seltenere Karte. In der Tolarianischen Akademie singen euch einmal pro Reise fünf Runensteine eine Folge vor, die ihr nachtippt. 4 richtige Runen bringen 1 Hinweis, 6 einen weiteren, 8 dazu einen Zauber oder ein Buch.
+In Urborg rührt Agatha in ihrem Seelenkessel. Gebt ihr einmal pro Reise zwei einfarbige Karten verschiedener Farben, und ihr bekommt eine Karte, die beide Farben hat. Zwei seltenere Zutaten ergeben eine seltenere Karte. In der Tolarianischen Akademie singen euch einmal pro Reise fünf Runensteine eine Folge vor, die ihr nachtippt. 3 richtige Runen bringen 1 Hinweis, 4 dazu eine Karte, 6 eine zweite, 8 ein Buch und alle 10 eine dritte Karte. Ab sechs Runen geht es schneller.
 
 Getauscht wird gemeinsam im Basar. Tragen beide ein Petschaft, geht es auch aus der Ferne. In der Arena sind freiwillige Duelle möglich, sie zählen nicht für die Rangliste.
 
