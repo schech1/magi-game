@@ -557,7 +557,7 @@ class Treasures(unittest.TestCase):
         for q in self.g["quests"]:
             if q["kind"]=="bundle":
                 self.assertTrue(all(treasures.find(inventory(self.g),q["cards"])),q["title"])
-            if q["kind"]=="choice":
+            if q["kind"]=="choice" and q["key"]!="spiegelland":     # those lands are still to be bought
                 self.assertTrue(all(treasures.find(inventory(self.g),q["cards"])))
         self.assertEqual(len(treasures.cameos(inventory(self.g))),5)
 
@@ -759,6 +759,68 @@ class Treasures(unittest.TestCase):
         self.assertEqual((got["cards"],got["cost"],got["take"]),(cards,3,5))
         with self.assertRaises(ValueError):
             configure(g,dict(q,action="quest",key="neu"))
+
+class Cycling(unittest.TestCase):
+    """The Stoic Champion's packs, played with the real binder."""
+    @classmethod
+    def setUpClass(cls):
+        cls.pool=game.collection()
+
+    do,keys,claim=Treasures.do,Treasures.keys,Treasures.claim
+
+    def setUp(self):
+        Treasures.setUp(self)
+        self.p["loc"]="A"
+        self.gift=next(i for i,c in self.g["cards"].items() if c["kind"]=="normal" and c["color"]=="R" and "Land" not in c["tags"])
+        self.p["cards"].append(self.gift)
+
+    def test_pack_brings_matching_cycling_cards(self):
+        g,p=self.g,self.p
+        p["lands"].update(W=0,U=0,B=0,R=5,G=0)
+        ap=p["ap"]
+        self.assertEqual([(x["n"],x["extra"]) for x in view(g,self.ids[0],False)["champion"]["packs"]],[(2,2)]*4+[(1,3)])
+        self.do("champion",pack="Stoic Champion",card=self.gift)
+        got=[g["cards"][i] for i in p["cards"]]
+        self.assertEqual([c["name"] for c in got].count("Stoic Champion"),2)
+        self.assertEqual([(c["cycles"],c["color"]) for c in got if c["name"]!="Stoic Champion"],[(True,"R")]*2)
+        self.assertEqual((p["ap"],self.gift in p["cards"]),(ap-1,False))
+        self.assertTrue(view(g,self.ids[0],False)["champion"]["used"])
+        with self.assertRaises(ValueError):
+            self.do("champion",pack="Astral Slide",card=p["cards"][0])
+
+    def test_needs_a_card_a_spark_and_the_arena(self):
+        p=self.p
+        with self.assertRaises(ValueError):
+            self.do("champion",pack="Astral Slide",card="")
+        p["loc"]="G"
+        with self.assertRaises(ValueError):
+            self.do("champion",pack="Astral Slide",card=self.gift)
+        p.update(loc="A",ap=0)
+        with self.assertRaises(ValueError):
+            self.do("champion",pack="Astral Slide",card=self.gift)
+        self.assertIn(self.gift,p["cards"])
+
+    def test_packs_run_out(self):
+        g=self.g
+        for i in list(inventory(g)):
+            if g["cards"][i]["name"]=="Astral Slide":
+                self.q["cards"].append(i)
+        self.assertNotIn("Astral Slide",[x["name"] for x in view(g,self.ids[0],False)["champion"]["packs"]])
+
+    def test_cards_that_reward_cycling_are_no_normal_reward(self):
+        for c in self.pool.values():
+            if c["name"] in game.cycling.PACKS:
+                self.assertEqual((c["kind"],c.get("cycles")),("quest",None))
+
+    def test_cycling_lands_at_the_reflecting_pool(self):
+        g,p=self.g,self.p
+        p["loc"]="P"
+        self.assertNotIn("spiegelland",self.keys(p))
+        g["cards"]["STEPPE"]=dict(next(c for c in g["cards"].values() if c["kind"]=="quest"),name="Secluded Steppe")
+        self.do("take",key="spiegelland")
+        self.claim()
+        self.assertIn("STEPPE",p["cards"])
+        self.assertNotIn("spiegelland",self.keys(self.q))
 
 class Rumors(unittest.TestCase):
     def setUp(self):

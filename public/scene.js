@@ -24,6 +24,7 @@ let encounter = 0,
   tribute = {},
   wish = { key: "", lands: {} },
   ingredients = [],
+  training = { pack: "", card: "" },
   retort = "",
   rune = { guess: "", busy: false, shown: 0 },
   aim = { since: 0, at: null, busy: false },
@@ -64,7 +65,7 @@ const lore = {
     "Im Visitarium wacht eine Sphinx über alles, was Planeswalker tun. Wer ihre Fragen beantwortet, geht nicht mit leeren Händen.",
     "Drei Rätsel pro Reise · Meisterfrage",
   ],
-  A: ["Die Menge tobt. Wer wagt ein Duell?", "Duelle unter Planeswalkern"],
+  A: ["Die Menge tobt. Wer wagt ein Duell?", "Duelle unter Planeswalkern · Cycling-Karten"],
   X: [
     "In diesen Höhlen fanden Urza und Mishra den Kraftstein der Thran. Noch immer schimmern Artefakte im Dunkel.",
     "Artefakte · Karten gegen Treasure, Hinweise oder Funken",
@@ -406,6 +407,7 @@ const tales = {
   kookus: ["Der Dschinn gehorcht allein seinen vier Hütern. Nimm vorsichtshalber alle fünf mit."],
   jagd: ["Zwei Bestien, eine Klippe und kein Fluchtweg. Für dich allerdings auch nicht."],
   sonnenkelch: ["Ein Kelch, der niemals leer wird, und trotzdem hat ihn jemand stehen lassen."],
+  spiegelland: ["Du greifst nach deinem Spiegelbild und hältst plötzlich Erde in der Hand. Behalten oder fallen lassen, beides hilft."],
   steinkreis: ["Dein Stein summt, sobald du näher kommst. Ramos’ Relikte antworten ihm. Eines darfst du behalten."],
   kompassW: ["Im hohen Norden friert selbst die Nadel ein.", compassTale],
   kompassU: ["Im fernen Osten geht die Sonne auf, und mit ihr manches Licht.", compassTale],
@@ -839,6 +841,32 @@ function heraldPage() {
  <p class="flavor">„Sechs auf einen Streich, und alle vom selben Volk. Man hört bereits von euch, nur leider viel zu leise. Erlaube mir, das zu ändern.“</p>
  <div class="commands">${primary("Seine Dienste annehmen", "herald")}</div>`;
 }
+// ── The Stoic Champion: a card for the start of a cycling deck ──
+function championPage() {
+  const { used, cards, packs, cost } = g.champion;
+  if (!packs.some((x) => x.name === training.pack)) training.pack = "";
+  if (!cards.includes(training.card)) training.card = "";
+  const pack = packs.find((x) => x.name === training.pack);
+  const line = used
+    ? "Genug für heute. Auch Gelassenheit will geübt sein. Komm auf der nächsten Reise wieder."
+    : !cards.length
+      ? "Du hast nichts, was du fortwerfen könntest. Beneidenswert. Komm wieder, wenn du etwas besitzt."
+      : pack
+        ? "Eine gute Wahl. Nun trenne dich von etwas. Es tut nur beim ersten Mal weh."
+        : "Wirf fort, was du nicht brauchst. Ich habe es mit meinem Zorn versucht. Er kam doppelt so groß zurück.";
+  const tile = (a, on, i, body, note = "") => `<button class="choose ingredient ${on ? "on" : ""}" data-action="${a}" data-body="${e(JSON.stringify(body))}" aria-pressed="${on}">${mini(i)}${note}</button>`;
+  return `<div class="guff champion"><img src="/champion.webp" width="768" height="512" alt="Der Stoische Champion mit Helm und Kriegshammer steht in der Arena von Estark. In seinem goldenen Schild siehst du dich selbst."><span class="mirror">${walker(g.me)}</span></div>
+ <h3>Der Stoische Champion</h3><small>Einmal pro Reise · für Decks mit Cycling</small>
+ <p class="flavor">„${line}“</p>
+ ${
+   used || !cards.length
+     ? ""
+     : `<p class="deal">Wähle ein Paket. Passende Karten mit <b>Cycling</b> sind immer dabei.</p>
+ <div class="hand small packs">${packs.map((x) => tile("pack", x.name === training.pack, x.card, { pack: x.name }, `<b>${x.n}× + ${x.extra} Cycling</b>`)).join("")}</div>
+ ${pack ? `<p class="pickline">Welche Karte gibst du dafür her?</p><div class="hand small sacrifices">${cards.map((i) => tile("gift", i === training.card, i, { card: i })).join("")}</div>` : ""}
+ <div class="commands">${rich("Tauschen " + orbs(cost), "champion", { pack: training.pack, card: training.card }, "primary", !pack || !training.card || g.p.ap < cost)}${g.p.ap < cost ? `<small class="lacking">Du hast keine Funken mehr.</small>` : ""}</div>`
+ }`;
+}
 function runePage() {
   const { n, over, seq, last } = g.circle;
   const line = over
@@ -939,6 +967,7 @@ function bill(a, d) {
     return r && { title: r.title, verb: "Dem Gerücht folgen", hints: r.price_hints, coins: r.price_coins, icon: sprite("clue") };
   }
   if (a === "riddle" && g.master && (p.sphinx?.asked || 0) >= 3) return { title: "Die Meisterfrage der Sphinx", verb: "Frage hören", ap: 1, icon: sprite("clue") };
+  if (a === "champion") return { title: "Lehrstunde beim Champion", verb: "Tauschen", ap: g.champion?.cost, card: d.card };
   if (a === "cameo") return { title: name(d.card), verb: "Kaufen", coins: 2, card: d.card };
   if (a === "bazaar") return { title: name(d.card), verb: "Kaufen", coins: g.prices?.[d.card] || 1, card: d.card };
   if (a === "buy") return { title: name(d.card), verb: "Kaufen", coins: 2, card: d.card };
@@ -1231,6 +1260,7 @@ function travel() {
   if (g.range) events.push({ key: "range" });
   if (g.mangara) events.unshift({ key: "mangara" });
   if (g.grenzo) events.unshift({ key: "grenzo" });
+  if (g.champion) events.unshift({ key: "champion" });
   if (g.herald) events.unshift({ key: "herald" });
   if (c === "H") events.push({ key: "stall" });
   for (const r of g.rumors || []) events.push({ key: "rumor", r });
@@ -1273,6 +1303,7 @@ function travel() {
   else if (q.key === "runes") story = runePage();
   else if (q.key === "range") story = rangePage();
   else if (q.key === "grenzo") story = grenzoPage();
+  else if (q.key === "champion") story = championPage();
   else if (q.key === "herald") story = heraldPage();
   else if (q.key === "market") story = blackMarket();
   else if (q.key === "local") story = `<div class="special">${specials(c, p)}</div>`;
@@ -1295,7 +1326,7 @@ function travel() {
  <div class="commands">${rich("Annehmen " + orbs(t.cost), "take", { key: t.key }, "primary", p.ap < t.cost)}${p.ap < t.cost ? `<small class="lacking">${p.ap ? "Dafür reichen deine Funken nicht." : "Du hast keine Funken mehr."}</small>` : ""}</div>`;
   }
   return frame(
-    `<div class="dialogtop">${label}${page}</div>${["guff", "stall", "mangara", "dig", "cauldron", "runes", "range", "herald", "grenzo"].includes(q.key) ? "" : vista(c)}${company(c)}${story}`,
+    `<div class="dialogtop">${label}${page}</div>${["guff", "stall", "mangara", "dig", "cauldron", "runes", "range", "herald", "grenzo", "champion"].includes(q.key) ? "" : vista(c)}${company(c)}${story}`,
     q.key === "npc"
       ? "npc-" + q.n
       : q.key === "rumor"
@@ -1649,6 +1680,12 @@ function uiAction(a, d) {
   if (a === "ingredient") {
     ingredients = ingredients.includes(d.card) ? ingredients.filter((i) => i !== d.card) : [...ingredients, d.card].slice(0, 2);
     retort = "";
+    render();
+    return true;
+  }
+  if (a === "pack" || a === "gift") {
+    if (a === "pack") training.pack = training.pack === d.pack ? "" : d.pack;
+    else training.card = training.card === d.card ? "" : d.card;
     render();
     return true;
   }

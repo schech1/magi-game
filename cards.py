@@ -29,6 +29,7 @@ from pathlib import Path
 from world import COLORS, ROLES
 
 ROOT = Path(__file__).parent
+CYCLING = re.compile(r"^\w*cycling(?: \{|—)", re.I | re.M)   # also Forestcycling and its kin
 DB = Path(os.environ.get("CARD_DB", ROOT/"cards.sqlite3"))
 IMAGES = Path(os.environ.get("GAME_DATA", ROOT/"data"))/"images"
 KINDS = ("normal", "legend", "sign", "wild", "quest", "guild", "carousel", "book")
@@ -228,6 +229,8 @@ def collection(path=DB):
                         mana=int(r["cmc"] or 0), type=r["type_line"], rarity=("rarity_override" in r.keys() and r["rarity_override"]) or r["rarity"], foil=bool(r["foil"]),
                         set=r["set_code"].upper(), number=r["collector_number"], img="/img/"+r["scryfall_id"]+".jpg",
                         pocket=f"{r['set_code'].upper()} #{r['collector_number']}{' · Foil' if r['foil'] else ''}")
+            if CYCLING.search(r["oracle_text"] or ""):
+                base["cycles"] = True
             for _ in range(r["quantity"]):
                 cards[f"K{len(cards)+1:04d}"] = dict(base, tags=list(tags))
         return cards or None

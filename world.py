@@ -48,6 +48,10 @@ NPCS = ["haendler", "norin", "wetterlicht"]
 
 RAMOS = ["Skull of Ramos", "Eye of Ramos", "Heart of Ramos", "Tooth of Ramos", "Horn of Ramos"]
 
+# Lands with cycling, whichever of them are in the binder.
+CYCLING_LANDS = ["Secluded Steppe", "Lonely Sandbar", "Barren Moor", "Forgotten Cave", "Tranquil Thicket",
+                 "Drifting Meadow", "Remote Isle", "Polluted Mire", "Smoldering Crater", "Slippery Karst"]
+
 def default_quests():
     out = []
     def add(**q):
@@ -83,6 +87,8 @@ def default_quests():
     bundle(["Sol Grail"], key="sonnenkelch", loc="V", title="Der Sonnenkelch", cost=1, limit="global", phase=2)   # game.new() hides it anywhere
     add(key="steinkreis", loc="S", title="Der Steinkreis", kind="choice", cards=RAMOS, cost=1, show=len(RAMOS), take=1, limit="player",
         cond="card", card="Henge of Ramos")
+    add(key="spiegelland", loc="P", title="Das Land unter dem Spiegel", kind="choice", cards=CYCLING_LANDS, cost=1, show=len(CYCLING_LANDS),
+        take=1, limit="player")
     return out
 
 def require(ok, msg):

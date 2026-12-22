@@ -1,13 +1,13 @@
 # Rollenmatrix
 
-Wie oft jede Rolle in jeder Farbe vorkommt. Gezählt sind die 1045 normalen Karten, also alles, was Quests, Basar und Schwarzmarkt ausgeben. Neu erstellen nach einem Import: `py tools/role_matrix.py`
+Wie oft jede Rolle in jeder Farbe vorkommt. Gezählt sind die 1041 normalen Karten, also alles, was Quests, Basar und Schwarzmarkt ausgeben. Neu erstellen nach einem Import: `py tools/role_matrix.py`
 
 **So liest du sie:** `10 (54)` heißt zehn verschiedene einfarbige Karten, zusammen 54 Exemplare. `+2 (8)` sind mehrfarbige Karten dieser Farbe. Fett ist alles unter 3 verschiedenen einfarbigen Karten. Eine Karte kann mehrere Rollen haben.
 
 | Rolle | Weiß | Blau | Schwarz | Rot | Grün | Farblos |
 |---|---|---|---|---|---|---|
 | Günstige Kreatur | 8 (50) +5 (25) | 6 (22) +12 (50) | 7 (30) +10 (48) | 12 (65) +7 (30) | 13 (61) +7 (36) | **1 (4)** |
-| Spotremoval | 7 (41) +3 (14) | **1 (10) +2 (8)** | 10 (53) +1 (4) | 11 (51) +3 (14) | **0 (0) +3 (12)** | **2 (7)** |
+| Spotremoval | 7 (41) +3 (14) | **1 (10) +2 (8)** | 10 (53) +1 (4) | 10 (47) +3 (14) | **0 (0) +3 (12)** | **2 (7)** |
 | Card Draw | **1 (4) +2 (8)** | 8 (33) +3 (10) | 3 (10) | **2 (4) +1 (2)** | **1 (5) +1 (4)** | 6 (26) |
 | Massremoval | **1 (4)** | **–** | **2 (6)** | **2 (6)** | 3 (10) | **–** |
 | Ramp | **–** | **0 (0) +1 (4)** | **0 (0) +1 (10)** | **0 (0) +2 (8)** | 7 (47) +3 (18) | **2 (8)** |

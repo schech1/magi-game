@@ -3599,3 +3599,44 @@ button.tile:not(:disabled):hover { filter: brightness(1.08); }
   height: 26px;
   vertical-align: middle;
 }
+
+/* ── Der Stoische Champion ──────────────────────────────────────── */
+.packs .choose > b {
+  display: block;
+  padding: 4px 0 2px;
+  font-size: 14px;
+  line-height: 1.1;
+}
+/* The polished shield shows the figure the player has chosen. One figure pixel is three pixels of the painting. */
+.champion {
+  position: relative;
+}
+.champion img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.mirror {
+  position: absolute;
+  left: 63%;
+  top: 29.7%;
+  width: 27.1%;
+  height: 56.2%;
+  border-radius: 50%;
+  overflow: hidden;
+}
+.mirror svg {
+  position: absolute;
+  left: 1%;
+  top: 16%;
+  width: 98%;
+  height: auto;
+  transform: scaleX(-1);
+  filter: brightness(0.86) saturate(0.85);
+}
+.mirror::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(118deg, #0000 34%, #ffffff4d 34% 42%, #0000 42% 46%, #ffffff33 46% 49%, #0000 49%);
+}

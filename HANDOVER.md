@@ -30,6 +30,7 @@ Stand 22. Dezember 2026. Gearbeitet wird auf `master` in [schech1/magi-game](htt
 - Diamanten (`relics.py`): `g["peace"]` und `g["dug"]` merken, wer welchen von Mangara bzw. aus der Ausgrabung hat. `p["deeds"]` sammelt abgeschlossene Quests. Die sechs Hiebe zählt nur der Client.
 - Minispiele (`minigames.py`): Kessel in Urborg (`brew`, Merker `brew` in `flags`, eine Karte ohne Auswahl, Stufe nach den Zutaten, Agathas Absagen in `retorts` in scene.js) und Runen der Akademie (`runes`, Stand in `p["runes"]`, nie Treasure als Belohnung, Preise in `PRIZE`, Tempo in `sing` in scene.js). Der Client bekommt immer nur den fälligen Teil der Folge, der Server prüft jede Runde. Bücher erkennt `BOOK` am Namen (Tome, Archive usw.), neue zählen nach dem Import von selbst. Bilder aus `tools/agatha_portrait.py` und `tools/pentagram.py`.
 - Ohne Funken liefert `relics.alive` die Orte mit freien Aktionen, die übrigen werden grau (`.ash`).
+- Cycling-Pakete (`cycling.py`, `championPage`): Karten mit der Fähigkeit tragen `cycles`, gesetzt in `cards.collection` aus dem Regeltext. Hauptkarten der Pakete haben die Art `quest`. Die Länder für den Reflecting Pool stehen in `world.CYCLING_LANDS` und erscheinen nach dem Import als `quest`.
 - Goblinrennen (`race.py`, `public/race.js`): eigene Phase `Rennen` zwischen Reise und Zeitstrudel, läuft über `game.tick`. Der Server legt Favorit, Stürze und Sieger fest, der Client zeichnet und misst den Takt. Wetten der anderen sind bis zum Start verborgen. Preise in `PRIZES`: fehlt eine Karte im Bestand, entfällt sie. Bilder aus `tools/race_art.py`.
 - Zeitstrudel (`carousel.py`): eigene Phase `Karussell` zwischen Rennen und Deckbau, läuft über `game.tick`. In dieser Phase fragt der Client alle 1,2 Sekunden nach.
 - `game.modernize` bringt ältere Räume einmalig auf den neuen Stand (`LAYOUT`).
@@ -77,6 +78,7 @@ Stand 22. Dezember 2026. Gearbeitet wird auf `master` in [schech1/magi-game](htt
 | [relics.py](relics.py) | Mangara, Tocasias Ausgrabung, graue Orte |
 | [treasures.py](treasures.py) | Feste Questkarten, ihre Figuren und die Schießübung |
 | [minigames.py](minigames.py) | Agathas Kessel und die Runen der Akademie |
+| [cycling.py](cycling.py) | Pakete des Stoischen Champions in der Arena |
 | [race.py](race.py) | Grenzos Goblinrennen (Phase `Rennen`) |
 | [carousel.py](carousel.py) | Teferis Zeitstrudel (Phase `Karussell`) |
 | [sphinx.py](sphinx.py) | Fragen der Rätselsphinx |

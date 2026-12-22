@@ -14,6 +14,7 @@ import relics
 import minigames
 import treasures
 import carousel
+import cycling
 import race
 from pathlib import Path
 
@@ -771,6 +772,8 @@ def special(g,me,p,d,pool):
         return relics.dig(g,me,p,d["tile"])
     elif action=="brew":
         return minigames.brew(g,p,d["cards"],pool)
+    elif action=="champion":
+        return cycling.trade(g,p,d["pack"],d["card"],pool)
     elif action=="runes":
         return minigames.runes(g,me,p,d.get("guess"),pool)
     elif action=="shrine":
@@ -1134,6 +1137,10 @@ def view(g,me,admin):
             v["herald"]=treasures.herald(g,p,pool)
             if p["loc"]=="R":
                 v["grenzo"]=race.talk(g)
+            if p["loc"]=="A":
+                v["champion"]=cycling.champion(g,p,pool)
+                for x in (v["champion"] or dict(packs=[]))["packs"]:
+                    expose(x["card"])
             if p["loc"]=="W":
                 v["range"]=treasures.shooting(g,p)
             v["alive"]=relics.alive(g,me,p)

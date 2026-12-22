@@ -24,6 +24,7 @@ Wege sind frei, Funken fließen in Quests und Weltenwandeln. In der ersten Reise
 - Ist die Gilde zu bequem? Sie kostet nichts, wenn man vorher alles ausgibt.
 - Der Kessel tauscht zwei Karten gegen eine zweifarbige. Lohnt sich das, oder fehlen die Karten im Deck?
 - Sind zehn Runen zu schwer oder zu leicht? Mitschreiben ist möglich. Wer alle schafft, bekommt pro Reise drei Karten und ein Buch ohne Funken.
+- Cycling: Der Champion hilft einmal pro Reise, zum Testen bewusst offen. 15 Pakete liegen bereit. Ist ein Cycling-Deck damit zu leicht oder zu stark?
 - Das Goblinrennen: Setzen alle auf Grenzos Tipp, bringt jede Wette im Schnitt 1 Treasure Gewinn. Ist das zu viel? `PAYOUT`, `FAVOURITE` und `SWAY` stehen in `race.py`.
 - Die Schießübung: Treffen fast alle dreimal, ist die Ballista nur ein Wettlauf. `SIZE` in `treasures.py` ist die Zielgröße, `SWEEP` in `scene.js` das Tempo.
 - Kookus und die Jagd kosten 3 Funken und geben fünf und drei Karten. Lohnt sich der Wettlauf?

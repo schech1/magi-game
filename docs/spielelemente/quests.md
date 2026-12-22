@@ -19,6 +19,7 @@
 | Das Archiv der Sphinx | Visitarium | 1 | Hedron Archive | einmal pro Spieler |
 | Das gebrochene Licht | Reflecting Pool | 2 | Ash Barrens, Evolving Wilds und Mana Prism | einmal pro Spieler |
 | Der Steinkreis | Yavimaya | 1 | ein Ramos-Artefakt deiner Wahl, jedes nur einmal | einmal pro Spieler, mit Henge of Ramos |
+| Das Land unter dem Spiegel | Reflecting Pool | 1 | ein Land mit Cycling deiner Wahl, solange der Vorrat reicht | einmal pro Spieler, sobald solche Länder im Bestand sind |
 | Der Brunnen der verlorenen Träume | Reflecting Pool | 0 | Well of Lost Dreams | einmal am Tisch, mit 4 Karten der Rolle Lebensgewinn |
 | Jagd an den umkämpften Klippen | Llanowar | 3 | Rhox, Krosan Warchief und Contested Cliffs | einmal am Tisch, mit Wald, Gebirge und 3 Bestien |
 | Kookus und seine Hüter | Shiv | 3 | Kookus und alle vier Keeper of Kookus | einmal am Tisch, ab Runde 2 |
@@ -30,6 +31,8 @@ Eine Quest erscheint nur, solange ihre Karten im Bestand und frei sind. Mehrere 
 **Die Sternkompasse:** Der hohe Norden liegt in Benalia, der ferne Osten in der Tolarianischen Akademie, der tiefe Süden in den Caves of Koilos und der wilde Westen in Llanowar. Jeder findet nur einen selbst, danach bekommst du die anderen Gerüchte nicht mehr zu hören. Weitere Kompasse gibt es nur im Tausch. Ein Kompass zeigt nach Hause: Weltenwandeln in dein Startgebiet kostet dich keine Funken mehr, so oft du willst. Mit allen vier gilt das für jeden Ort.
 
 **Der Steinkreis:** Sobald du deine Henge of Ramos hast, leuchtet er in Yavimaya einmal auf der Weltkarte auf. Erst dann erscheint dort die Quest.
+
+**Der Stoische Champion** steht in der Arena von Estark. Einmal pro Reise gibst du ihm 1 Funken und eine deiner Karten und wählst ein Paket aus vier Karten: 2 Stoic Champion, 2 Lightning Rift, 2 Warped Researcher, 2 Invigorating Boon oder 1 Astral Slide. Den Rest füllen Karten mit Cycling, zuerst in der Farbe des Pakets und in deiner stärksten anderen Farbe. Die Hauptkarten gibt es nur bei ihm.
 
 Weitere besondere Karten geben [Ali, der Messingherold, die Wetterlicht](npc.md) und [Torsten in Benalia](minispiele.md).
 
