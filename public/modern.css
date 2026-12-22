@@ -1,0 +1,922 @@
+/* Modern layer on top of style.css.
+   Pixel type stays for titles, numbers and buttons; everything you read is set in the
+   system font. --mood is the light of the place you stand in, --tone that of the place shown. */
+:root {
+  --read: ui-rounded, "SF Pro Rounded", system-ui, "Segoe UI", Roboto, sans-serif;
+  --mood: #ffda8b;
+  --tone: #ffda8b;
+  --dim: #b9c4d2;
+  --line: #ffffff1c;
+  --glass: #0f1826;
+  --round: 16px;
+}
+body {
+  text-shadow: none;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── Lesetext ───────────────────────────────────────────────────── */
+p,
+label,
+table,
+.flavor,
+.purpose,
+.deal,
+.tollbar,
+.restnote,
+.sealnote,
+.pickline,
+.company,
+.card,
+.item,
+.note,
+.camp .hint,
+.talk small,
+.questrow small,
+.zoomview small,
+#toast {
+  font-family: var(--read);
+  font-size: 16px;
+  line-height: 1.45;
+  letter-spacing: 0;
+  text-shadow: none;
+}
+.talk small,
+.purpose,
+.card small,
+.questrow small,
+.reward .pickline small,
+.member span small {
+  font-family: var(--read);
+  font-size: 14px;
+  line-height: 1.4;
+}
+p b,
+.tollbar b,
+.deal b {
+  font-weight: 650;
+}
+.flavor {
+  color: #e6e3da;
+}
+.riddle {
+  font-size: 18px;
+}
+.kicker,
+.tagline {
+  font-family: Jersey, monospace;
+}
+input,
+select {
+  font-family: var(--read);
+  font-size: 16px;
+  text-shadow: none;
+  border: 1px solid #ffffff2e;
+  border-radius: 10px;
+  background: #060d18cc;
+}
+input:focus,
+select:focus {
+  border-color: var(--gold);
+}
+.choices input {
+  font-family: Jersey, monospace;
+  font-size: 28px;
+}
+h3 {
+  line-height: 1.1;
+}
+
+/* ── Knöpfe ─────────────────────────────────────────────────────── */
+button,
+.btn {
+  text-shadow: none;
+}
+button:not(:disabled):hover,
+button:focus-visible {
+  text-shadow: none;
+}
+button.primary {
+  color: #2a1a07;
+  background: linear-gradient(#ffe6a6, #f3b850);
+  border-radius: 12px;
+  padding: 9px 20px;
+  min-height: 48px;
+  box-shadow:
+    inset 0 1px #fff6d8,
+    0 4px 0 #8f5a1d,
+    0 8px 18px #0006;
+  transition:
+    transform 0.08s,
+    box-shadow 0.08s,
+    filter 0.15s;
+}
+button.primary:before {
+  display: none;
+}
+button.primary:not(:disabled):hover,
+button.primary:focus-visible {
+  color: #2a1a07;
+  filter: brightness(1.07);
+}
+button.primary:not(:disabled):active {
+  transform: translateY(3px);
+  box-shadow:
+    inset 0 1px #fff6d8,
+    0 1px 0 #8f5a1d;
+}
+button.primary:disabled {
+  color: #aab3c0;
+  background: #263143;
+  box-shadow: none;
+  opacity: 0.75;
+}
+.primary .orb {
+  box-shadow: 0 0 0 1.5px #8f3d12;
+  animation: none;
+}
+.commands button:not(.primary),
+.row > button:not(.primary, .back),
+.laneactions button:not(.primary),
+.ware button,
+.answers button,
+.offer > button:not(.primary),
+.special > .row > button,
+.card > button,
+.barter .deal,
+.wishes .wish {
+  color: #f0e8d2;
+  background: #ffffff0d;
+  border: 1px solid #ffffff2b;
+  border-radius: 12px;
+  padding: 7px 14px;
+  min-height: 44px;
+  transition:
+    transform 0.08s,
+    background 0.15s,
+    border-color 0.15s;
+}
+.commands button:not(.primary) {
+  min-height: 48px;
+}
+:is(.commands, .row, .laneactions, .ware, .answers, .offer, .barter, .wishes)
+  button:not(.primary, .back, :disabled):is(:hover, :focus-visible) {
+  background: #ffffff1c;
+  border-color: var(--gold);
+}
+:is(.commands, .row, .laneactions, .ware, .answers, .offer, .barter, .wishes)
+  button:not(.primary, .back, :disabled):active {
+  transform: scale(0.97);
+}
+.commands {
+  gap: 10px;
+  padding-top: 16px;
+  font-size: 23px;
+}
+.commands button:not(.primary) {
+  font-size: 21px;
+}
+#location .commands > button {
+  flex: 1 1 auto;
+}
+.answers button,
+.wishes .wish {
+  font-family: var(--read);
+  font-size: 16px;
+  line-height: 1.3;
+  font-style: normal;
+  text-align: left;
+}
+.ware button {
+  font-size: 18px;
+  min-height: 40px;
+  padding: 4px 10px;
+  margin-top: 6px;
+}
+.book > .primary {
+  color: #2a1a07;
+  background: linear-gradient(#ffe6a6, #f3b850);
+}
+.choices > button.primary {
+  color: #fff4d5;
+  background: none;
+  box-shadow: none;
+}
+.choices > button.primary:is(:hover, :focus-visible) {
+  color: var(--gold);
+}
+.back {
+  color: var(--dim);
+}
+
+/* ── Rahmen ─────────────────────────────────────────────────────── */
+.frame,
+.panel {
+  background: linear-gradient(160deg, #1a2638f2, #0d1521f7);
+  border: 1px solid #ffffff24;
+  border-radius: var(--round);
+  box-shadow:
+    inset 0 1px #ffffff14,
+    0 18px 50px #0009;
+}
+.frame:before,
+.frame:after {
+  display: none;
+}
+.dialog {
+  --glass: color-mix(in srgb, var(--tone) 9%, #0f1826);
+  background: linear-gradient(170deg, color-mix(in srgb, var(--tone) 20%, #131d2c), var(--glass) 45%);
+  border-color: color-mix(in srgb, var(--tone) 38%, transparent);
+}
+.dialog.q-once {
+  --glass: #17112c;
+  background: linear-gradient(170deg, #35265c, var(--glass) 55%);
+  border-color: #b48cff77;
+}
+.dialog.q-rumor {
+  --glass: #1d150c;
+  background: linear-gradient(170deg, #45341f, var(--glass) 55%);
+  border-color: #b8925a77;
+}
+/* The ornate frame is now a privilege of legendary quests. */
+.dialog.q-legend {
+  --glass: #1a1207;
+  background: linear-gradient(170deg, #4a3712, var(--glass) 55%);
+  border: 2px solid #ffd36b;
+  box-shadow:
+    inset 0 0 0 3px #1a1207,
+    inset 0 0 0 4px #a67c2b,
+    0 0 34px #ffcf5a55,
+    0 18px 50px #0009;
+}
+.portrait {
+  border-width: 1px;
+  border-radius: 12px;
+  background: radial-gradient(color-mix(in srgb, var(--tone) 42%, #1a2233), #070d17);
+  border-color: color-mix(in srgb, var(--tone) 55%, transparent);
+}
+.guff {
+  border: 0;
+  border-radius: 12px;
+}
+.dialogtop {
+  margin-bottom: 12px;
+  padding-bottom: 6px;
+}
+.arrow {
+  font: 24px/1 var(--read);
+  border-radius: 50%;
+}
+.paging .arrow {
+  width: 44px;
+  background: #ffffff0d;
+}
+.paging span {
+  min-width: 52px;
+  text-align: center;
+}
+.tollbar,
+.restnote,
+.company,
+.landchip,
+.partner,
+.dests button,
+.track {
+  border-radius: 12px;
+  border-color: #ffffff22;
+  background: #ffffff0a;
+}
+.tollbar,
+.restnote {
+  padding: 10px 14px;
+}
+button.company:is(:hover, :focus-visible) {
+  background: #ffffff18;
+}
+.card {
+  border-radius: 8px;
+  border-top: 0;
+}
+#toast,
+body.offline:after {
+  border: 1px solid #ffffff2b;
+  border-radius: 14px;
+  background: #0c1420f2;
+  box-shadow: 0 10px 30px #000a;
+}
+.curtain {
+  background: #050a14b8;
+  backdrop-filter: blur(6px);
+}
+.placename {
+  border-radius: 6px;
+  box-shadow: 0 2px 8px #000a;
+}
+.folk .tag,
+.walker .you {
+  border-radius: 5px;
+}
+
+/* ── Stimmung des Ortes ─────────────────────────────────────────── */
+#sky {
+  transition: filter 0.8s;
+}
+body:not([data-place=""])[data-place] #sky:after {
+  background:
+    radial-gradient(circle at 78% 30%, color-mix(in srgb, var(--mood) 24%, transparent), transparent 55%),
+    linear-gradient(#050914b0, color-mix(in srgb, var(--mood) 14%, #050914d9));
+}
+body:not([data-place=""])[data-place] #sky i {
+  background: var(--mood);
+  box-shadow: 0 0 8px 2px var(--mood);
+}
+[data-place="R"] #sky {
+  filter: sepia(0.5) hue-rotate(-28deg) saturate(1.7);
+}
+[data-place="B"] #sky {
+  filter: hue-rotate(40deg) saturate(1.15);
+}
+[data-place="G"] #sky,
+[data-place="S"] #sky {
+  filter: hue-rotate(-62deg) saturate(0.9);
+}
+[data-place="U"] #sky {
+  filter: hue-rotate(-22deg) saturate(1.35);
+}
+[data-place="W"] #sky,
+[data-place="V"] #sky {
+  filter: sepia(0.42) brightness(1.18);
+}
+[data-place="X"] #sky {
+  filter: sepia(0.55) saturate(1.2);
+}
+.atlas {
+  border-radius: var(--round);
+  overflow: hidden;
+  box-shadow:
+    0 0 0 1px #ffffff2b,
+    0 24px 70px color-mix(in srgb, var(--mood) 18%, #000c);
+}
+.atlas:before {
+  z-index: 1;
+  border-radius: inherit;
+}
+.life {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  image-rendering: pixelated;
+}
+
+/* ── Kopfzeile ──────────────────────────────────────────────────── */
+.hud > span:not(.fill, :empty),
+.hud > button {
+  padding: 0 11px;
+  min-height: 40px;
+  border-radius: 20px;
+  background: #0b1320c4;
+  border: 1px solid #ffffff1f;
+}
+.hud {
+  gap: 9px;
+}
+#timer:not(:empty) {
+  color: #ffd0a0;
+  font-variant-numeric: tabular-nums;
+}
+.grip {
+  display: none;
+}
+
+/* Long pages scroll beside the map instead of pushing it away. */
+@media (min-width: 851px) and (min-aspect-ratio: 11/10) {
+  .journey > .dialog {
+    max-height: calc(100svh - 92px);
+    overflow: auto;
+    scrollbar-width: thin;
+    padding: 22px 24px;
+  }
+}
+
+/* ── Hochformat: Karte randlos, Ort als hochziehbares Blatt ──────── */
+@media (max-aspect-ratio: 11/10) {
+  .playing:not(.tv) {
+    --map: min(100vw, calc(100svh - 372px));
+    overflow: hidden;
+  }
+  .playing:not(.tv) .hud {
+    width: 100%;
+    min-height: 56px;
+    padding: 0 10px;
+    gap: 7px;
+  }
+  .playing:not(.tv) .hud > :is(span:not(.fill, :empty), button) {
+    padding: 0 9px;
+  }
+  .playing:not(.tv) .journey:not(.spectator) {
+    display: block;
+    width: 100%;
+    padding: 0;
+  }
+  .playing:not(.tv) .journey:not(.spectator) .atlas {
+    width: var(--map);
+    margin: auto;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .playing .journey > #location {
+    position: fixed;
+    z-index: 6;
+    left: 50%;
+    bottom: 0;
+    top: calc(56px + var(--map) - 18px);
+    width: min(100%, 720px);
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    overflow: auto;
+    overscroll-behavior: contain;
+    padding: 0 18px;
+    border-radius: 22px 22px 0 0;
+    border-width: 1px 0 0;
+    box-shadow:
+      inset 0 1px #ffffff1f,
+      0 -14px 40px #000a;
+    transition: top 0.28s cubic-bezier(0.2, 0.9, 0.3, 1);
+  }
+  .playing .journey > #location.tall {
+    top: 64px;
+  }
+  #location > * {
+    flex-shrink: 0;
+  }
+  .grip {
+    display: block;
+    position: sticky;
+    top: 0;
+    z-index: 3;
+    width: 100%;
+    min-height: 26px;
+    height: 26px;
+    padding: 0;
+    touch-action: none;
+    cursor: grab;
+  }
+  .grip:before {
+    content: "";
+    position: absolute;
+    top: 9px;
+    left: calc(50% - 21px);
+    width: 42px;
+    height: 5px;
+    border-radius: 3px;
+    background: #ffffff59;
+  }
+  /* The main action always lies under the thumb. */
+  #location .commands {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    margin: auto -18px 0;
+    padding: 18px 18px max(16px, env(safe-area-inset-bottom));
+    background: linear-gradient(transparent, var(--glass) 26%);
+  }
+  .playing #more {
+    bottom: 92px;
+    width: 38px;
+    height: 38px;
+    min-height: 0;
+    border-width: 1px;
+  }
+  .playing #toast {
+    top: 66px;
+    bottom: auto;
+  }
+}
+@media (max-aspect-ratio: 11/10) and (max-height: 700px) {
+  .playing:not(.tv) {
+    --map: min(100vw, calc(100svh - 326px));
+  }
+}
+@media (max-width: 360px) {
+  .hud {
+    font-size: 19px;
+  }
+  .playing:not(.tv) .hud {
+    padding: 0 6px;
+    gap: 4px;
+  }
+  .playing:not(.tv) .hud > :is(span:not(.fill, :empty), button) {
+    padding: 0 6px;
+  }
+  .commands button:not(.primary) {
+    font-size: 19px;
+    padding: 7px 10px;
+  }
+  button.primary {
+    padding: 9px 14px;
+  }
+}
+
+/* ── Sammelalbum ────────────────────────────────────────────────── */
+.satchel {
+  max-width: 860px;
+}
+.albumtop {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+.albumtop h2 {
+  margin: 0;
+}
+.dial {
+  flex-shrink: 0;
+  width: 92px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  line-height: 0.9;
+  background:
+    radial-gradient(closest-side, #101a29 80%, transparent 81%),
+    conic-gradient(var(--gold) calc(var(--share) * 1%), #ffffff1c 0);
+}
+.dial b {
+  font-size: 36px;
+}
+.dial small {
+  font-size: 17px;
+}
+.landchip.none {
+  opacity: 0.42;
+}
+.stats-panel {
+  margin: 14px 0;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: #ffffff0a;
+}
+.stats-panel > small {
+  font: 14px/1.4 var(--read);
+}
+.curve {
+  height: 104px;
+  margin: 0 0 4px;
+  gap: 8px;
+}
+.curve i {
+  border: 0;
+  border-radius: 5px 5px 2px 2px;
+  background: linear-gradient(#ffe6a6, #d8923b);
+}
+.curve b {
+  font-size: 19px;
+}
+.album {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(88px, 1fr));
+  gap: 10px;
+  margin-top: 14px;
+}
+.sleeve {
+  display: block;
+  padding: 0;
+  min-height: 0;
+  aspect-ratio: 63 / 88;
+  border-radius: 7px;
+  transition: transform 0.16s;
+}
+button.sleeve {
+  cursor: zoom-in;
+}
+button.sleeve:is(:hover, :focus-visible) {
+  transform: translateY(-5px) scale(1.03);
+}
+.sleeve .mtg {
+  width: 100%;
+  height: 100%;
+}
+.sleeve.empty {
+  border: 1.5px dashed #ffffff26;
+  background: #ffffff06;
+}
+
+/* ── Belohnung: verdeckt austeilen, umdrehen, Folienglanz ────────── */
+.glory .reward h2 {
+  text-shadow:
+    0 3px #6f391c,
+    0 0 40px #ffcf6b66;
+}
+.glory.fresh .hand > *,
+.glory.fresh .bonus .mtg {
+  animation: dealt 0.5s cubic-bezier(0.2, 0.9, 0.3, 1) both;
+  animation-delay: calc(0.25s + var(--i) * 0.14s);
+}
+.glory.fresh .hand .mtg {
+  animation: flip 0.6s ease-in-out both;
+  animation-delay: calc(0.85s + var(--i) * 0.24s);
+}
+/* All cards kept: the card itself is the child of the hand and does both. */
+.glory.fresh .hand > .mtg {
+  animation:
+    dealt 0.5s cubic-bezier(0.2, 0.9, 0.3, 1) both,
+    flip 0.6s ease-in-out;
+  animation-delay: calc(0.25s + var(--i) * 0.14s), calc(0.85s + var(--i) * 0.24s);
+}
+.glory.fresh .hand .mtg:before {
+  content: "✦";
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: grid;
+  place-items: center;
+  border-radius: inherit;
+  color: #ffdc91;
+  font-size: 44px;
+  background:
+    radial-gradient(circle, #8a4f26 0 24%, #3d2013 25% 27%, transparent 28%),
+    repeating-linear-gradient(45deg, #2c1a2e 0 6px, #341f36 6px 12px);
+  box-shadow:
+    inset 0 0 0 5px #1a0f1c,
+    inset 0 0 0 6px #b98a48;
+  animation: uncover 0.6s steps(1) both;
+  animation-delay: calc(0.85s + var(--i) * 0.24s);
+  pointer-events: none;
+}
+.glory.fresh .commands {
+  animation-delay: 0.5s;
+}
+@keyframes dealt {
+  from {
+    transform: translateY(-46vh) rotate(14deg) scale(0.7);
+    opacity: 0;
+  }
+}
+@keyframes flip {
+  0%,
+  100% {
+    scale: 1 1;
+  }
+  50% {
+    scale: 0.02 1.06;
+  }
+}
+@keyframes uncover {
+  0% {
+    visibility: visible;
+  }
+  50%,
+  100% {
+    visibility: hidden;
+  }
+}
+.mtg.foil:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+  pointer-events: none;
+  mix-blend-mode: color-dodge;
+  opacity: 0.5;
+  background: linear-gradient(
+    115deg,
+    transparent 30%,
+    #ff7ac655 40%,
+    #ffe27a77 47%,
+    #7affd966 54%,
+    #7aa8ff66 61%,
+    transparent 72%
+  );
+  background-size: 260% 100%;
+  animation: foil 4.5s ease-in-out infinite;
+}
+@keyframes foil {
+  from {
+    background-position: 130% 0;
+  }
+  60%,
+  to {
+    background-position: -60% 0;
+  }
+}
+.zoom {
+  z-index: 3;
+  border-width: 1px;
+  background: #0a1222cc;
+}
+
+@media (min-width: 700px) {
+  .album {
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 16px;
+  }
+}
+.reward .bonus {
+  margin-top: 30px;
+}
+#location .tollbar {
+  margin: 8px 0 10px;
+}
+
+/* ── TV als Spielbrett ──────────────────────────────────────────── */
+.tv.playing .journey.spectator {
+  width: 100%;
+  max-width: none;
+  min-height: 100svh;
+  padding: 2vh 2vw;
+  gap: 2vw;
+  grid-template-columns: min(96svh, 62vw) minmax(0, 1fr);
+  align-items: stretch;
+}
+.tv .atlas {
+  align-self: center;
+}
+.board {
+  display: flex;
+  flex-direction: column;
+  gap: 2vh;
+  min-width: 0;
+}
+.board .frame {
+  padding: 2.4vh 1.8vw;
+}
+.board .news {
+  flex: 1;
+  overflow: hidden;
+}
+.board h2 {
+  font-size: clamp(34px, 5.6vh, 76px);
+  margin: 0;
+}
+.board #timer {
+  font-size: clamp(34px, 6.4vh, 84px);
+  color: #ffd0a0;
+}
+.seat {
+  display: flex;
+  align-items: center;
+  gap: 1vw;
+  padding: 1.3vh 0;
+  border-top: 1px solid var(--line);
+  font-size: clamp(20px, 3.2vh, 42px);
+}
+.seat .figure {
+  width: clamp(26px, 4.6vh, 58px);
+}
+.seat .row {
+  flex-wrap: nowrap;
+}
+.seat small {
+  font: clamp(13px, 1.8vh, 22px) / 1.4 var(--read);
+}
+.seat .where {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.meter {
+  height: clamp(8px, 1.2vh, 14px);
+  margin: 0.6vh 0;
+  border-radius: 8px;
+  background: #ffffff17;
+  overflow: hidden;
+}
+.meter i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--tone);
+}
+.news p {
+  margin: 1vh 0;
+  padding-left: 14px;
+  border-left: 3px solid var(--tone);
+  font-size: clamp(15px, 2.3vh, 28px);
+  color: #e6e3da;
+}
+.news p:first-of-type {
+  animation: arrive 0.5s ease-out;
+}
+.news p:nth-of-type(n + 3) {
+  opacity: 0.6;
+}
+@media (max-aspect-ratio: 11/10) {
+  .tv.playing .journey.spectator {
+    display: flex;
+  }
+  .tv .atlas {
+    width: 100%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .glory.fresh .hand .mtg:before {
+    display: none;
+  }
+}
+
+/* ── TV-Modus: Knopf und eigene Lobby ───────────────────────────── */
+.tvbutton {
+  display: block;
+  margin-top: 18px;
+  padding: 12px 16px;
+  text-align: left;
+  border: 1px solid #ffffff2b;
+  border-radius: 12px;
+  background: #ffffff0a;
+}
+.tvbutton:is(:hover, :focus-visible) {
+  border-color: var(--gold);
+  background: #ffffff17;
+}
+.tvbutton b {
+  display: block;
+  font-size: 23px;
+}
+.tvbutton small {
+  font: 14px/1.4 var(--read);
+}
+.tvlobby {
+  width: min(92vw, 1500px);
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 3vh 2.5vw;
+}
+.tvlobby > .wordmark,
+.tvlobby > .hint {
+  grid-column: 1 / -1;
+  text-align: center;
+}
+.tvlobby h1 {
+  font-size: clamp(64px, 15vh, 190px);
+}
+.tvlobby .tagline {
+  font-size: clamp(20px, 3vh, 40px);
+}
+.tvinvite {
+  display: flex;
+  align-items: center;
+  gap: 2.4vw;
+}
+.tvlobby .qr {
+  flex-shrink: 0;
+  border-radius: 14px;
+  overflow: hidden;
+}
+.tvlobby .qr svg {
+  width: clamp(150px, 31vh, 420px);
+  height: auto;
+  aspect-ratio: 1;
+}
+.tvlobby p {
+  font-size: clamp(16px, 2.5vh, 32px);
+}
+.tvlobby .kicker {
+  font-size: clamp(16px, 2.4vh, 30px);
+}
+.tvlobby .code {
+  font-size: clamp(52px, 11vh, 140px);
+  line-height: 1;
+}
+.tvparty .member {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 1.2vh 0;
+  font-size: clamp(22px, 3.6vh, 46px);
+}
+.tvparty .member .figure {
+  width: clamp(28px, 5vh, 62px);
+}
+.tvparty .member small {
+  font-size: clamp(14px, 2vh, 24px);
+}
+@media (max-aspect-ratio: 11/10) {
+  .tvlobby {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ── Handy quer: Karte und Ort nebeneinander ─────────────────────── */
+@media (max-width: 850px) and (min-aspect-ratio: 11/10) {
+  .playing:not(.tv) .journey {
+    display: grid;
+    grid-template-columns: calc(100svh - 70px) minmax(0, 1fr);
+    align-items: start;
+    gap: 14px;
+    width: 96%;
+    padding: 0;
+  }
+  .playing:not(.tv) .atlas {
+    width: 100%;
+  }
+  .playing:not(.tv) .journey > .frame {
+    max-height: calc(100svh - 70px);
+    overflow: auto;
+    padding: 14px 16px;
+  }
+}

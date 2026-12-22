@@ -36,6 +36,15 @@ class Campaign(unittest.TestCase):
         self.assertEqual(self.p["hints"],1)
         self.assertNotIn("pocket",next(iter(view(self.g,self.ids[0],False)["cards"].values())))
 
+    def test_observer_sees_progress_but_no_cards(self):
+        self.do("take",key="expeditionG")
+        self.claim()
+        v=view(self.g,None,False)
+        self.assertEqual(v["players"][self.ids[0]]["stock"],library(self.p))
+        self.assertGreater(library(self.p),0)
+        self.assertEqual(v["cards"],{})
+        self.assertNotIn("cards",v["players"][self.ids[0]])
+
     def claim(self,n=0):
         o=self.g["players"][self.ids[n]]["offer"]
         self.do("pick",n,id=o["id"],ids=o["ids"][:o["take"]])

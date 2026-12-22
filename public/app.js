@@ -209,6 +209,7 @@ async function rpc(action, data = {}, poll = false) {
     const old = g;
     v.at = performance.now();
     g = v;
+    gossip(old, v);
     if (!tv && v.p) {
       const snapshot = {
         ...v,
@@ -566,7 +567,7 @@ function host() {
   return `<div class="split"><div>${panel(
     "Spielleitung",
     `<p>${g.free} freie Karten · ${g.demo ? "Demo-Binder" : "Eigener Bestand"}</p>
- <a href="${link()}&tv" target="_blank">TV-Ansicht öffnen</a>${players}`,
+ ${tvButton()}${players}`,
   )}
  ${panel("Verlauf", g.log.slice().reverse().map(e).join("<br>"))}</div><div>
  ${panel(
@@ -699,6 +700,12 @@ document.addEventListener("click", async (ev) => {
     return val("code").trim().length === 5
       ? enter(val("code"))
       : toast("Fünf Zeichen eingeben");
+  if (a === "watch") {
+    const wanted = val("code").trim().toUpperCase();
+    if (wanted.length !== 5) return toast("Fünf Zeichen eingeben");
+    location.href = "/?raum=" + encodeURIComponent(wanted) + "&tv";
+    return;
+  }
   if (a === "resume") return enter(localStorage.getItem("recent"));
   if (
     a === "tab" ||

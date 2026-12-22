@@ -876,6 +876,7 @@ def view(g,me,admin):
     for i,t in g["players"].items():
         v["players"][i]={k:t[k] for k in ("name","loc","ready","out","home")}
         v["players"][i]["rested"]=t.get("rested",False)
+        v["players"][i]["stock"]=library(t)     # deck progress for the TV board
         v["players"][i].update(src=t.get("src",t["loc"]),eta=round(max(0,t.get("arrive",0)-time.time()),2),tint=tint(g,t),
                                trip=t.get("trip",TRAVEL),warp=t.get("warp",False))
         if admin:
