@@ -9,6 +9,7 @@ Die installierte Version nutzt die auf dem LAN-Host vorhandene Python-Standardbi
 | world.py | Orte, Ring der Regionen, Rollen, Standardquests und Ziehungen | inventory, reward, ley, routes |
 | cards.py | Kartendatenbank cards.sqlite3: Import, Scryfall-Daten, Rollen, Bilder | import, collection |
 | relics.py | Mangara, Tocasias Ausgrabung, graue Orte | peace, dig, prepare, alive |
+| minigames.py | Agathas Kessel, Runen der Akademie | brew, runes, lesson |
 | carousel.py | Teferis Zeitstrudel | begin, pick, tick, show |
 | sphinx.py | Fragen der Rätselsphinx und ihre richtigen Antworten | ask, about_players, about_cards |
 | placeholders.json | Platzhalter der Gilde und Preis der Sphinx | game.placeholders |

@@ -1002,9 +1002,10 @@ class Relics(unittest.TestCase):
     def test_grey_places(self):
         g,(a,_,_)=self.g,self.ps
         a.update(ap=0)
-        self.assertEqual(set(view(g,self.ids[0],False)["alive"]),{"H","V","D","A"})   # the merchant is in the bazaar
+        self.assertEqual(set(view(g,self.ids[0],False)["alive"]),{"H","V","D","A","U"})   # the merchant is in the bazaar
         a["sphinx"]["asked"]=3
         a["digs"]=3
+        a["runes"]=dict(seq="WUBRGWUB",n=4,over=True)
         a["flags"].append("arena")
         a["lands"]["G"]=2
         self.assertEqual(set(view(g,self.ids[0],False)["alive"]),set("HP"))
@@ -1032,6 +1033,103 @@ class Relics(unittest.TestCase):
 def dict_player(g,i):
     g["players"][i]["loc"]="D"
     return g["players"][i]
+
+class Minigames(unittest.TestCase):
+    """Agatha's cauldron and the runes of the academy."""
+    def setUp(self):
+        game.TRAVEL=game.WARP=0
+        random.seed(5)
+        self.g=new(binder=demo())
+        self.ids=[join(self.g,dict(name=n,loc="G")) for n in "AB"]
+        start(self.g)
+        self.p=self.g["players"][self.ids[0]]
+        # Only two recipes and three books, so the outcome is known.
+        for c in self.g["cards"].values():
+            if len(c["color"])>1:
+                c["color"]=""
+        free=[c for c in self.g["cards"].values() if c["kind"]=="normal" and len(c["color"])==1 and "Land" not in c["tags"]]
+        for n,c in enumerate(free[-6:]):
+            c.update(color="WU" if n<4 else "BR",name=f"Gold {n//2}")
+        for n,c in enumerate(free[:3]):
+            c.update(color="",name=f"Tome of Tests {n}",tags=["Artefakt"])
+
+    def do(self,action,**data):
+        return act(self.g,self.ids[0],False,dict(action=action,**data))
+
+    def card(self,color):
+        i=next(i for i,c in inventory(self.g).items() if c["kind"]=="normal" and c["color"]==color and "Land" not in c["tags"])
+        game.gain(self.g,self.p,[i])
+        return i
+
+    def test_brew(self):
+        g,p=self.g,self.p
+        w,w2,u,r=self.card("W"),self.card("W"),self.card("U"),self.card("R")
+        self.assertIn("B",view(g,self.ids[0],False)["alive"])
+        with self.assertRaises(ValueError):
+            self.do("brew",cards=[w,u])             # not in Urborg
+        p["loc"]="B"
+        v=view(g,self.ids[0],False)["cauldron"]
+        self.assertEqual((set(v["cards"]),v["recipes"],v["used"]),({w,w2,u,r},["BR","WU"],False))
+        for bad in ([w,w2],[w],[w,w],[w,r],[w,u,r],"WU",None):
+            with self.assertRaises(ValueError):
+                self.do("brew",cards=bad)
+        self.assertEqual(len(p["cards"]),4)
+        ap=p["ap"]
+        self.do("brew",cards=[u,w])
+        o=p["offer"]
+        self.assertEqual(len({g["cards"][i]["name"] for i in o["ids"]}),2)
+        self.assertTrue(all(g["cards"][i]["color"]=="WU" for i in o["ids"]))
+        self.assertEqual((p["cards"],p["ap"]),([w2,r],ap))
+        self.assertIn(w,inventory(g))
+        with self.assertRaises(ValueError):
+            self.do("pick",id=o["id"],ids=[])       # the ingredients are gone, so something is taken out
+        self.do("pick",id=o["id"],ids=o["ids"][:1])
+        self.assertIn(o["ids"][0],p["cards"])
+        self.assertNotIn("B",view(g,self.ids[0],False)["alive"])
+        with self.assertRaises(ValueError):
+            self.do("brew",cards=[w2,self.card("U")])
+
+    def test_special_cards_stay_out_of_the_cauldron(self):
+        w=self.card("W")
+        self.g["cards"][w]["special"]=True
+        self.p["loc"]="B"
+        self.assertEqual(view(self.g,self.ids[0],False)["cauldron"]["cards"],[])
+
+    def test_runes(self):
+        g,p=self.g,self.p
+        with self.assertRaises(ValueError):
+            self.do("runes")
+        p.update(loc="U",hints=0,coins=0)
+        self.do("runes")
+        for n in range(3,9):
+            v=view(g,self.ids[0],False)
+            self.assertEqual((v["circle"]["n"],len(v["circle"]["seq"])),(n,n))
+            self.assertNotIn("runes",v["p"])        # the rest of the sequence stays secret
+            self.assertFalse(any(a==b for a,b in zip(v["circle"]["seq"],v["circle"]["seq"][1:])))
+            self.do("runes",guess=v["circle"]["seq"])
+            self.assertEqual((p["hints"],p["coins"]),(int(n>=4),int(n>=6)))
+        cards=[g["cards"][i] for i in p["offer"]["ids"]]
+        self.assertEqual(len(cards),2)
+        self.assertTrue("U" in cards[0]["color"] and {"Counterspell","Card Draw"}&set(cards[0]["tags"]))
+        self.assertIn("Tome",cards[1]["name"])
+        self.do("pick",id=p["offer"]["id"],ids=p["offer"]["ids"][:1])
+        with self.assertRaises(ValueError):
+            self.do("runes",guess="W")
+        self.assertNotIn("U",view(g,self.ids[0],False)["alive"])
+
+    def test_wrong_rune_ends_it(self):
+        p=self.p
+        p["loc"]="U"
+        self.do("runes")
+        for bad in ("",None,"WUBRG",["W"]):
+            with self.assertRaises(ValueError):
+                self.do("runes",guess=bad)
+        right=p["runes"]["seq"][0]
+        self.do("runes",guess=next(c for c in "WUBRG" if c!=right))
+        self.assertTrue(p["runes"]["over"])
+        self.assertEqual(view(self.g,self.ids[0],False)["circle"]["seq"],"")
+        start(self.g)
+        self.assertIsNone(p["runes"])
 
 class Whirl(unittest.TestCase):
     """Teferi's whirl of time."""

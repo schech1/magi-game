@@ -123,7 +123,7 @@ def dig(g,me,p,tile):
 
 def alive(g,me,p):
     """Places where this planeswalker can still do something without a spark."""
-    import sphinx
+    import sphinx, minigames
     loose=[i for i in p["cards"] if g["cards"][i]["kind"]=="normal" and not game.special_card(g["cards"][i])
            and "Land" not in g["cards"][i]["tags"] and i not in game.busy(g)]
     stock="shop" not in g["taken"] or (g["shop"] and (p["coins"]>=2 or p["hints"]))
@@ -133,6 +133,10 @@ def alive(g,me,p):
         found.add("V")
     if p["digs"]<DIGS and not all(g["dig"]["field"]):
         found.add("D")
+    if not (p.get("runes") or {}).get("over"):
+        found.add("U")
+    if minigames.brewable(g,p,inventory(g)):
+        found.add("B")
     if loose:
         found.add("X")
     if rivals and "arena" not in p["flags"]:

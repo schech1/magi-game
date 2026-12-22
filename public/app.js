@@ -706,7 +706,16 @@ document.addEventListener("click", async (ev) => {
     chime("ask");
     return render();
   }
-  if (uiAction(a, d)) return;
+  if (paying || uiAction(a, d)) return;
+  if (a === "brew") {
+    paying = true;
+    try {
+      await stew();
+    } finally {
+      paying = false;
+    }
+    ingredients = [];
+  }
   if (a === "enter")
     return val("code").trim().length === 5
       ? enter(val("code"))

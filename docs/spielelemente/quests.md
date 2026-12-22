@@ -15,7 +15,7 @@ Bibliotheksschein, Yavimayas Wurzeln, Der letzte Hüter und Der Handelsposten er
 
 **Rarität:** „Erkunde …“ und die günstigen Quests geben Commons und dazu eine Uncommon. Expeditionen, der Basar, Koilos und Tocasia's Dig Site geben Uncommons und dazu eine Common. Als Uncommon zählt auch alles Seltenere. Im Editor lässt sich die Stufe je Quest einstellen.
 
-**Ohne Funken** werden alle Orte grau, an denen du nichts mehr tun kannst, und ebenso die Quests, die du nicht bezahlen kannst. Farbig bleiben Orte mit Aktionen ohne Funken, etwa Basar, Sphinx, Ausgrabung oder der Schrein.
+**Ohne Funken** werden alle Orte grau, an denen du nichts mehr tun kannst, und ebenso die Quests, die du nicht bezahlen kannst. Farbig bleiben Orte mit Aktionen ohne Funken, etwa Basar, Sphinx, Ausgrabung, Kessel, Runen oder der Schrein.
 
 **Vor dem Bezahlen** fragt das Spiel immer nach und zeigt den Preis. Dann fliegen Funken, Treasure oder Hinweise in die Quest.
 

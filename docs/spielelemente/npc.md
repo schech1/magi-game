@@ -6,6 +6,7 @@
 - **Ali aus Kairo:** verkauft im Basar, siehe [Händler](haendler.md).
 - **Commodore Guff:** leitet die [Abenteurergilde](gilde.md) im Basar.
 - **Mangara und Tocasia:** geben [Diamanten](diamanten.md).
+- **Agatha:** braut in Urborg mit ihrem [Seelenkessel](minispiele.md).
 - **Teferi:** wirkt nach jeder Reise den [Zeitstrudel](laender.md).
 - **Die Sphinx:** wacht im [Visitarium](sphinx.md).
 

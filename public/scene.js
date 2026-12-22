@@ -23,6 +23,8 @@ let encounter = 0,
   whirlState = "",
   tribute = {},
   wish = { key: "", lands: {} },
+  ingredients = [],
+  rune = { guess: "", busy: false, shown: 0 },
   asking = null,
   paying = false,
   ticker = [];
@@ -408,12 +410,12 @@ function reward(o) {
 }
 function claimLabel(left, o = g.p.offer) {
   const kind = o?.q?.kind;
-  if (left <= 0 || ["market", "guild", "sphinx", "relic"].includes(kind)) return "Belohnung annehmen";
+  if (left <= 0 || ["market", "guild", "sphinx", "relic", "brew"].includes(kind)) return "Belohnung annehmen";
   if (kind === "artifacts") return `Annehmen · +${left} Treasure`;
   return g.p.hints < (g.cap || 6) ? "Annehmen · +1 Hinweis" : "Belohnung annehmen";
 }
 function leftNote(o) {
-  if (["market", "guild", "sphinx", "relic"].includes(o.q.kind)) return "";
+  if (["market", "guild", "sphinx", "relic", "brew"].includes(o.q.kind)) return "";
   if (o.q.kind === "artifacts") return "<small>Jede ausgelassene Karte bringt 1 Treasure.</small>";
   return "<small>Lässt du etwas liegen, bekommst du 1 Hinweis.</small>";
 }
@@ -595,6 +597,172 @@ document.addEventListener("input", (ev) => {
   if (k && ev.target.value !== "") pour(k, +ev.target.value);
 });
 document.addEventListener("focusout", (ev) => ev.target.dataset?.wish && balance());
+
+// ── Agatha's cauldron ───────────────────────────────────────────
+const mixed = (a, b) => ["W", "U", "B", "R", "G"].filter((c) => (a + b).includes(c)).join("");
+function cauldronPage() {
+  const { used, cards, recipes } = g.cauldron;
+  ingredients = ingredients.filter((i) => cards.includes(i));
+  const tint = ingredients.map((i) => hue[g.cards[i].color]),
+    first = ingredients.length === 1 ? g.cards[ingredients[0]].color : "";
+  const fits = (c) => recipes.some((r) => r.includes(c)) && (!first || recipes.includes(mixed(first, c)));
+  const able = new Set(cards.map((i) => g.cards[i].color)).size > 1;
+  const line = used
+    ? "Geduld. Ein guter Sud will ruhen. Komm auf der nächsten Reise wieder zu mir."
+    : able
+      ? "Komm ruhig näher. Zwei Farben gibst du mir, und eine Seele mit beiden steigt heraus."
+      : "Mit leeren Händen? Bring mir zwei Karten verschiedener Farben, dann zeige ich dir etwas.";
+  const row = (i) => {
+    const on = ingredients.includes(i),
+      off = !on && (ingredients.length > 1 || !fits(g.cards[i].color));
+    return `<button class="choose ingredient ${on ? "on" : ""}" data-action="ingredient" data-body="${e(JSON.stringify({ card: i }))}" aria-pressed="${on}" ${off ? "disabled" : ""}>${mini(i)}</button>`;
+  };
+  return `<div class="kettle ${tint.length ? "tinted" : ""}" style="--a:${tint[0] || "transparent"};--b:${tint[1] || tint[0] || "transparent"}"><img class="guff" src="/agatha.webp" width="768" height="512" alt="Agatha mit Hexenhut und langem rotem Haar rührt in ihrem eisernen Seelenkessel"><i class="brew"></i>${[0, 1, 2, 3].map((n) => `<i class="bubble" style="--n:${n}"></i>`).join("")}</div>
+ <h3>Agatha</h3><small>Der Seelenkessel · einmal pro Reise, ohne Funken</small>
+ <p class="flavor">„${line}“</p>
+ ${
+   used || !able
+     ? ""
+     : `<p class="deal">Du gibst: zwei einfarbige Karten verschiedener Farben<br>Du bekommst: <b>eine Karte in beiden Farben</b>, zwei stehen zur Wahl</p>
+ <p class="pickline">Zutaten · <b>${ingredients.length} / 2</b></p><div class="hand small sacrifices">${cards.map(row).join("")}</div>
+ <div class="commands">${primary("In den Kessel werfen", "brew", {}, ingredients.length !== 2)}</div>`
+ }`;
+}
+// Both cards tumble into the brew, it takes their colours and boils over.
+async function stew() {
+  const pot = document.querySelector(".kettle .brew");
+  if (!pot || !motion()) return;
+  const sheet = $("location");
+  if (sheet) sheet.scrollTop = 0;
+  pot.scrollIntoView({ block: "center" });
+  const to = pot.getBoundingClientRect(),
+    x = to.left + to.width / 2,
+    y = to.top + to.height / 2;
+  const colours = ingredients.map((i) => hue[g.cards[i].color]);
+  const splash = (tint, n) => {
+    for (let j = 0; j < n; j++) {
+      const s = document.createElement("i");
+      s.className = "grit";
+      s.style.cssText = `left:${x}px;top:${y}px;background:${tint}`;
+      document.body.appendChild(s);
+      const dx = (Math.random() - 0.5) * to.width * 1.1,
+        dy = -40 - Math.random() * 80;
+      s.animate([{ translate: "0 0" }, { translate: `${dx * 0.6}px ${dy}px`, offset: 0.45 }, { translate: `${dx}px 20px`, opacity: 0 }], { duration: 620, easing: "ease-out" }).finished.then(() => s.remove());
+    }
+  };
+  await Promise.all(
+    ingredients.map((i, n) => {
+      const ghost = document.createElement("div");
+      ghost.className = "ghost";
+      ghost.innerHTML = mini(i);
+      const w = 92,
+        h = 128,
+        side = n ? 1 : -1;
+      ghost.style.cssText = `left:${x - w / 2}px;top:${y - h / 2}px;width:${w}px;height:${h}px`;
+      document.body.appendChild(ghost);
+      return ghost
+        .animate(
+          [
+            { translate: `${side * 150}px 90px`, rotate: "0deg", scale: 0.7, opacity: 0 },
+            { translate: `${side * 82}px -110px`, rotate: `${side * 30}deg`, scale: 1, opacity: 1, offset: 0.45 },
+            { translate: "0 0", rotate: `${side * 300}deg`, scale: 0.12, opacity: 1 },
+          ],
+          { duration: 900, delay: n * 380, easing: "ease-in", fill: "both" },
+        )
+        .finished.then(() => {
+          ghost.remove();
+          chime("plop");
+          splash(colours[n], 14);
+        });
+    }),
+  );
+  chime("brew");
+  document.querySelector(".kettle")?.animate([{ filter: "brightness(1)" }, { filter: "brightness(2.2) saturate(1.4)", offset: 0.6 }, { filter: "brightness(1.2)" }], { duration: 620 });
+  colours.forEach((c) => splash(c, 18));
+  await new Promise((done) => setTimeout(done, 560));
+}
+
+// ── The runes of the academy ────────────────────────────────────
+const pause = (ms) => new Promise((done) => setTimeout(done, ms));
+function runePage() {
+  const { n, over, seq, last } = g.circle;
+  const line = over
+    ? n === last
+      ? "Der Kreis verneigt sich vor dir. So weit kommen nur wenige."
+      : "Die Steine sind dunkel. Auf der nächsten Reise singen sie wieder."
+    : n
+      ? rune.busy
+        ? "Sieh hin und hör zu …"
+        : "Jetzt du. Berühre die Steine in derselben Reihenfolge."
+      : "Fünf Steine, fünf Stimmen. Sie singen dir etwas vor, und du antwortest.";
+  const steps = [4, 6, 8].map((k) => `<li class="${n > k || (over && n === last) ? "won" : ""}"><b>${k}</b>${{ 4: `1 ${sprite("clue")}`, 6: `1 ${sprite("gold")}`, 8: "Zauber oder Buch" }[k]}</li>`).join("");
+  const stones = ["W", "U", "B", "R", "G"]
+    .map((c, i) => {
+      const a = -Math.PI / 2 + (i * 2 * Math.PI) / 5;
+      return `<button type="button" class="mana" data-stone="${c}" style="left:${50 + 26.7 * Math.cos(a)}%;top:${63.7 + 23 * Math.sin(a)}%;--tone:${hue[c]}" data-action="stone" data-body='{"c":"${c}"}' aria-label="Runenstein ${colors[c]}">${sprite("gem", hue[c])}</button>`;
+    })
+    .join("");
+  return `<div class="runes ${over ? "dark" : ""} ${n && !over && !rune.busy ? "yours" : ""}">${stones}</div>
+ <h3>Die Runen der Akademie</h3><small>Einmal pro Reise, ohne Funken</small>
+ <p class="flavor" id="runeline">„${line}“</p>
+ <ul class="runesteps">${steps}</ul>
+ ${n ? (over ? "" : `<p class="pickline runecount">${n} Runen · <b>${rune.guess.length} / ${n}</b></p>`) : `<div class="commands">${primary("Den Kreis berühren", "runes")}</div>`}`;
+}
+function flash(c, ms = 380) {
+  const el = document.querySelector(`[data-stone="${c}"]`);
+  if (!el) return false;
+  chime("rune" + c);
+  el.classList.add("lit");
+  setTimeout(() => el.classList.remove("lit"), ms);
+  return true;
+}
+// Plays the part of the sequence that is due, once per round.
+async function sing() {
+  const c = g?.circle;
+  if (!c || c.over || !c.n || rune.busy || rune.shown === c.n || !document.querySelector(".runes")) return;
+  rune = { guess: "", busy: true, shown: c.n };
+  document.querySelector(".runes").classList.remove("yours");
+  const seq = c.seq,
+    beat = 760 - 45 * c.n;
+  const line = $("runeline");
+  if (line) line.textContent = "„Sieh hin und hör zu …“";
+  await pause(900);
+  for (const s of seq) {
+    // Whoever turns the page meanwhile sees the round again from the start.
+    if (!flash(s, beat * 0.62)) {
+      rune = { guess: "", busy: false, shown: 0 };
+      return;
+    }
+    await pause(beat);
+  }
+  rune.busy = false;
+  render();
+}
+async function touch(c) {
+  const due = g.circle;
+  if (!due?.n || due.over || rune.busy || working) return;
+  flash(c, 260);
+  rune.guess += c;
+  const count = document.querySelector(".runecount b"),
+    right = due.seq.startsWith(rune.guess);
+  if (count) count.textContent = `${rune.guess.length} / ${due.n}`;
+  if (right && rune.guess.length < due.n) return;
+  rune.busy = true;
+  document.querySelector(".runes")?.classList.remove("yours");
+  if (!right) {
+    chime("fail");
+    const box = document.querySelector(".runes");
+    box?.classList.add("broken");
+    if (motion()) box?.animate([{ translate: "0" }, { translate: "-7px" }, { translate: "6px" }, { translate: "-4px" }, { translate: "0" }], { duration: 320 });
+    await pause(520);
+  } else await pause(380);
+  const guess = rune.guess;
+  rune = { guess: "", busy: false, shown: due.n };
+  await rpc("runes", { guess });
+  // Without an answer the same round is simply sung again.
+  if (g.circle?.n === due.n && !g.circle.over) rune.shown = 0;
+  sing();
+}
 
 // ── Paying ──────────────────────────────────────────────────────
 // What an action costs: sparks, treasure and clues. Nothing for everything that is free.
@@ -895,6 +1063,8 @@ function travel() {
   }
   const events = g.quests.map((q) => ({ key: "quest", q }));
   if (g.dig) events.push({ key: "dig" });
+  if (g.cauldron) events.push({ key: "cauldron" });
+  if (g.circle) events.push({ key: "runes" });
   if (g.mangara) events.unshift({ key: "mangara" });
   if (c === "H") events.push({ key: "stall" });
   for (const r of g.rumors || []) events.push({ key: "rumor", r });
@@ -933,6 +1103,8 @@ function travel() {
   else if (q.key === "stall") story = stall();
   else if (q.key === "mangara") story = mangaraPage();
   else if (q.key === "dig") story = digPage();
+  else if (q.key === "cauldron") story = cauldronPage();
+  else if (q.key === "runes") story = runePage();
   else if (q.key === "market") story = blackMarket();
   else if (q.key === "local") story = `<div class="special">${specials(c, p)}</div>`;
   else if (q.key === "exchange") story = exchange();
@@ -954,7 +1126,7 @@ function travel() {
  <div class="commands">${rich("Annehmen " + orbs(t.cost), "take", { key: t.key }, "primary", p.ap < t.cost)}${p.ap < t.cost ? `<small class="lacking">${p.ap ? "Dafür reichen deine Funken nicht." : "Du hast keine Funken mehr."}</small>` : ""}</div>`;
   }
   return frame(
-    `<div class="dialogtop">${label}${page}</div>${["guff", "stall", "mangara", "dig"].includes(q.key) ? "" : vista(c)}${company(c)}${story}`,
+    `<div class="dialogtop">${label}${page}</div>${["guff", "stall", "mangara", "dig", "cauldron", "runes"].includes(q.key) ? "" : vista(c)}${company(c)}${story}`,
     q.key === "npc"
       ? "npc-" + q.n
       : q.key === "rumor"
@@ -1043,6 +1215,7 @@ function render() {
   if ($("location") && view === sheetView) $("location").scrollTop = scrolled;
   sheetView = view;
   balance();
+  sing();
   enliven();
   openVista();
   daylight();
@@ -1298,7 +1471,17 @@ function uiAction(a, d) {
     else render();
     return true;
   }
+  if (a === "stone") {
+    touch(d.c);
+    return true;
+  }
   chime(a);
+  if (a === "ingredient") {
+    ingredients = ingredients.includes(d.card) ? ingredients.filter((i) => i !== d.card) : [...ingredients, d.card].slice(0, 2);
+    render();
+    return true;
+  }
+  if (a === "brew") d.cards = [...ingredients];
   if (a === "dig") return hack(d.tile, document.querySelector(`[data-action="dig"][data-body='{"tile":${d.tile}}']`));
   if (a === "unpay") {
     asking = null;
@@ -1406,7 +1589,10 @@ function afterUpdate(action, v) {
     menuOpen = false;
     encounter = 0;
   }
-  if (g?.round !== v.round || g?.stage !== v.stage) blows = {};
+  if (g?.round !== v.round || g?.stage !== v.stage) {
+    blows = {};
+    rune = { guess: "", busy: false, shown: 0 };
+  }
   if (action === "move" || action === "board") {
     beforeMove = lastStep;
     encounter = 0;

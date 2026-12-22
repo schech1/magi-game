@@ -25,6 +25,7 @@ Stand 22. Dezember 2026. Gearbeitet wird auf `master` in [schech1/magi-game](htt
 - Die speziellen Quests erarbeitet der Nutzer noch.
 - Erkunden gibt es an elf Orten (nicht am Reflecting Pool), einmal pro Spieler im ganzen Spiel. Die Felder `area` (Farben der Karten), `gift` (Archaeological Dig an der Dig Site, `game.find_gift`) und `rare` (garantierte Rares) stehen an der Quest, nicht im Editor.
 - Diamanten (`relics.py`): `g["peace"]` und `g["dug"]` merken, wer welchen von Mangara bzw. aus der Ausgrabung hat. `p["deeds"]` sammelt abgeschlossene Quests. Die sechs Hiebe zählt nur der Client.
+- Minispiele (`minigames.py`): Kessel in Urborg (`brew`, Merker `brew` in `flags`) und Runen der Akademie (`runes`, Stand in `p["runes"]`). Der Client bekommt immer nur den fälligen Teil der Folge, der Server prüft jede Runde. Bücher erkennt `BOOK` am Namen (Tome, Archive usw.), neue zählen nach dem Import von selbst. Bilder aus `tools/agatha_portrait.py` und `tools/pentagram.py`.
 - Ohne Funken liefert `relics.alive` die Orte mit freien Aktionen, die übrigen werden grau (`.ash`).
 - Zeitstrudel (`carousel.py`): eigene Phase `Karussell` zwischen Reise und Deckbau, läuft über `game.tick`. In dieser Phase fragt der Client alle 1,2 Sekunden nach.
 - `game.modernize` bringt ältere Räume einmalig auf den neuen Stand (`LAYOUT`).
@@ -70,6 +71,7 @@ Stand 22. Dezember 2026. Gearbeitet wird auf `master` in [schech1/magi-game](htt
 | [world.py](world.py) | Demobinder, Wege und Ring, Kartenrollen, Ziehung, Verfügbarkeit und Ley-Linien |
 | [cards.py](cards.py) | Kartendatenbank `cards.sqlite3` aus dem ManaBox-Export, Rollen, Farbidentität, Bilder ([Kartenimport](docs/kartenimport.md)) |
 | [relics.py](relics.py) | Mangara, Tocasias Ausgrabung, graue Orte |
+| [minigames.py](minigames.py) | Agathas Kessel und die Runen der Akademie |
 | [carousel.py](carousel.py) | Teferis Zeitstrudel (Phase `Karussell`) |
 | [sphinx.py](sphinx.py) | Fragen der Rätselsphinx |
 | [tournament.py](tournament.py) | Swiss, Freilose, Gegnerpunkte, Entscheidungsspiele und Rangliste |
@@ -104,7 +106,7 @@ Unter Windows heißt der Aufruf `py`. `playtest.cjs` ist veraltet. Was geprüft 
 1. **Gildenpool:** Der Nutzer kauft Karten und schickt einen ManaBox-Export. Import mit `--kind guild`, danach entfallen die Platzhalter.
 2. **Einkaufsliste des Nutzers, daran erinnern:** 8 Archaeological Dig (fest geplant), vielleicht 8 Ornithopter und 8 Onulet für Tocasia's Dig Site.
 3. **Diamanten und Karussell-Länder:** laufen mit Platzhaltern. Exporte folgen, Arten `quest` und `carousel`.
-4. **Bestand:** Dünne Rollen stehen in der [Rollenmatrix](docs/rollenmatrix.md), der Nutzer füllt sie auf. Weitere Artefakte für die Ausgrabung folgen.
+4. **Bestand:** Dünne Rollen stehen in der [Rollenmatrix](docs/rollenmatrix.md), der Nutzer füllt sie auf. Weitere Artefakte für die Ausgrabung, weitere Bücher (Tomes) und mehrfarbige Karten für den Kessel folgen.
 5. **Questreihen:** genau eine pro Farbe. Der Inhalt kommt vom Nutzer, vorher nicht bauen.
 6. **Kartenausgabe absichern:** Eine getauschte Karte kann zur Ausgabe erscheinen, obwohl die alte Rückgabe noch offen ist. Eine Sperre auf dem Server fehlt.
 7. **Spielbarkeit prüfen:** besonders die Zahl der Länder und Runde 3, siehe [Balancing](docs/balancing.md).

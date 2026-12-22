@@ -11,6 +11,7 @@ from tournament import standings, match, draw, advance, result
 from cards import collection
 import sphinx
 import relics
+import minigames
 import carousel
 from pathlib import Path
 
@@ -64,6 +65,7 @@ def upgrade(g):
             p["riddle"]=None    # question from an older version
         p.setdefault("deeds",list(p["done"]))
         p.setdefault("digs",0)
+        p.setdefault("runes",None)
     if g.get("layout",0)<LAYOUT:
         modernize(g)
         fresh=True
@@ -155,7 +157,7 @@ def join(g,d):
     key=code(5)
     g["players"][key]=dict(name=n,look=look,loc=d["loc"],home=d["loc"],known=[d["loc"]],cards=[],sent=[],history=[],lands={k:0 for k in COLORS},
                           coins=1,hints=2,ap=0,done=[],counts={},offer=None,ready=False,visited=[],flags=[],out=False,deck=[],
-                          unlocked=[],rumors=[],sphinx=dict(asked=0,right=0),heard=[],deeds=[],digs=0)
+                          unlocked=[],rumors=[],sphinx=dict(asked=0,right=0),heard=[],deeds=[],digs=0,runes=None)
     return key
 
 def clue(p,n=1):
@@ -506,7 +508,7 @@ def gain(g,p,ids):
 def finish(g,p,chosen):
     o=p["offer"]
     require(o and len(chosen)<=o["take"] and len(set(chosen))==len(chosen)
-            and (o["q"].get("kind")!="relic" or chosen)
+            and (o["q"].get("kind") not in ("relic","brew") or chosen)
             and all(i in o["ids"] for i in chosen),"Bitte höchstens die angezeigte Anzahl wählen.")
     gain(g,p,chosen)
     left=o["take"]-len(chosen)
@@ -575,7 +577,7 @@ def start(g):
     g["bazaar"]=stock_stall(g)
     for i,p in g["players"].items():
         reveal(g,p,p["loc"])   # the place a journey starts from counts as a visit
-        p.update(counts={},flags=[],visited=[p["loc"]],ready=False,last=[],riddle=None,sphinx=dict(asked=0,right=0),heard=[],
+        p.update(counts={},flags=[],visited=[p["loc"]],ready=False,last=[],riddle=None,runes=None,sphinx=dict(asked=0,right=0),heard=[],
                  ap=g["ap"][tier(g)]+min(2,stats[i]["streak"])+int(p.get("rested",False)),rested=False)
         p["dawn"]=p["ap"]
     relics.prepare(g)
@@ -698,6 +700,10 @@ def special(g,me,p,d,pool):
         return relics.peace(g,me,p,d["cards"])
     elif action=="dig":
         return relics.dig(g,me,p,d["tile"])
+    elif action=="brew":
+        return minigames.brew(g,p,d["cards"],pool)
+    elif action=="runes":
+        return minigames.runes(g,me,p,d.get("guess"),pool)
     elif action=="shrine":
         wanted=d["lands"]
         require(loc=="P","Länder tauschst du am Reflecting Pool.")
@@ -1009,7 +1015,7 @@ def view(g,me,admin):
             v["legends"]={i:c["name"] for i,c in pool.items() if special_card(c)}
     if me:
         p=g["players"][me]
-        v["p"]={k:value for k,value in p.items() if k not in ["riddle","history","heard"]}
+        v["p"]={k:value for k,value in p.items() if k not in ["riddle","history","heard","runes"]}
         v.update(routes=routes(g,p["loc"]),riddle={k:p["riddle"][k] for k in ("q","options","master")} if p.get("riddle") and p["loc"]=="V" else None,
                  master=master_open(p),
                  quests=[{k:x for k,x in q.items() if k not in ("fixed","need")} for q in quests(g,p,pool)],
@@ -1034,6 +1040,10 @@ def view(g,me,admin):
             if relics.mangara(g,me,p,p["loc"]):
                 found=relics.tokens(g,p,p["loc"])
                 v["mangara"]=dict(wants=RING[p["loc"]],cards=found,ready=relics.sealed(found))
+            if p["loc"]=="B":
+                v["cauldron"]=minigames.cauldron(g,p,pool)
+            if p["loc"]=="U":
+                v["circle"]=minigames.circle(p)
             if p["loc"]=="D":
                 v["dig"]=dict(field=g["dig"]["field"],left=max(0,relics.DIGS-p["digs"]))
         if p["loc"]=="H":

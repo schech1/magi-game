@@ -22,6 +22,8 @@ Wege sind frei, Funken fließen in Quests und Weltenwandeln. In der ersten Reise
 - Runde 3 verlangt 20 Karten mehr als Runde 2. Tragen sie farblich?
 - Lohnt es sich, Karten liegen zu lassen? Ein Hinweis pro Quest ist der Gegenwert.
 - Ist die Gilde zu bequem? Sie kostet nichts, wenn man vorher alles ausgibt.
+- Der Kessel tauscht zwei Karten gegen eine zweifarbige. Lohnt sich das, oder fehlen die Karten im Deck?
+- Sind acht Runen zu schwer oder zu leicht? Mitschreiben ist möglich.
 - Die Expeditionen kosten 2 Hinweise zum Freischalten. Mit 2 Hinweisen am Start ist die erste sofort bezahlbar.
 
-Die Werte stehen in `game.py` (`TRAVEL`, `WARP`, `MARKET_COINS`, `MARKET_HINTS`, `MARKET_SHOW`, `DECK_MIN`, `GUILD_SPARE`, `PRIZES`), `world.py` (`BASIC_CHANCE`), `relics.py` (`FIELD`, `DIGS`), `carousel.py` (`LOOK`, `LEAD`, `TIME`, `LOW`), `world.py` (`CLUE_CAP`, `default_quests`) und `sphinx.py` (`ASK`). Funken, Runden und Endspurt stellt die Spielleitung in der Lobby ein.
+Die Werte stehen in `game.py` (`TRAVEL`, `WARP`, `MARKET_COINS`, `MARKET_HINTS`, `MARKET_SHOW`, `DECK_MIN`, `GUILD_SPARE`, `PRIZES`), `world.py` (`BASIC_CHANCE`), `relics.py` (`FIELD`, `DIGS`), `minigames.py` (`FIRST`, `LAST`), `carousel.py` (`LOOK`, `LEAD`, `TIME`, `LOW`), `world.py` (`CLUE_CAP`, `default_quests`) und `sphinx.py` (`ASK`). Funken, Runden und Endspurt stellt die Spielleitung in der Lobby ein.
