@@ -2651,3 +2651,54 @@ button:disabled .orb {
   filter: grayscale(1) brightness(0.45);
   box-shadow: none;
 }
+
+/* ── Commodore Guff und die Abenteurergilde ──────────────────────── */
+.guff {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 8px 0 10px;
+  border: 2px solid #7a5a1c;
+  image-rendering: pixelated;
+}
+.deal {
+  color: #ffe2a0;
+}
+.deal svg,
+.dialog .commands svg {
+  height: 1.1em;
+  width: auto;
+  vertical-align: -0.2em;
+}
+
+/* ── Rätselsphinx ────────────────────────────────────────────────── */
+.trial {
+  display: flex;
+  gap: 8px;
+  margin-top: 6px;
+}
+.trial i {
+  width: 12px;
+  height: 12px;
+  border: 2px solid #5b7c92;
+  transform: rotate(45deg);
+}
+.trial .won {
+  border-color: #ffe690;
+  background: #ffc050;
+  box-shadow: 0 0 8px #ffc050;
+}
+.trial .lost {
+  background: #101a2a;
+  border-color: #38465a;
+}
+.riddle {
+  font-size: 1.15em;
+}
+.answers {
+  display: grid;
+  gap: 6px;
+}
+.answers button {
+  text-align: left;
+}

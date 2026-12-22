@@ -9,6 +9,8 @@ from world import (COLORS, BIOMES, PLACES, PATHS, ROLES, TAGS, NPCS, QUEST_DEFAU
                    inventory, demo, reward, ley, routes, default_quests)
 from tournament import standings, match, draw, advance, result
 from cards import collection
+import sphinx
+from pathlib import Path
 
 def new(title="",binder=None):
     """A fresh campaign. Uses the card database when there is one, otherwise the demo binder."""
@@ -44,6 +46,10 @@ def upgrade(g):
         p.setdefault("home",p["loc"])
         p.setdefault("unlocked",[])
         p.setdefault("rumors",[])
+        p.setdefault("sphinx",dict(asked=0,right=0))
+        p.setdefault("heard",[])
+        if isinstance(p.get("riddle"),list):
+            p["riddle"]=None    # question from an older version
     return fresh
 
 def wander(g,force=False):
@@ -80,7 +86,7 @@ def join(g,d):
     key=code(5)
     g["players"][key]=dict(name=n,loc=d["loc"],home=d["loc"],cards=[],sent=[],history=[],lands={k:0 for k in COLORS},
                           coins=1,hints=2,ap=0,done=[],counts={},offer=None,ready=False,visited=[],flags=[],out=False,deck=[],
-                          unlocked=[],rumors=[])
+                          unlocked=[],rumors=[],sphinx=dict(asked=0,right=0),heard=[])
     return key
 
 def clue(p,n=1):
@@ -149,6 +155,189 @@ def blackmarket(g,p,d,pool):
     ids=random.sample(hits,min(MARKET_SHOW,len(hits)))
     q=dict(key="schwarzmarkt",title="Schwarzmarkt",kind="market",cost=0,take=1,show=len(ids))
     p["offer"]=dict(id=code(6),ids=ids,q=q,paid=True,take=1,expires=0,sub=False,bonus=0)
+
+# Commodore Guff's adventurers' guild: the safety net for a library that is too small.
+DECK_MIN=[30,40,60]
+GUILD_SPARE=4
+
+def library(p):
+    """All cards a planeswalker owns, basic lands included."""
+    return len(p["cards"])+sum(p["lands"].values())
+
+def artifacts(g,p):
+    """Artifacts the guild may take. Special cards and cards in open trades are safe."""
+    taken=busy(g)
+    return [i for i in p["cards"] if g["cards"][i]["kind"] in ("normal","guild") and "Artefakt" in g["cards"][i]["tags"] and i not in taken]
+
+def guild(g,p):
+    """What Guff would do right now. state: help, sparks (still some left), full or done."""
+    goal=DECK_MIN[tier(g)]+GUILD_SPARE
+    need=max(0,goal-library(p))
+    state="done" if "guild" in p["flags"] else "sparks" if p["ap"] else "help" if need else "full"
+    price="donation" if p["coins"] or p["hints"] else "artifact" if artifacts(g,p) else "free"
+    return dict(state=state,need=need,goal=goal,price=price)
+
+def placeholders():
+    return json.loads(Path(__file__).with_name("placeholders.json").read_text(encoding="utf-8"))
+
+def mint(g,card,prefix):
+    """Add a stand-in copy that is not in the binder and return its id."""
+    n=1
+    while f"{prefix}{n:03d}" in g["cards"]:
+        n+=1
+    g["cards"][f"{prefix}{n:03d}"]=dict(card)
+    return f"{prefix}{n:03d}"
+
+def guild_cards(g,p,pool,n):
+    """A random but playable selection: castable colours only, leaning towards the planeswalker's lands."""
+    weight={c:p["lands"][c] for c in COLORS}
+    for i in p["cards"]:
+        if "Land" in g["cards"][i]["tags"]:
+            for c in g["cards"][i]["color"]:
+                weight[c]+=1
+    if not any(weight.values()):
+        for i in p["cards"]:
+            for c in g["cards"][i]["color"]:
+                weight[c]+=1
+    if not any(weight.values()):
+        weight={c:int(c==p["home"] or p["home"] not in COLORS) for c in COLORS}
+    if not any(c["kind"]=="guild" and not c.get("placeholder") for c in g["cards"].values()):
+        # Until the guild owns real cards there is one stand-in per colour.
+        cards=placeholders()["guild"]
+        return [mint(g,{**cards[c],"placeholder":True},"P"+c) for c in random.choices(COLORS,[weight[c] for c in COLORS],k=n)]
+    source=[i for i,v in pool.items() if v["kind"]=="guild" and not v.get("placeholder") and "Land" not in v["tags"]
+            and all(weight[c] for c in v["color"])]
+    def score(i):
+        v=g["cards"][i]
+        w=sum(weight[c] for c in v["color"])/len(v["color"]) if v["color"] else max(weight.values())/3
+        if "Kreatur" in v["tags"]:
+            w*=2
+        return w/3 if v["mana"]>=6 else w
+    ids=[]
+    while source and len(ids)<n:
+        i=random.choices(source,[score(i) for i in source])[0]
+        source.remove(i)
+        ids.append(i)
+    return ids
+
+def join_guild(g,p,pool):
+    deal=guild(g,p)
+    require(p["loc"]=="H","Commodore Guff sitzt im Basar.")
+    require(deal["state"]=="help",{"done":"Die Gilde hilft nur einmal pro Reise.","sparks":"Du hast noch Funken übrig.",
+                                   "full":"Deine Bibliothek ist groß genug."}.get(deal["state"],""))
+    lost=random.choice(artifacts(g,p)) if deal["price"]=="artifact" else ""
+    ids=guild_cards(g,p,pool,deal["need"]+int(bool(lost)))
+    require(ids,"Die Gilde hat keine passenden Karten mehr.")
+    if deal["price"]=="donation":
+        p["coins"]=p["hints"]=0
+        msg="Commodore Guff nimmt deine Spende dankend entgegen."
+    elif lost:
+        discard(g,p,lost)
+        msg="Commodore Guff behält „"+(g["cards"][lost].get("name_de") or g["cards"][lost]["name"])+"“ für seine Sammlung."
+    else:
+        msg="Commodore Guff seufzt und schiebt dir einen Stapel Karten hin."
+    p["flags"].append("guild")
+    q=dict(key="gilde",title="Abenteurergilde",kind="guild",cost=0,take=len(ids),show=len(ids))
+    p["offer"]=dict(id=code(6),ids=ids,q=q,paid=True,take=len(ids),expires=0,sub=False,bonus=0)
+    return msg
+
+def advisers(g,p):
+    """Characters here who have nothing else for a planeswalker without clues. Each helps once per journey."""
+    if p["hints"]:
+        return []
+    here=[]
+    if p["loc"]=="H" and guild(g,p)["state"]!="help":
+        here.append("guff")
+    if p["loc"]==g["npcs"]["haendler"]["loc"] and "shop" in g["taken"] and (not g["shop"] or p["coins"]<2):
+        here.append("haendler")
+    if p["loc"]==g["npcs"]["wetterlicht"]["loc"] and "wetterlicht" in p["flags"]:
+        here.append("wetterlicht")
+    return [n for n in here if "rat-"+n not in p["flags"]]
+
+def counsel(g,p,npc):
+    require(npc in advisers(g,p),"Hier weiß gerade niemand Rat für dich.")
+    p["flags"].append("rat-"+npc)
+    clue(p)
+    news=reveal(g,p,p["loc"])
+    return "+1 Hinweis"+(" · "+news if news else "")
+
+def colours(g,p):
+    """Colours a planeswalker has lands or cards for."""
+    return {c for c in COLORS if p["lands"][c]} | {c for i in p["cards"] for c in g["cards"][i]["color"]}
+
+def gift(g,p,pool,n,rarities):
+    """Up to n cards of the wanted rarities, in the planeswalker's colours where possible."""
+    normal=[i for i,v in pool.items() if v["kind"]=="normal"]
+    wanted=[i for i in normal if g["cards"][i].get("rarity") in rarities] or normal
+    mine=colours(g,p)
+    fit=[i for i in wanted if set(g["cards"][i]["color"])<=mine]
+    source=fit if len(fit)>=n else wanted
+    return random.sample(source,min(n,len(source)))
+
+def present(p,ids,title):
+    q=dict(key="sphinx",title=title,kind="sphinx",cost=0,take=1,show=len(ids))
+    p["offer"]=dict(id=code(6),ids=ids,q=q,paid=True,take=1,expires=0,sub=False,bonus=0)
+
+PRIZE="Sphinx's Revelation"
+PRIZES=2
+def prize(g,p):
+    """One of the two copies of Sphinx's Revelation, at most one per planeswalker."""
+    if not any(c["name"]==PRIZE for c in g["cards"].values()):
+        card=placeholders()["prize"]
+        for _ in range(PRIZES):
+            mint(g,card,"SPHINX")
+    if any(g["cards"].get(i,{}).get("name")==PRIZE for i in p["history"]):
+        return ""
+    return next((i for i,v in inventory(g).items() if v["name"]==PRIZE),"")
+
+def master_open(p):
+    return p["sphinx"]["asked"]>=sphinx.ASK and p["sphinx"]["right"]==sphinx.ASK and "master" not in p["flags"]
+
+def riddle(g,me,p):
+    require(p["loc"]=="V","Die Sphinx wacht im Visitarium.")
+    require(not p.get("riddle"),"Beantworte erst die offene Frage.")
+    master=p["sphinx"]["asked"]>=sphinx.ASK
+    require(not master or master_open(p),"Die Sphinx schweigt bis zur nächsten Reise.")
+    require(not master or p["ap"]>=1,"Die Meisterfrage kostet einen Funken.")
+    q=sphinx.ask(g,me,p["heard"])
+    require(q,"Die Sphinx hat gerade keine Frage für dich.")
+    if master:
+        p["ap"]-=1
+        p["flags"].append("master")
+    p["heard"].append(q["key"])
+    p["riddle"]=dict(q,master=master)
+
+def answer(g,p,value,pool):
+    require(p["loc"]=="V" and p.get("riddle"),"Kein Rätsel.")
+    r=p["riddle"]
+    require(any(value==o[0] for o in r["options"]),"Diese Antwort steht nicht zur Wahl.")
+    ok=value in r["right"]
+    p["riddle"]=None
+    if r["master"]:
+        if not ok:
+            return "Falsch. „Selbst Meister irren.“"
+        i=prize(g,p)
+        ids=[i] if i else gift(g,p,pool,1,("rare","mythic","special"))
+        if ids:
+            present(p,ids,"Die Offenbarung der Sphinx" if i else "Ein seltenes Geschenk der Sphinx")
+        return "Richtig! Die Sphinx verneigt sich vor dir."
+    s=p["sphinx"]
+    s["asked"]+=1
+    s["right"]+=int(ok)
+    msg="Richtig!" if ok else "Falsch."
+    if s["asked"]<sphinx.ASK:
+        return msg
+    sphinx.trial(g,p,s["right"])
+    if s["right"]==0:
+        return msg+" Die Sphinx wendet den Blick ab."
+    if s["right"]==sphinx.ASK:
+        ids=gift(g,p,pool,3,("uncommon","rare","mythic","special"))
+        if ids:
+            present(p,ids,"Die Gunst der Sphinx")
+        return msg+" Alle drei Rätsel gelöst!"
+    p["coins"]+=int(s["right"]==2)
+    news=reveal(g,p,p["loc"]) if clue(p) else ""
+    return msg+(" Lohn: 1 Treasure und 1 Hinweis" if s["right"]==2 else " Lohn: 1 Hinweis")+(" · "+news if news else "")
 
 def tier(g):
     return min(g["round"]-1,2)
@@ -222,8 +411,8 @@ def finish(g,p,chosen):
     gain(g,p,chosen)
     left=o["take"]-len(chosen)
     msg=""
-    if o["q"].get("kind")=="market":
-        pass                # the black market gives nothing back for what you leave
+    if o["q"].get("kind") in ("market","guild","sphinx"):
+        pass                # black market, guild and Sphinx give nothing back for what you leave
     elif left and o["q"].get("kind")=="artifacts":
         p["coins"]+=left    # artefacts left in Koilos are melted down into Treasure
     elif left and clue(p):  # elsewhere what you leave behind teaches you something: one clue per quest
@@ -293,7 +482,7 @@ def start(g):
     g["bazaar"]=random.sample(free,min(6,len(free)))
     for i,p in g["players"].items():
         reveal(g,p,p["loc"])   # the place a journey starts from counts as a visit
-        p.update(counts={},flags=[],visited=[p["loc"]],ready=False,last=[],riddle=None,
+        p.update(counts={},flags=[],visited=[p["loc"]],ready=False,last=[],riddle=None,sphinx=dict(asked=0,right=0),heard=[],
                  ap=g["ap"][tier(g)]+min(2,stats[i]["streak"])+int(p.get("rested",False)),rested=False)
     log(g,"Die Reise beginnt · Runde "+str(g["round"]))
 
@@ -380,7 +569,6 @@ def special(g,me,p,d,pool):
         if dest not in p["visited"]:
             msg="Neuer Ort entdeckt"+(" · +1 Hinweis" if clue(p) else " · dein Notizbuch ist voll")
         p["visited"].append(dest)
-        p["riddle"]=None
         g.setdefault("firsts",{}).setdefault(dest,me)
         news=reveal(g,p,dest)
         if news:
@@ -403,17 +591,16 @@ def special(g,me,p,d,pool):
         ship["next"]=time.time()+90
         p.update(src=loc,arrive=time.time()+WARP,trip=WARP,warp=False)
         p["visited"].append(dest)
-        p["riddle"]=None
         news=reveal(g,p,dest)
         return "Die Wetterlicht setzt dich in "+g["places"][dest]+" ab."+(" · "+news if news else "")
     elif action=="market":
         return blackmarket(g,p,d,pool)
     elif action=="unlock":
         return unlock(g,p,d["key"])
-    elif action=="scout":
-        require(p["ap"]>=1 and p["hints"]<CLUE_CAP,"Kein Funke übrig oder dein Notizbuch ist voll.")
-        p["ap"]-=1
-        clue(p)
+    elif action=="guild":
+        return join_guild(g,p,pool)
+    elif action=="counsel":
+        return counsel(g,p,d["npc"])
     elif action=="shrine":
         require(loc in COLORS and p["lands"][d["from"]]>0,"Kein passendes Land.")
         p["lands"][d["from"]]-=1
@@ -458,26 +645,9 @@ def special(g,me,p,d,pool):
             discard(g,p,i)
         p[key]+=1
     elif action=="riddle":
-        require(loc=="V" and "riddle" not in p["flags"] and not p.get("riddle"),"Rätsel bereits gestellt.")
-        questions=[]
-        stats=standings(g)
-        for c in COLORS+"!":
-            vals={i:(stats[i]["losses"] if c=="!" else sum(c in g["cards"][x]["color"] for x in t["cards"])) for i,t in players.items()}
-            top=max(vals.values())
-            if top and list(vals.values()).count(top)==1:
-                questions.append(["Wer hat die meisten "+("Niederlagen" if c=="!" else ["weißen","blauen","schwarzen","roten","grünen"][COLORS.index(c)]+" Karten")+"?",max(vals,key=vals.get)])
-        for i,t in players.items():
-            if any(g["cards"][x]["name"]=="Keeper of Kookus" for x in t["cards"]):
-                questions.append(["Wer besitzt Keeper of Kookus?",i])
-        require(questions and len(players)>1,"Noch kein eindeutiges Rätsel. Sammle erst Karten mit deiner Gruppe.")
-        p["riddle"]=random.choice(questions)
+        riddle(g,me,p)
     elif action=="answer":
-        require(loc=="V" and p["riddle"],"Kein Rätsel.")
-        ok=p["riddle"][1]==d["player"]
-        p["coins"]+=int(ok)
-        p["flags"].append("riddle")
-        p["riddle"]=None
-        return "Richtig! +1 Treasure" if ok else "Falsch. Die Sphinx schweigt."
+        return answer(g,p,d["answer"],pool)
     elif action=="arena":
         other=d["player"]
         require(me!=other and loc==players[other]["loc"]=="A" and "arena" not in p["flags"]+players[other]["flags"],"Beide müssen in der Arena sein und noch kein Duell haben.")
@@ -720,15 +890,16 @@ def view(g,me,admin):
             v["legends"]={i:c["name"] for i,c in pool.items() if c["kind"] in ("legend","quest")}
     if me:
         p=g["players"][me]
-        v["p"]={k:value for k,value in p.items() if k not in ["riddle","history"]}
-        v.update(bonus=bonus(g,p),routes=routes(g,p["loc"]),riddle=p["riddle"][0] if p.get("riddle") else "",
+        v["p"]={k:value for k,value in p.items() if k not in ["riddle","history","heard"]}
+        v.update(bonus=bonus(g,p),routes=routes(g,p["loc"]),riddle={k:p["riddle"][k] for k in ("q","options","master")} if p.get("riddle") and p["loc"]=="V" else None,
+                 master=master_open(p),
                  quests=[{k:x for k,x in q.items() if k not in ("fixed","need")} for q in quests(g,p,pool)],
                  rumors=[dict(key=q["key"],title=q["title"],price_hints=q["price_hints"],price_coins=q["price_coins"],
                               ready=not missing(p,q)) for q in rumors(g,p)],
                  trades=[t for t in g["trades"] if me in t["pair"]],
                  partners=[i for i,t in g["players"].items() if tradeable(g,p,t)],sealed=sealed(g,p),
                  sealers=[i for i,t in g["players"].items() if t is not p and not t["out"] and sealed(g,t)],
-                 aboard="wetterlicht" not in p["flags"])
+                 aboard="wetterlicht" not in p["flags"],guild=guild(g,p),advisers=advisers(g,p))
         for i in p["cards"]+p.get("last",[]):
             expose(i)
         for t in v["trades"]:

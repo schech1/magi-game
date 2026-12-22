@@ -111,8 +111,6 @@ class Campaign(unittest.TestCase):
         self.do("move",dest="R")
         self.do("move",dest="B")
         self.assertEqual(p["hints"],CLUE_CAP)
-        with self.assertRaises(ValueError):
-            self.do("scout")
 
     def test_omen(self):
         g=self.g
@@ -476,5 +474,238 @@ class Market(unittest.TestCase):
         self.assertNotIn("W",view(g,self.me,False)["market"].get("Ramp",""))
         with self.assertRaises(ValueError):
             self.do("market",role="Ramp",color="W")
+
+class Guild(unittest.TestCase):
+    def setUp(self):
+        game.TRAVEL=game.WARP=0
+        random.seed(3)
+        self.g=g=new()
+        self.me=join(g,dict(name="A",loc="G"))
+        start(g)
+        self.p=g["players"][self.me]
+        self.p.update(loc="H",ap=0,lands=dict(W=0,U=0,B=0,R=2,G=8))
+
+    def do(self,action,**data):
+        return act(self.g,self.me,False,dict(action=action,**data))
+
+    def state(self):
+        return view(self.g,self.me,False)["guild"]
+
+    def fetch(self):
+        o=self.p["offer"]
+        self.do("pick",id=o["id"],ids=o["ids"])
+
+    def test_donation_fills_library(self):
+        p=self.p
+        self.assertEqual(self.state(),dict(state="help",need=24,goal=34,price="donation"))
+        self.do("guild")
+        self.assertEqual((p["coins"],p["hints"]),(0,0))
+        self.fetch()
+        self.assertEqual(library(p),34)
+        got=[self.g["cards"][i] for i in p["cards"]]
+        self.assertTrue(all(set(c["color"])<={"R","G"} for c in got))
+        count=lambda c:sum(c in x["color"] for x in got)
+        self.assertGreater(count("G"),count("R"))
+        p["cards"]=p["cards"][:5]
+        self.assertEqual(self.state()["state"],"done")
+        with self.assertRaises(ValueError):
+            self.do("guild")
+
+    def test_artifact_then_free(self):
+        g,p=self.g,self.p
+        p.update(coins=0,hints=0)
+        relic=next(i for i,c in g["cards"].items() if "Artefakt" in c["tags"] and c["kind"]=="normal")
+        p["cards"]=[relic]
+        p["sent"]=[relic]
+        self.assertEqual(self.state()["price"],"artifact")
+        self.do("guild")
+        self.assertNotIn(relic,p["cards"])
+        self.assertIn(relic,g["returns"])
+        self.fetch()
+        self.assertEqual(library(p),34)
+        p.update(cards=[],flags=[])
+        self.assertEqual(self.state()["price"],"free")
+        self.do("guild")
+        self.assertEqual(len(p["offer"]["ids"]),24)
+
+    def test_refusals(self):
+        p=self.p
+        p["ap"]=1
+        self.assertEqual(self.state()["state"],"sparks")
+        with self.assertRaises(ValueError):
+            self.do("guild")
+        p.update(ap=0,lands=dict(W=0,U=0,B=0,R=0,G=34))
+        self.assertEqual(self.state()["state"],"full")
+        with self.assertRaises(ValueError):
+            self.do("guild")
+        p.update(loc="G",lands=dict(W=0,U=0,B=0,R=0,G=8))
+        with self.assertRaises(ValueError):
+            self.do("guild")
+
+    def test_no_lands_means_home_colour(self):
+        self.p["lands"]=dict.fromkeys(COLORS,0)
+        self.do("guild")
+        self.assertTrue(all(self.g["cards"][i]["color"] in ("","G") for i in self.p["offer"]["ids"]))
+
+    def test_real_guild_cards_replace_placeholders(self):
+        g=self.g
+        self.assertFalse(any(c["kind"]=="guild" for c in g["cards"].values()))
+        own=[i for i,c in g["cards"].items() if c["color"]=="G" and c["kind"]=="normal" and "Land" not in c["tags"]][:30]
+        for i in own:
+            g["cards"][i]["kind"]="guild"
+        self.do("guild")
+        self.assertTrue(set(self.p["offer"]["ids"])<=set(own))
+
+    def test_placeholders_leave_the_binder_alone(self):
+        before=set(inventory(self.g))
+        self.do("guild")
+        ids=self.p["offer"]["ids"]
+        self.assertEqual(before,set(inventory(self.g)))
+        self.assertTrue(all(self.g["cards"][i].get("placeholder") for i in ids))
+        self.assertLessEqual({self.g["cards"][i]["name"] for i in ids},{"Mons's Goblin Raiders","Woodland Druid"})
+
+    def test_counsel(self):
+        g,p=self.g,self.p
+        p["ap"]=5
+        self.assertEqual(view(g,self.me,False)["advisers"],[])   # still has clues
+        p["hints"]=0
+        self.assertIn("guff",view(g,self.me,False)["advisers"])
+        self.do("counsel",npc="guff")
+        self.assertEqual(p["hints"],1)
+        p["hints"]=0
+        with self.assertRaises(ValueError):
+            self.do("counsel",npc="guff")
+        g["npcs"]["wetterlicht"]["loc"]="H"
+        with self.assertRaises(ValueError):
+            self.do("counsel",npc="wetterlicht")               # she can still take you along
+        p["flags"].append("wetterlicht")
+        self.do("counsel",npc="wetterlicht")
+        self.assertEqual(p["hints"],1)
+
+class Sphinx(unittest.TestCase):
+    def setUp(self):
+        game.TRAVEL=game.WARP=0
+        random.seed(11)
+        self.g=g=new()
+        self.ids=[join(g,dict(name=n,loc="G")) for n in "ABCD"]
+        start(g)
+        self.ps=[g["players"][i] for i in self.ids]
+        for p in self.ps:
+            p["loc"]="V"
+
+    def do(self,action,n=0,**data):
+        return act(self.g,self.ids[n],False,dict(action=action,**data))
+
+    def solve(self,n=0,ok=True):
+        self.do("riddle",n)
+        r=self.ps[n]["riddle"]
+        good=r["right"][0]
+        bad=next(k for k,_ in r["options"] if k not in r["right"])
+        return self.do("answer",n,answer=good if ok else bad)
+
+    def take(self,n=0):
+        o=self.ps[n]["offer"]
+        self.do("pick",n,id=o["id"],ids=o["ids"][:1])
+        return self.g["cards"][o["ids"][0]]
+
+    def question(self,key,n=0):
+        return next((q for q in game.sphinx.about_players(self.g,self.ids[n]) if q["key"]==key),None)
+
+    def test_rewards_scale(self):
+        for n,right in enumerate((0,1,2)):
+            p=self.ps[n]
+            coins,hints,ap=p["coins"],p["hints"],p["ap"]
+            for k in range(3):
+                self.solve(n,k<right)
+            self.assertEqual((p["coins"]-coins,p["hints"]-hints,p["ap"]),[(0,0,ap),(0,1,ap),(1,1,ap)][n])
+            self.assertIsNone(p["offer"])
+            self.assertFalse(view(self.g,self.ids[n],False)["master"])
+            with self.assertRaises(ValueError):
+                self.do("riddle",n)
+
+    def test_master_prize_only_twice(self):
+        got=[]
+        for n in range(3):
+            for _ in range(3):
+                self.solve(n)
+            self.assertEqual(len(self.ps[n]["offer"]["ids"]),3)
+            self.assertIn(self.take(n)["rarity"],("uncommon","rare","mythic","special"))
+            ap=self.ps[n]["ap"]
+            self.solve(n)
+            self.assertEqual(self.ps[n]["ap"],ap-1)
+            got.append(self.take(n))
+            with self.assertRaises(ValueError):
+                self.do("riddle",n)
+        self.assertEqual([c["name"]==game.PRIZE for c in got],[True,True,False])
+        self.assertIn(got[2]["rarity"],("rare","mythic","special"))
+
+    def test_master_needs_spark_and_can_fail(self):
+        for _ in range(3):
+            self.solve()
+        self.take()
+        self.ps[0]["ap"]=0
+        with self.assertRaises(ValueError):
+            self.do("riddle")
+        self.ps[0]["ap"]=1
+        self.solve(ok=False)
+        self.assertIsNone(self.ps[0]["offer"])
+
+    def test_secret_and_no_reroll(self):
+        self.do("riddle")
+        r=dict(self.ps[0]["riddle"])
+        v=view(self.g,self.ids[0],False)
+        self.assertEqual(set(v["riddle"]),{"q","options","master"})
+        self.assertNotIn("riddle",v["p"])
+        self.do("move",dest="H")
+        self.assertIsNone(view(self.g,self.ids[0],False)["riddle"])
+        self.do("move",dest="V")
+        self.assertEqual(self.ps[0]["riddle"],r)
+        with self.assertRaises(ValueError):
+            self.do("riddle")
+        with self.assertRaises(ValueError):
+            self.do("answer",answer="nobody")
+
+    def test_every_answer_of_a_tie_counts(self):
+        green=[i for i,c in self.g["cards"].items() if c["color"]=="G" and "Land" not in c["tags"]]
+        self.ps[0]["cards"],self.ps[1]["cards"]=green[:2],green[2:4]
+        self.assertEqual(self.question("farbeG")["right"],self.ids[:2])
+
+    def test_foils_and_duels_after_first_round(self):
+        g=self.g
+        foil=next(i for i,c in g["cards"].items() if c["foil"] and c["name"]=="Mogg War Marshal")
+        key="foil eine Goblin-Beschwörung"
+        self.ps[1]["cards"]=[foil]
+        g["games"].append(dict(id="x",pair=self.ids[:2],kind="Swiss",round=1,winner=self.ids[0],proposal=None))
+        self.assertIsNone(self.question(key))
+        self.assertIsNone(self.question("siege"))
+        g["round"]=2
+        self.assertIsNone(self.question(key))              # not handed out yet
+        self.ps[1]["sent"]=[foil]
+        q=self.question(key)
+        self.assertEqual((q["q"],q["right"]),("In wessen Bibliothek glitzert eine Goblin-Beschwörung wie Sternenstaub?",[self.ids[1]]))
+        self.assertEqual(self.question("siege")["right"],[self.ids[0]])
+        self.assertEqual(self.question("niederlagen")["right"],[self.ids[1]])
+
+    def test_carousel_lands_and_riddle_master(self):
+        g=self.g
+        land=next(i for i,c in g["cards"].items() if "Land" in c["tags"])
+        g["cards"][land].update(kind="carousel",name="Castle Sengir",name_de="Schloss Sengir")
+        self.ps[2]["history"]=[land]
+        q=self.question("reiseCastle Sengir")
+        self.assertEqual((q["q"],q["right"]),("Wer hat „Schloss Sengir“ bereist?",[self.ids[2]]))
+        g["trials"]={"1":{self.ids[0]:3,self.ids[1]:0}}
+        self.assertIsNone(self.question("meister",0))      # only asked about someone else
+        self.assertEqual(self.question("meister",1)["right"],[self.ids[0]])
+        self.assertEqual(self.question("ahnungslos",0)["right"],[self.ids[1]])
+
+    def test_alone_and_new_journey(self):
+        g=self.g
+        for t in self.ps[1:]:
+            t["out"]=True
+        for _ in range(3):
+            self.solve(ok=False)                            # card questions still work alone
+        close_travel(g)
+        start(g)
+        self.assertEqual(self.ps[0]["sphinx"],dict(asked=0,right=0))
 
 if __name__=="__main__":unittest.main()

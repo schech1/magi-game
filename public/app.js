@@ -367,17 +367,7 @@ function specials(c, p) {
  <div class="hand small sacrifices">${spare.map((i) => `<button class="choose sacrifice ${scrapIds.has(i) ? "on" : ""}" data-action="sacrifice" data-body="${e(JSON.stringify({ card: i }))}" aria-pressed="${scrapIds.has(i)}">${mini(i, scrapIds.has(i) ? "data-chosen" : "")}</button>`).join("")}</div>
  <div class="commands">${primary("Abgeben für " + label, "scrap", { resource: scrapFor }, scrapIds.size !== need)}${btn("Zurück", "scrapfor", { resource: "" })}</div>`;
   }
-  if (c === "V")
-    return `<div class="talk"><div class="portrait">${sprite("clue")}</div><div><h3>Die Sphinx des Visitariums</h3><small>Wer richtig antwortet, erhält 1 Treasure.</small></div></div>
- ${
-   p.flags.includes("riddle")
-     ? "<p>Die Sphinx schweigt bis zur nächsten Reise.</p>"
-     : g.riddle
-       ? `<h3>„${e(g.riddle)}“</h3><div class="row">${entries(g.players)
-           .map(([player, t]) => btn(t.name, "answer", { player }))
-           .join("")}</div>`
-       : `<div class="commands">${primary("Rätsel hören", "riddle")}</div>`
- }`;
+  if (c === "V") return sphinxPage(p);
   if (c === "A") {
     const rivals = entries(g.players).filter(
       ([i, t]) => i !== g.me && t.loc === "A",

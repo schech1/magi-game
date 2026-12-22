@@ -35,15 +35,15 @@ const lore = {
   G: ["Zwischen den Stämmen glimmen Elfenaugen.", "Grüne Karten · Wälder"],
   H: [
     "Unter bunten Zeltdächern feilschen Händler aus allen Ebenen. Wer hier steht, kann mit jedem tauschen.",
-    "Shop · Quests · Tauschen ohne Petschaft",
+    "Shop · Quests · Abenteurergilde · Tauschen ohne Petschaft",
   ],
   S: [
     "Der lebende Wald atmet. Seine Wurzeln hüten seltene Länder.",
     "Besondere Länder und Artefakte",
   ],
   V: [
-    "Im Visitarium wacht eine Sphinx über alles, was Planeswalker tun. Sie stellt nur eine Frage.",
-    "Ein Rätsel pro Reise",
+    "Im Visitarium wacht eine Sphinx über alles, was Planeswalker tun. Wer ihre Fragen beantwortet, geht nicht mit leeren Händen.",
+    "Drei Rätsel pro Reise · Meisterfrage",
   ],
   A: ["Die Menge tobt. Wer wagt ein Duell?", "Duelle unter Planeswalkern"],
   X: [
@@ -347,12 +347,12 @@ function reward(o) {
 }
 function claimLabel(left, o = g.p.offer) {
   const kind = o?.q?.kind;
-  if (left <= 0 || kind === "market") return "Belohnung annehmen";
+  if (left <= 0 || ["market", "guild", "sphinx"].includes(kind)) return "Belohnung annehmen";
   if (kind === "artifacts") return `Annehmen · +${left} Treasure`;
   return g.p.hints < (g.cap || 6) ? "Annehmen · +1 Hinweis" : "Belohnung annehmen";
 }
 function leftNote(o) {
-  if (o.q.kind === "market") return "";
+  if (["market", "guild", "sphinx"].includes(o.q.kind)) return "";
   if (o.q.kind === "artifacts") return "<small>Jede ausgelassene Karte bringt 1 Treasure.</small>";
   return "<small>Lässt du etwas liegen, bekommst du 1 Hinweis.</small>";
 }
@@ -397,6 +397,55 @@ function blackMarket() {
    .join("")}</div>
  <div class="commands">${btn("Zurück", "mrole", { role: "" })}</div>`;
 }
+// Three free riddles per journey, then one master question for a spark.
+function sphinxPage(p) {
+  const s = p.sphinx || { asked: 0, right: 0 };
+  const r = g.riddle;
+  const lamps = `<span class="trial" aria-label="${s.right} von ${s.asked} Fragen richtig">${[0, 1, 2].map((i) => `<i class="${i < s.right ? "won" : i < s.asked ? "lost" : ""}"></i>`).join("")}</span>`;
+  const head = `<div class="talk sphinx"><div class="portrait">${sprite("clue")}</div><div><h3>Die Sphinx des Visitariums</h3><small>${r?.master ? "Die Meisterfrage" : r ? `Frage ${s.asked + 1} von 3` : "Drei Fragen pro Reise, ohne Funken"}</small>${lamps}</div></div>`;
+  if (r)
+    return `${head}<p class="flavor riddle">„${e(r.q)}“</p><div class="answers">${r.options.map(([answer, title]) => btn(title, "answer", { answer })).join("")}</div>`;
+  if (s.asked < 3)
+    return `${head}<p class="flavor">${s.asked ? "„Höre weiter.“" : "„Ich sehe alles, was ihr tut. Siehst du es auch?“"}</p>
+ <p class="deal">1 richtig: 1 ${sprite("clue")} · 2 richtig: 1 ${sprite("gold")} und 1 ${sprite("clue")} · 3 richtig: eine Karte und die Meisterfrage</p>
+ <div class="commands">${primary(s.asked ? "Nächste Frage" : "Rätsel hören", "riddle")}</div>`;
+  if (g.master)
+    return `${head}<p class="flavor">„Drei Antworten, drei Wahrheiten. Wagst du die letzte Frage?“</p>
+ <p class="deal">Lohn: eine Offenbarung der Sphinx, solange sie noch eine hütet. Danach eine seltene Karte.</p>
+ <div class="commands">${rich("Meisterfrage " + orbs(1), "riddle", {}, "primary", !p.ap)}</div>`;
+  return `${head}<p class="flavor">${s.right === 3 ? "„Du hast alles gehört, was ich zu fragen habe.“" : s.right ? "„Nicht alles ist dir verborgen geblieben. Komm auf der nächsten Reise wieder.“" : "„Auch Schweigen ist eine Antwort. Es wäre deine beste gewesen.“"}</p>`;
+}
+// Commodore Guff leads the adventurers' guild. He is helpful, but never without comment.
+const guffLines = {
+  donation: "Deine Bibliothek ist noch nicht groß genug! Eine Schande. Gegen eine kleine Spende könnte die Gilde aushelfen.",
+  artifact: "Keine Münzen, keine Hinweise? Nun, da steckt doch ein Artefakt in deiner Tasche. Rein wissenschaftliches Interesse, versteht sich.",
+  free: "Keine Münzen, keine Hinweise, nicht einmal ein rostiges Artefakt? Bemerkenswert. Nimm die Karten, bevor ich anfange, Mitleid zu empfinden.",
+  sparks: "Du glühst ja noch vor Funken und bittest mich um Hilfe? Hinaus mit dir! Abenteuer erleben sich nicht von allein.",
+  full: "Deine Bibliothek ist beachtlich. Für einen Anfänger. Komm wieder, wenn du etwas verloren hast.",
+  done: "Schon wieder du? Ich leite eine Gilde, kein Waisenhaus. Auf der nächsten Reise vielleicht.",
+};
+const guffAdvice = "Aber so ahnungslos kann ich dich nicht gehen lassen. Lies wenigstens diese Seite.";
+function advice(key, line = "") {
+  if (!g.advisers?.includes(key)) return "";
+  return `${line ? `<p class="flavor">„${e(line)}“</p>` : ""}<div class="commands">${rich(`Um Rat fragen · +1 ${sprite("clue")}`, "counsel", { npc: key }, "primary")}</div>`;
+}
+function guffPage() {
+  const d = g.guild;
+  const help = d.state === "help";
+  const cost = {
+    donation: `Du gibst: ${[g.p.coins ? `${g.p.coins} ${sprite("gold")}` : "", g.p.hints ? `${g.p.hints} ${sprite("clue")}` : ""].filter(Boolean).join(" und ")} (alles, was du hast)`,
+    artifact: "Du gibst: ein zufälliges Artefakt aus deinem Inventar",
+    free: "Du gibst: nichts außer deinem Stolz",
+  }[d.price];
+  return `<img class="guff" src="/guff.webp" width="768" height="512" alt="Commodore Guff mit Monokel und rotem Bart liest in seiner Bibliothek">
+ <h3>Commodore Guff</h3><small>Abenteurergilde · einmal pro Reise</small>
+ <p class="flavor">„${e(guffLines[help ? d.price : d.state])}“</p>
+ ${
+   help
+     ? `<p class="deal">${cost}<br>Du bekommst: <b>${d.need} ${d.need === 1 ? "Karte" : "Karten"}</b>, passend zu deinen Ländern</p><div class="commands">${primary({ donation: "Spenden", artifact: "Artefakt hergeben", free: "Karten annehmen" }[d.price], "guild")}</div>`
+     : advice("guff", guffAdvice)
+ }`;
+}
 function npcPage(key) {
   const info = npcInfo[key],
     p = g.p;
@@ -421,7 +470,7 @@ function npcPage(key) {
           .map(([k, t]) => btn(t, "board", { dest: k }))
           .join("")}</div>`
       : "<p>Du bist auf dieser Reise schon mitgeflogen.</p>";
-  return `<div class="talk"><div class="portrait npc">${sprite(info.sprite, key === "norin" ? "#5d7a4a" : "")}</div><div><h3>${info.name}</h3><small>${info.line}</small></div></div>${body}`;
+  return `<div class="talk"><div class="portrait npc">${sprite(info.sprite, key === "norin" ? "#5d7a4a" : "")}</div><div><h3>${info.name}</h3><small>${info.line}</small></div></div>${body}${advice(key, key === "haendler" ? "Kein Geschäft heute? Dann nimm wenigstens ein Gerücht mit." : "Von hier oben sieht man so einiges.")}`;
 }
 function company(k) {
   const ids = entries(g.players)
@@ -480,6 +529,7 @@ function travel() {
   if (lore[c] && specials(c, p)) events.push({ key: "local" });
   if (c === "H" && g.market) events.push({ key: "market" });
   if (c === "H") events.push({ key: "exchange" });
+  if (c === "H" && g.guild) events[g.guild.state === "help" ? "unshift" : "push"]({ key: "guff" });
   if (p.ready) events.unshift({ key: "finish" });
   else if (!p.ap) events.push({ key: "finish" });
   if (!events.length) events.push({ key: "empty" });
@@ -493,7 +543,7 @@ function travel() {
   if (q.key === "finish")
     story = p.ready
       ? `<h3>Dein Lager steht.</h3><p>Du wartest am Feuer, bis alle Planeswalker zurück sind.</p>${g.players[g.me]?.rested ? `<p class="restnote">${sprite("ap")}<span>Früh gerastet: In der nächsten Reise hast du <b>1 Funken mehr</b>, und in deinem ersten Duell startest du mit <b>einer Karte mehr</b>.</span></p>` : ""}<div class="commands">${primary("Weiterreisen", "ready")}${g.admin ? phaseButton() : ""}</div>`
-      : `<h3>Deine Funken sind verglüht.</h3><p>Reisen, handeln und Schreine gehen weiter. Wenn du fertig bist, schlag dein Lager auf.</p><div class="commands">${primary("Lager aufschlagen", "ready")}${g.admin ? phaseButton() : ""}</div>`;
+      : `<h3>Deine Funken sind verglüht.</h3><p>Reisen, handeln und Schreine gehen weiter. Wenn du fertig bist, schlag dein Lager auf.</p>${g.guild?.state === "help" ? `<p class="deal">Deine Bibliothek ist noch zu klein. Commodore Guff von der Abenteurergilde hilft dir im ${e(g.places.H)}.</p>` : ""}<div class="commands">${primary("Lager aufschlagen", "ready")}${g.admin ? phaseButton() : ""}</div>`;
   else if (q.key === "rumor") {
     const r = q.r;
     const price = [
@@ -505,7 +555,8 @@ function travel() {
     story = `<div class="talk rumor"><div class="portrait">${sprite("clue")}<i class="mist"></i></div><div><h3>${e(r.title)}</h3><small>Ein Gerücht · noch im Nebel</small></div></div>
  <p class="flavor">${r.ready ? "Was du weißt, reicht, um der Spur zu folgen." : "Dir fehlt noch ein Stück, um der Spur zu folgen."}</p>
  <div class="commands">${rich("Dem Gerücht folgen · " + price, "unlock", { key: r.key }, "primary", !r.ready)}</div>`;
-  } else if (q.key === "market") story = blackMarket();
+  } else if (q.key === "guff") story = guffPage();
+  else if (q.key === "market") story = blackMarket();
   else if (q.key === "local") story = `<div class="special">${specials(c, p)}</div>`;
   else if (q.key === "exchange") story = exchange();
   else if (q.key === "npc") story = npcPage(q.n);
