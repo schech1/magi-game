@@ -233,6 +233,7 @@ async function rpc(action, data = {}, poll = false) {
     clockDiff = v.now * 1000 - Date.now();
     render();
     react(old, v, action);
+    rifts(old, v);
     if (omen) announce("Das Jahr neigt sich dem Ende zu …", "Die Reise endet in " + Math.round((v.deadline - v.now) / 60) + " Minuten.");
     if (nameValue && $("name")) $("name").value = nameValue;
     if (locValue && $("loc")) $("loc").value = locValue;
@@ -476,7 +477,11 @@ function games(kind) {
       const title = (i) => (i === "draw" ? "Remis" : g.players[i].name);
       const can = !m.winner && m.pair.includes(g.me);
       const rested = [a, b].filter((i) => i && g.players[i]?.rested && kind === "Swiss");
-      return `<div class="item"><h3>${who(a)} · ${who(b)}</h3>
+      const fighter = (i, side) =>
+        i
+          ? `<div class="fighter ${side} ${m.winner === i ? "won" : m.winner && m.winner !== "draw" ? "lost" : ""}" style="--tone:${tone(g.players[i].home)}">${m.winner === i && b ? crown() : ""}${figure(i)}<b>${who(i)}</b>${kind === "Arena" ? "" : `<small>${g.stats[i]?.points ?? 0} Punkte</small>`}</div>`
+          : `<div class="fighter ${side} none"><b>Freilos</b></div>`;
+      return `<div class="item duel"><div class="ring">${fighter(a, "left")}<span class="versus">${b ? "VS" : "–"}</span>${fighter(b, "right")}</div>
  ${rested.length ? `<p class="restnote"><span>${rested.map(who).join(" und ")} ${rested.length > 1 ? "starten" : "startet"} mit einer Karte mehr auf der Hand.</span></p>` : ""}
  ${m.winner ? `<b>${b ? "Ergebnis" : "Freilos"} · ${e(title(m.winner))}</b>` : m.proposal ? `<p>${who(m.proposal[0])} meldet ${e(title(m.proposal[1]))}. Gegenseite bestätigt durch dieselbe Auswahl.</p>` : "<p>Ergebnis offen</p>"}
  ${can ? `<div class="row">${opts.map((winner) => btn(title(winner), "result", { id: m.id, winner })).join("")}</div>` : ""}
@@ -485,32 +490,30 @@ function games(kind) {
     .join("");
 }
 function ladder() {
+  const rows = byRank(),
+    most = Math.max(1, ...rows.map(([, s]) => s.points));
   return panel(
     "Rangliste",
-    `<table><thead><tr><th>Spieler</th><th>Punkte</th><th>Gegner</th><th>Verloren</th></tr></thead><tbody>
- ${entries(g.stats)
-   .sort(([, a], [, b]) => b.points - a.points || b.buchholz - a.buchholz)
+    `<table class="ladder"><thead><tr><th></th><th>Spieler</th><th>Punkte</th><th title="Punkte aller bisherigen Gegner, entscheidet bei Gleichstand">Gegner</th><th>Verloren</th></tr></thead><tbody>
+ ${rows
    .map(
-     ([i, s]) =>
-       `<tr><td>${who(i)}</td><td>${s.points}</td><td>${s.buchholz}</td><td>${s.losses}</td></tr>`,
+     ([i, s], n) =>
+       `<tr data-id="${e(i)}" class="${i === g.me ? "mine" : ""}" style="--tone:${tone(g.players[i].home)}"><td class="rank">${n + 1}</td><td><span class="entrant">${figure(i, true)}${who(i)}</span><i class="score" style="width:${Math.round((s.points / most) * 100)}%"></i></td><td><b>${s.points}</b></td><td>${s.buchholz}</td><td>${s.losses}</td></tr>`,
    )
    .join("")}</tbody></table>`,
   );
 }
 function round() {
+  if (g.winner) return `<div class="split finish">${ceremony()}${ladder()}</div>`;
   return `<div class="split">${panel(
-    g.winner
-      ? "Sieg für " + g.players[g.winner].name
-      : g.stage === "Deckbau"
-        ? "Deckbau · " + size() + " Karten"
-        : g.stage === "Finale"
-          ? "Entscheidung · Best-of-One"
-          : "Swiss · Runde " + g.round,
-    g.winner
-      ? "<p>Die Reise ist zu Ende. Gebt die Karten an die Spielleitung zurück.</p>"
-      : g.stage === "Deckbau"
-        ? "<p>Hol deine Karten bei der Spielleitung ab. Bau dein Deck und nutze den Kartenpool zur Kontrolle.</p>"
-        : games(g.stage),
+    g.stage === "Deckbau"
+      ? "Deckbau · " + size() + " Karten"
+      : g.stage === "Finale"
+        ? "Entscheidung · Best-of-One"
+        : "Swiss · Runde " + g.round,
+    g.stage === "Deckbau"
+      ? "<p>Hol deine Karten bei der Spielleitung ab. Bau dein Deck und nutze den Kartenpool zur Kontrolle.</p>"
+      : games(g.stage),
   )}${ladder()}</div>`;
 }
 function host() {
@@ -735,7 +738,7 @@ document.addEventListener("click", async (ev) => {
   }
   if (a === "create") d = { title: $("advname")?.value || "" };
   if (a === "join")
-    d = { name: val("name").trim() || "Wanderer", loc: val("loc") };
+    d = { name: val("name").trim() || "Wanderer", loc: val("loc"), look: lookPick };
   if (a === "settings")
     d = {
       minutes: +val("minutes"),

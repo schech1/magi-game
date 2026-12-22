@@ -1,0 +1,564 @@
+/* Styles for atmosphere.js and cast.js, loaded after modern.css. */
+@property --shade {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #fff;
+}
+@property --sun {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+body {
+  transition:
+    --shade 3s,
+    --sun 3s;
+}
+.daylight,
+.vista:before,
+.vista:after {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.vista:before,
+.vista:after {
+  content: "";
+}
+.daylight,
+.vista:before {
+  background: var(--shade);
+  mix-blend-mode: multiply;
+}
+.daylight.sun {
+  background: var(--sun);
+  mix-blend-mode: soft-light;
+}
+
+/* ── Ortsbild ───────────────────────────────────────────────────── */
+.vista {
+  position: relative;
+  isolation: isolate;
+  height: 170px;
+  margin: 0 0 14px;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #0a1222;
+  box-shadow: inset 0 0 0 1px #ffffff1f;
+}
+.vista canvas {
+  display: block;
+  background: #0a1222;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+.vista:before {
+  z-index: 1;
+}
+.vista:after {
+  z-index: 2;
+  background:
+    linear-gradient(transparent 55%, color-mix(in srgb, var(--glass) 75%, transparent)),
+    radial-gradient(circle at 50% 40%, transparent 50%, #0508127a);
+}
+@media (max-aspect-ratio: 11/10) {
+  /* On phones the picture only takes the room the text leaves free. */
+  #location > .vista {
+    flex: 1 1 0;
+    height: auto;
+    min-height: 0;
+    max-height: 340px;
+    container-type: size;
+    background: none;
+    box-shadow: none;
+  }
+  #location > .vista canvas {
+    position: absolute;
+    inset: 0;
+  }
+  @container (max-height: 30px) {
+    .vista canvas,
+    .vista:before,
+    .vista:after {
+      display: none;
+    }
+  }
+  #location > .vista + * {
+    margin-top: 0;
+  }
+}
+@media (max-width: 850px) and (min-aspect-ratio: 11/10) {
+  .vista {
+    height: 84px;
+  }
+}
+[data-bust] {
+  width: 100% !important;
+  margin: 0 !important;
+  display: block;
+}
+
+/* ── Weltenwandeln ──────────────────────────────────────────────── */
+.rift {
+  position: fixed;
+  z-index: 60;
+  pointer-events: none;
+}
+.rift > * {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.rift i {
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--tone) 70%, transparent), transparent);
+}
+.rift.big i {
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--tone) 60%, transparent), #050914cc);
+}
+.rift svg {
+  overflow: visible;
+  filter: drop-shadow(0 0 10px var(--tone)) drop-shadow(0 0 26px var(--tone));
+}
+.rift b {
+  background: url(/world.webp) 50% 50% / auto 190vh;
+  image-rendering: pixelated;
+  filter: brightness(1.45) saturate(1.2);
+}
+.rift:not(.big) b {
+  background-size: auto 420px;
+}
+.rift polygon {
+  fill: #fffdf0;
+  stroke: var(--tone);
+  stroke-width: 3;
+  vector-effect: non-scaling-stroke;
+}
+
+/* ── Figur wählen ───────────────────────────────────────────────── */
+.looks {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin: 6px 0 16px;
+}
+.look {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  padding: 8px 2px 5px;
+  border: 1px solid #ffffff22;
+  border-radius: 12px;
+  background: #ffffff0a;
+}
+.look svg {
+  width: 40px;
+}
+.look small {
+  font: 13px/1.2 var(--read);
+}
+.look.on {
+  border-color: var(--gold);
+  background: #ffda8b26;
+  box-shadow: 0 0 0 1px var(--gold);
+}
+
+/* ── Lagerfeuer ─────────────────────────────────────────────────── */
+.fireside {
+  position: relative;
+  aspect-ratio: 2;
+  overflow: hidden;
+  border-radius: 12px;
+  container-type: inline-size;
+}
+.fireside canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+.sitter {
+  position: absolute;
+  width: 9.5%;
+  transform: translate(-50%, -100%);
+}
+.sitter .body {
+  display: block;
+  height: 9.2cqw;
+  overflow: hidden;
+  border-bottom: 1.5cqw solid #4b2a16;
+  border-radius: 0 0 0.8cqw 0.8cqw;
+  filter: drop-shadow(0 0.5cqw 0 #0a0f18);
+}
+.sitter .figure,
+.member .sitter .figure {
+  width: 100%;
+}
+.sitter .figure svg {
+  height: auto;
+}
+.sitter.right svg {
+  transform: scaleX(-1);
+}
+.sitter .name {
+  position: absolute;
+  left: 50%;
+  bottom: 100%;
+  transform: translateX(-50%);
+  max-width: 17cqw;
+  padding: 0 0.8cqw;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: clamp(12px, 3cqw, 30px);
+  line-height: 1.25;
+  border-radius: 5px;
+  color: #fff3c0;
+  background: #0a1222d0;
+}
+/* Neighbours write their names at different heights. */
+.sitter:nth-of-type(4n + 3) .name,
+.sitter:nth-of-type(4n + 4) .name {
+  bottom: calc(100% + 4.4cqw);
+}
+.sitter.me .name {
+  color: #1b1522;
+  background: #ffe27a;
+}
+.lonely {
+  position: absolute;
+  inset: 8% 0 auto;
+  text-align: center;
+}
+.party .fireside {
+  margin-bottom: 8px;
+}
+.tvparty .kicker {
+  display: block;
+  margin-top: 1.4vh;
+}
+.tvlobby {
+  grid-template-columns: 1fr 1.15fr;
+}
+.tvinvite .code {
+  font-size: clamp(44px, 8vh, 110px);
+}
+@media (max-aspect-ratio: 11/10) {
+  .tvlobby {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ── Observer Mode: Kamera ──────────────────────────────────────── */
+.stagebox {
+  align-self: center;
+  overflow: hidden;
+  border-radius: var(--round);
+}
+#caption {
+  position: fixed;
+  z-index: 20;
+  transform: translate(-50%, -100%);
+  padding: 1vh 2vw;
+  text-align: center;
+  font-size: clamp(22px, 4vh, 54px);
+  line-height: 1.1;
+  color: #fff6da;
+  background: #0a1222e8;
+  border: 1px solid var(--tone);
+  border-radius: 14px;
+  box-shadow: 0 0 40px color-mix(in srgb, var(--tone) 40%, transparent);
+  animation: caption 0.6s ease-out;
+}
+
+@keyframes caption {
+  from {
+    opacity: 0;
+    translate: 0 30px;
+  }
+}
+
+/* ── Turnier ────────────────────────────────────────────────────── */
+.duel {
+  padding: 12px 0;
+}
+.duel .ring {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: stretch;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid #ffffff22;
+  background: #0a1222;
+}
+.fighter {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 3px;
+  min-width: 0;
+  padding: 22px 8px 12px;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--tone) 42%, transparent), transparent);
+}
+.fighter.right {
+  background: linear-gradient(270deg, color-mix(in srgb, var(--tone) 42%, transparent), transparent);
+}
+.fighter.none {
+  opacity: 0.5;
+  background: none;
+}
+.fighter .figure {
+  width: 62px;
+}
+.fighter.right .figure svg {
+  transform: scaleX(-1);
+}
+.fighter b {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font: 26px/1.1 Jersey, monospace;
+}
+.fighter.lost {
+  filter: grayscale(0.85) brightness(0.7);
+}
+.fighter .crown {
+  position: absolute;
+  top: 5px;
+  width: 30px;
+}
+.versus {
+  align-self: center;
+  font: 40px/1 Grenze, serif;
+  color: var(--gold);
+  text-shadow: 0 2px #6f391c;
+}
+.duel > p,
+.duel > b {
+  display: block;
+  margin: 8px 0 0;
+  text-align: center;
+}
+.duel > .row {
+  justify-content: center;
+  margin-top: 8px;
+}
+.ladder {
+  position: relative;
+  width: 100%;
+  border-collapse: collapse;
+}
+.ladder td {
+  padding: 9px 4px;
+  vertical-align: middle;
+}
+.ladder .rank {
+  font: 25px/1 Jersey, monospace;
+  color: var(--dim);
+}
+.ladder tbody tr:first-child .rank {
+  color: var(--gold);
+}
+.ladder .mine {
+  background: #ffda8b14;
+}
+.entrant {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.score {
+  display: block;
+  height: 4px;
+  min-width: 4px;
+  margin-top: 6px;
+  border-radius: 3px;
+  background: var(--tone);
+}
+.finish {
+  align-items: start;
+}
+.ceremony {
+  text-align: center;
+}
+.ceremony h2 {
+  font-size: clamp(40px, 7vw, 62px);
+}
+.podium {
+  display: flex;
+  justify-content: center;
+  align-items: end;
+  gap: 6px;
+  margin: 24px 0 26px;
+}
+.step {
+  width: 30%;
+  max-width: 150px;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+.step > b {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.step .figure {
+  width: 58px;
+}
+.step.s1 .figure {
+  width: 82px;
+}
+.step .crown {
+  width: 46px;
+  margin-bottom: -4px;
+  animation: bob 1.2s steps(2) infinite alternate;
+}
+.step .block {
+  width: 100%;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  font: 34px/1 Jersey, monospace;
+  color: #1b1522;
+  border-radius: 8px 8px 0 0;
+  background: linear-gradient(var(--tone), color-mix(in srgb, var(--tone) 45%, #0d1521));
+}
+.step.s1 .block {
+  height: 96px;
+}
+.step.s2 .block {
+  height: 66px;
+}
+.fan {
+  display: flex;
+  justify-content: center;
+  padding: 18px 0 26px;
+}
+.fan .sleeve {
+  width: 24%;
+  max-width: 130px;
+  flex-shrink: 1;
+  margin: 0 -2.4%;
+  rotate: calc(var(--turn) * 7deg);
+  translate: 0 calc(var(--turn) * var(--turn) * 5px);
+}
+.fan .sleeve:is(:hover, :focus-visible) {
+  z-index: 2;
+}
+.confetti {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  overflow: hidden;
+  pointer-events: none;
+}
+.confetti i {
+  position: absolute;
+  top: -20px;
+  width: 9px;
+  height: 14px;
+  animation: confetti linear both;
+}
+@keyframes confetti {
+  to {
+    transform: translate(var(--drift), 106vh) rotate(var(--spin));
+  }
+}
+.tv .split {
+  zoom: 1.35;
+}
+/* The award ceremony fits on one screen without scrolling. */
+.tv .book:has(.finish) {
+  width: 96vw;
+  max-width: none;
+}
+.tv .split.finish {
+  zoom: 1;
+  grid-template-columns: 1.4fr 1fr;
+}
+.tv .ceremony {
+  padding: 14px 24px;
+}
+.tv .ceremony h2 {
+  margin: 0;
+  font-size: 54px;
+}
+.tv .podium {
+  margin: 8px 0 14px;
+}
+.tv .ceremony p {
+  display: none;
+}
+.tv .fan {
+  padding: 10px 0 18px;
+}
+.tv .fan .sleeve {
+  max-width: 116px;
+}
+@media (min-height: 950px) {
+  .tv .split.finish {
+    zoom: 1.45;
+  }
+}
+.tv #more,
+body:has(.zoomview) #more {
+  display: none;
+}
+
+/* ── Karten in 3D ───────────────────────────────────────────────── */
+.zoomview {
+  perspective: 1100px;
+  touch-action: none;
+}
+.tilt {
+  --rx: 0deg;
+  --ry: 0deg;
+  --gx: 50%;
+  --gy: 0%;
+  position: relative;
+  justify-self: center;
+  width: fit-content;
+  margin: auto;
+  transform: rotateX(var(--rx)) rotateY(var(--ry));
+  transition: transform 0.12s ease-out;
+}
+.tilt img {
+  display: block;
+}
+.glare,
+.tilt.foil:after {
+  position: absolute;
+  inset: 0;
+  border-radius: 4.5% / 3.3%;
+  pointer-events: none;
+}
+.glare {
+  background: radial-gradient(circle at var(--gx) var(--gy), #ffffff59, transparent 55%);
+  mix-blend-mode: soft-light;
+}
+.tilt.foil:after {
+  content: "";
+  mix-blend-mode: color-dodge;
+  opacity: 0.55;
+  background: linear-gradient(115deg, transparent 20%, #ff7ac655 36%, #ffe27a77 46%, #7affd966 55%, #7aa8ff66 64%, transparent 80%);
+  background-size: 260% 260%;
+  background-position: var(--gx) var(--gy);
+}
+
+@media (max-width: 360px) {
+  #location .commands {
+    gap: 7px;
+  }
+  #location .commands button:is(.primary, :not(.primary)) {
+    padding: 7px 9px;
+    font-size: 18px;
+  }
+  #location > .vista {
+    margin-bottom: 6px;
+  }
+}

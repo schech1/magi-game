@@ -1,4 +1,4 @@
-const version = "funkenreise-v17";
+const version = "funkenreise-v18";
 self.addEventListener("install", (ev) =>
   ev.waitUntil(
     caches
@@ -15,7 +15,10 @@ self.addEventListener("install", (ev) =>
           "/grenze-gotisch.woff2",
           "/style.css",
           "/modern.css",
+          "/atmosphere.css",
           "/life.js",
+          "/cast.js",
+          "/atmosphere.js",
           "/art.js",
           "/qr.js",
           "/manifest.webmanifest",

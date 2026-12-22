@@ -165,9 +165,15 @@ const pixels = {
     "yg...........",
   ],
 };
+// More colours for the figures in cast.js.
+const tints = {};
+const shade = (hex, f) =>
+  "#" + [1, 3, 5].map((i) => Math.round(parseInt(hex.slice(i, i + 2), 16) * f).toString(16).padStart(2, "0")).join("");
 function sprite(kind, tone, style = "") {
   const rows = pixels[kind];
   const palette = {
+    ...tints,
+    t: shade(tone || "#c44339", 0.62),
     k: "#100f1c",
     a: "#9f6339",
     A: "#784323",

@@ -15,6 +15,8 @@ let encounter = 0,
   marketRole = "",
   seen = {},
   tall = false,
+  lookPick = Object.keys(looks)[Math.floor(Math.random() * 8)],
+  homePick = "G",
   sheetView = "",
   ticker = [];
 // Light and mood of every place; the five colours come from hue.
@@ -85,10 +87,25 @@ const motion = () => !matchMedia("(prefers-reduced-motion: reduce)").matches;
 function iconButton(icon, label, action, data = {}, extra = "") {
   return `<button type="button" class="icon ${extra}" aria-label="${e(label)}" title="${e(label)}" data-action="${action}" data-body="${e(JSON.stringify(data))}">${sprite(icon)}</button>`;
 }
+const walker = (id) => sprite(looks[g.players[id]?.look] ? g.players[id].look : "hero", hue[g.players[id]?.home || g.players[id]?.loc]);
 function figure(id, small = false) {
-  const p = g.players[id];
-  return `<span class="figure ${small ? "small" : ""}" title="${e(p?.name)}">${sprite("hero", hue[p?.home || p?.loc])}</span>`;
+  return `<span class="figure ${small ? "small" : ""}" title="${e(g.players[id]?.name)}">${walker(id)}</span>`;
 }
+// Choose a figure; it already wears the colour of the chosen home.
+function wardrobe() {
+  return `<small class="kicker">Deine Figur</small><div class="looks" id="looks">${entries(looks)
+    .map(([k, label]) => `<button type="button" class="look ${k === lookPick ? "on" : ""}" aria-pressed="${k === lookPick}" data-action="look" data-body='${JSON.stringify({ look: k })}'>${sprite(k, hue[homePick])}<small>${label}</small></button>`)
+    .join("")}</div>`;
+}
+function redress() {
+  if ($("looks")) $("looks").outerHTML = wardrobe().replace(/^<small.*?<\/small>/, "");
+}
+document.addEventListener("change", (ev) => {
+  if (ev.target.id === "loc") {
+    homePick = ev.target.value;
+    redress();
+  }
+});
 function startMenu() {
   document.body.className = "title";
   const recent = localStorage.getItem("recent");
@@ -111,17 +128,11 @@ function lobby() {
   qr.addData(link());
   qr.make();
   const people = entries(g.players);
-  const list = people
-    .map(
-      ([id, p]) =>
-        `<span class="member">${figure(id)}<span>${who(id)}<small>${loc(p.home || p.loc)}</small></span></span>`,
-    )
-    .join("");
-  const party = `<div class="party"><small>${people.length} / 8 Planeswalker</small><div>${list || "<p>Noch niemand am Feuer.</p>"}</div></div>`;
+  const party = `<div class="party">${fireside()}<small>${people.length} / 8 Planeswalker am Feuer</small></div>`;
   if (tv)
     return `<div class="tvlobby"><div class="wordmark"><h1>Funkenreise</h1><div class="crest"></div><p class="tagline">${e(g.title)}</p></div>
  <section class="frame tvinvite"><div class="qr">${qr.createSvgTag()}</div><div><small class="kicker">Mitspielen</small><p>Code mit dem Handy scannen oder auf <b>${e(location.host)}</b> diesen Raumcode eingeben:</p><div class="code">${room}</div></div></section>
- <section class="frame tvparty"><small class="kicker">Am Lagerfeuer · ${people.length} / 8</small><div>${list || "<p>Noch niemand da. Wer kommt zuerst?</p>"}</div></section>
+ <section class="frame tvparty">${fireside()}<small class="kicker">Am Lagerfeuer · ${people.length} / 8</small></section>
  <p class="hint">Observer Mode · Hier erscheint gleich die Weltkarte. Klicken für Vollbild.</p></div>`;
   if (g.admin)
     return `<div class="camp host frame">
@@ -137,7 +148,7 @@ function lobby() {
  ${party}
  ${
    !waiting && people.length < 8
-     ? `<div class="entry">${field("Dein Name", "name")}${select("Deine Heimat", "loc", Object.fromEntries(entries(colors).map(([k, v]) => [k, g.places[k] + " · " + v])), "G")}
+     ? `<div class="entry">${field("Dein Name", "name")}${select("Deine Heimat", "loc", Object.fromEntries(entries(colors).map(([k, v]) => [k, g.places[k] + " · " + v])), homePick)}${wardrobe()}
  ${primary("Ans Feuer setzen", "join")}</div>`
      : waiting
        ? "<p>Die Spielleitung gibt gleich das Zeichen zum Aufbruch …</p>"
@@ -227,7 +238,7 @@ function map(here) {
         dy = f.npc === "wetterlicht" ? -13 : -1;
       const art = f.npc
         ? sprite(npcInfo[f.npc].sprite, f.npc === "norin" ? "#5d7a4a" : "")
-        : sprite("hero", hue[g.players[f.id].home || k]);
+        : walker(f.id);
       const label = f.npc ? npcInfo[f.npc].name : g.players[f.id].name;
       const glow = f.id && hue[g.players[f.id].tint] ? `--glow:${hue[g.players[f.id].tint]};` : "";
       folk += `<div class="folk ${f.npc || "walker-other"} ${glow ? "tinted" : ""} ${k === here ? "near" : ""} ${f.id && road(f.id) ? "moving" : ""}" data-key="${f.key}" data-loc="${k}" style="${glow}left:${x + dx}%;top:${y + dy}%;animation-delay:-${(i * 0.37).toFixed(2)}s" title="${e(label)}">${art}${f.npc ? "" : `<span class="tag">${e(label)}</span>`}</div>`;
@@ -236,9 +247,9 @@ function map(here) {
   let token = "";
   if (here) {
     const [x, y] = xy[here];
-    token = `<div class="walker ${road(g.me) ? "moving" : ""}" style="left:${x}%;top:${y}%"><i class="ring"></i>${sprite("hero", g.p ? hue[g.p.home] : "")}<span class="you">Du</span></div>`;
+    token = `<div class="walker ${road(g.me) ? "moving" : ""}" style="left:${x}%;top:${y}%"><i class="ring"></i>${g.me ? walker(g.me) : sprite("hero")}<span class="you">Du</span></div>`;
   }
-  return `<div class="atlas"><i class="life"></i>${route}${places}${folk}${token}</div>`;
+  return `<div class="atlas"><i class="daylight"></i><i class="daylight sun"></i><i class="life"></i>${route}${places}${folk}${token}</div>`;
 }
 function stock(p) {
   return p.cards.length + Object.values(p.lands).reduce((a, b) => a + b, 0);
@@ -325,7 +336,7 @@ function mini(i, extra = "", bare = false) {
     c.kind === "sign"
       ? sprite("seal")
       : c.tags.includes("Kreatur")
-        ? sprite("hero", hue[c.color[0]])
+        ? sprite(givers[c.color[0]] || "hero", hue[c.color[0]])
         : c.tags.includes("Land")
           ? sprite("gem", "#c9b48a")
           : sprite("sword");
@@ -400,7 +411,7 @@ const wishes = {
 function blackMarket() {
   const m = g.market || {};
   const price = `1 ${sprite("gold")} 1 ${sprite("clue")}`;
-  const head = `<div class="talk market"><div class="portrait">${sprite("hero", "#8a6bbf")}</div><div><h3>Der Schwarzmarkt</h3><small>Was suchst du? · ${price}</small></div></div>`;
+  const head = `<div class="talk market"><div class="portrait">${bust("necro", "#8a6bbf")}</div><div><h3>Der Schwarzmarkt</h3><small>Was suchst du? · ${price}</small></div></div>`;
   if (!marketRole || !m[marketRole])
     return `${head}<div class="wishes">${Object.keys(wishes)
       .map((r) => btn(wishes[r], "mrole", { role: r }, "wish", !m[r]))
@@ -527,7 +538,7 @@ function travel() {
     arrival = setTimeout(render, rest + 60);
     return frame(`<div class="dialogtop"><div class="place"><span>${warp ? "Du wandelst zwischen den Welten" : "Unterwegs"}</span></div></div>
  <p class="flavor">${e(loc(from))} → <b style="color:${hue[c] || "var(--gold)"}">${e(loc(c))}</b></p>
- <div class="trek ${warp ? "warp" : ""}" style="--t:${ms}ms;--d:-${ms - rest}ms"><span class="mark from">${sprite("gem", hue[from] || "#b88742")}</span><span class="path"></span><span class="hiker">${sprite("hero", hue[g.p.home])}</span><span class="mark to">${sprite("gem", hue[c] || "#b88742")}</span></div>`);
+ <div class="trek ${warp ? "warp" : ""}" style="--t:${ms}ms;--d:-${ms - rest}ms"><span class="mark from">${sprite("gem", hue[from] || "#b88742")}</span><span class="path"></span><span class="hiker">${walker(g.me)}</span><span class="mark to">${sprite("gem", hue[c] || "#b88742")}</span></div>`);
   }
   const fading = g.ley[k] < 3 ? `<small>${g.ley[k] === 1 ? "Das Mana ist fast erschöpft" : "Das Mana schwindet"}</small>` : "";
   const label = `<div class="place"><span style="color:${hue[k] || "var(--gold)"}">${loc(k)}</span>${fading}</div>`;
@@ -540,7 +551,7 @@ function travel() {
     const toll = ok
       ? `<div class="tollbar"><span><b>Reisen</b> zum Nachbarort ist kostenlos und dauert 10 Sekunden. <b>Weltenwandeln</b> bringt dich sofort hin, kostet aber einen Funken.</span></div>`
       : `<div class="tollbar ${p.ap ? "" : "broke"}"><span>${p.ap ? `Kein direkter Weg von ${e(loc(c))}. Möchtest du weltenwandeln?` : `Kein direkter Weg und kein Funke mehr. Reise über einen Nachbarort.`}</span><span class="fill"></span>${orbs(1)}</div>`;
-    return frame(`<div class="dialogtop">${label}</div><p class="flavor">${e(flavor)}</p>
+    return frame(`<div class="dialogtop">${label}</div>${vista(k)}<p class="flavor">${e(flavor)}</p>
  ${purpose ? `<small class="purpose">${e(purpose)}</small>` : ""}${company(k)}
  ${npcs.length ? `<small class="purpose">Dort: ${npcs.join(", ")}</small>` : ""}
  ${toll}
@@ -597,11 +608,11 @@ function travel() {
           : t.limit === "phase"
             ? "Einmal pro Reise"
             : "Wiederholbar";
-    story = `<div class="talk ${tier}"><div class="portrait">${sprite(t.kind === "sign" ? "seal" : t.kind === "fixed" ? "gem" : "hero", t.kind === "fixed" ? "#ffd36b" : hue[c])}${tier === "q-legend" ? '<i class="glint"></i><i class="glint"></i><i class="glint"></i>' : ""}</div><div><h3>${e(t.title)}</h3><small>${note}</small></div></div>
+    story = `<div class="talk ${tier}"><div class="portrait">${t.kind === "sign" ? sprite("seal") : t.kind === "fixed" ? sprite("gem", "#ffd36b") : bust(givers[c] || "hero", tone(c))}${tier === "q-legend" ? '<i class="glint"></i><i class="glint"></i><i class="glint"></i>' : ""}</div><div><h3>${e(t.title)}</h3><small>${note}</small></div></div>
  <div class="commands">${rich("Annehmen " + orbs(t.cost), "take", { key: t.key }, "primary", p.ap < t.cost)}${btn("Spähen · 1 Hinweis", "peek", { key: t.key }, "", p.ap < t.cost || !p.hints)}</div>`;
   }
   return frame(
-    `<div class="dialogtop">${label}${page}</div>${company(c)}${story}`,
+    `<div class="dialogtop">${label}${page}</div>${q.key === "guff" ? "" : vista(c)}${company(c)}${story}`,
     q.key === "npc"
       ? "npc-" + q.n
       : q.key === "rumor"
@@ -677,7 +688,7 @@ function render() {
   const glory = p?.offer?.paid && traveling ? reward(p.offer) : "";
   const dealing = p && dealWith && g.players[dealWith] ? deal(dealWith) : sealsOpen && p ? seals() : "";
   const big = zoomed && picture(zoomed)
-    ? `<div class="curtain zoomview" data-action="zoom" data-body='{"card":""}'><img src="${e(picture(zoomed))}" alt="${e(g.cards[zoomed]?.name || landName(zoomed))}"><small>${e(g.cards[zoomed]?.type || "Standardland")} · Tippen zum Schließen</small></div>`
+    ? `<div class="curtain zoomview" data-action="zoom" data-body='{"card":""}'><div class="tilt ${foil(g.cards[zoomed])}"><img src="${e(picture(zoomed))}" draggable="false" alt="${e(g.cards[zoomed]?.name || landName(zoomed))}"><i class="glare"></i></div><small>${e(g.cards[zoomed]?.type || "Standardland")} · Tippen zum Schließen</small></div>`
     : "";
   $("app").innerHTML =
     `${lobbying ? "" : hud()}${page}${glory}${dealing}${big}${menuOpen && !tv ? gameMenu() : ""}${g.paused && !menuOpen ? `<div class="curtain"><div class="frame"><h2>Die Zeit ruht</h2>${g.admin ? primary("Fortsetzen", "pause") : ""}</div></div>` : ""}`;
@@ -689,7 +700,13 @@ function render() {
   if ($("location") && view === sheetView) $("location").scrollTop = scrolled;
   sheetView = view;
   enliven();
+  openVista();
+  daylight();
+  lightFire();
   animateMap();
+  climb();
+  film();
+  if (g.winner && home) party();
   timer();
   more();
 }
@@ -943,6 +960,11 @@ function uiAction(a, d) {
     render();
     return true;
   }
+  if (a === "look") {
+    lookPick = d.look;
+    redress();
+    return true;
+  }
   if (a === "sheet") {
     pull(!tall);
     return true;
@@ -1127,7 +1149,7 @@ function board() {
  <div class="meter"><i style="width:${Math.min(100, ((t.stock || 0) / goal) * 100)}%"></i></div><small>${t.stock || 0} / ${goal} Karten</small></div></div>`,
     )
     .join("");
-  return `<main class="journey spectator">${map("")}<aside class="board"><section class="frame"><div class="row between"><div><small class="kicker">${e(g.title)}</small><h2>Runde ${g.round} / ${g.total}</h2></div><span id="timer"></span></div>${rows}</section>
+  return `<main class="journey spectator"><div class="stagebox">${map("")}</div><aside class="board"><section class="frame"><div class="row between"><div><small class="kicker">${e(g.title)}</small><h2>Runde ${g.round} / ${g.total}</h2></div><span id="timer"></span></div>${rows}</section>
  <section class="frame news"><small class="kicker">Neuigkeiten</small>${ticker.length ? ticker.map((t) => `<p style="--tone:${t.tone}">${e(t.text)}</p>`).join("") : "<p>Die Planeswalker brechen auf …</p>"}</section></aside></main>`;
 }
 // News for observers come from comparing two states, so nothing secret is needed.
@@ -1144,6 +1166,22 @@ function gossip(old, v) {
       if (more > 0) add(`${t.name} erhält ${more === 1 ? "eine Karte" : more + " Karten"}`, t.loc);
       if (t.ready && !was.ready) add(`${t.name} schlägt das Lager auf`, t.loc);
     }
+    for (const f of v.feats || [])
+      if (!old.feats?.some((x) => x.id === f.id)) {
+        const text = `${v.players[f.player]?.name} vollendet „${f.title}“`;
+        add(text, f.loc);
+        cue(f.loc, text);
+      }
+    for (const m of v.games)
+      if (m.kind === "Arena") {
+        const was = old.games.find((x) => x.id === m.id),
+          [a, b] = m.pair.map((i) => v.players[i]?.name);
+        const text = !was ? `Duell in der Arena: ${a} gegen ${b}` : !was.winner && m.winner ? `${v.players[m.winner]?.name || "Niemand"} gewinnt das Duell` : "";
+        if (text) {
+          add(text, "A");
+          cue("A", text);
+        }
+      }
     for (const n of ["haendler", "wetterlicht"]) {
       const at = v.npcs?.[n];
       if (at && old.npcs?.[n] && old.npcs[n] !== at) add(`${npcInfo[n].name}: jetzt in ${v.places[at]}`, at);

@@ -12,6 +12,9 @@ from cards import collection
 import sphinx
 from pathlib import Path
 
+# Figures a player can choose; purely cosmetic. Drawn in public/cast.js.
+LOOKS=("hero","knight","mage","elf","goblin","necro","dwarf","leonin")
+
 def new(title="",binder=None):
     """A fresh campaign. Uses the card database when there is one, otherwise the demo binder."""
     pool=binder if binder is not None else collection()
@@ -36,6 +39,7 @@ def upgrade(g):
     g.setdefault("title","Schatten über Dominaria")
     g.setdefault("bazaar",[])
     g.setdefault("firsts",{})
+    g.setdefault("feats",[])
     for q in g["quests"]:
         for k,v in QUEST_DEFAULTS.items():
             q.setdefault(k,v)
@@ -48,6 +52,7 @@ def upgrade(g):
         p.setdefault("rumors",[])
         p.setdefault("sphinx",dict(asked=0,right=0))
         p.setdefault("heard",[])
+        p.setdefault("known",list(dict.fromkeys(p.get("visited",[])+[p["loc"]])))
         if isinstance(p.get("riddle"),list):
             p["riddle"]=None    # question from an older version
     return fresh
@@ -74,6 +79,29 @@ def wander(g,force=False):
 def log(g,message):
     g["log"]=(g["log"]+[message])[-80:]
 
+def feat(g,me,title,loc):
+    """A deed everyone may know about. The Observer Mode moves the camera there."""
+    g["feats"]=(g.get("feats",[])+[dict(id=code(6),player=me,title=title,loc=loc)])[-6:]
+
+def discover(p,loc):
+    """Places somebody has been to stay clear of mist for the whole campaign."""
+    if loc not in p.setdefault("known",[]):
+        p["known"].append(loc)
+
+def daytime(g):
+    """How far the shared day has come, 0 (dawn) to 1 (dusk), in rough steps so nobody's sparks are given away."""
+    active=[p for p in g["players"].values() if not p["out"]]
+    if g["stage"]!="Reise" or not active:
+        return 0
+    spent=[1 if p["ready"] else 1-min(1,p["ap"]/max(1,p.get("dawn",0) or p["ap"] or 1)) for p in active]
+    return round(sum(spent)/len(spent)*5)/5
+
+def trophies(g,me):
+    """The five finest cards of the winner."""
+    rank={"mythic":3,"special":2,"rare":2,"uncommon":1}
+    own=[i for i in g["players"][me]["cards"] if i in g["cards"] and "Land" not in g["cards"][i]["tags"]]
+    return sorted(own,key=lambda i:(g["cards"][i]["kind"]!="legend",-rank.get(g["cards"][i].get("rarity"),0),-g["cards"][i]["mana"]))[:5]
+
 def name(value,limit=28):
     require(isinstance(value,str) and 0<len(value.strip())<=limit,"Ungültiger Name.")
     return value.strip()
@@ -83,8 +111,10 @@ def join(g,d):
     n=name(d["name"],18)
     require(not any(p["name"].casefold()==n.casefold() for p in g["players"].values()),"Name schon belegt.")
     require(d["loc"] in list(COLORS),"Wähle ein Startgebiet.")
+    look=d.get("look","hero")
+    require(look in LOOKS,"Wähle eine Figur.")
     key=code(5)
-    g["players"][key]=dict(name=n,loc=d["loc"],home=d["loc"],cards=[],sent=[],history=[],lands={k:0 for k in COLORS},
+    g["players"][key]=dict(name=n,look=look,loc=d["loc"],home=d["loc"],known=[d["loc"]],cards=[],sent=[],history=[],lands={k:0 for k in COLORS},
                           coins=1,hints=2,ap=0,done=[],counts={},offer=None,ready=False,visited=[],flags=[],out=False,deck=[],
                           unlocked=[],rumors=[],sphinx=dict(asked=0,right=0),heard=[])
     return key
@@ -469,6 +499,7 @@ def explore(g,p,d,pool):
         require(k not in g["taken"],"Ein anderer Planeswalker war schneller.")
         g["taken"].append(k)
         log(g,p["name"]+" hat „"+q["title"]+"“ vollendet.")
+        feat(g,next(i for i,t in g["players"].items() if t is p),q["title"],loc)
     p["coins"]+=q.get("coins",0)
     o.update(paid=True,expires=0)
     if clue(p,q.get("hints",0)):
@@ -484,6 +515,7 @@ def start(g):
         reveal(g,p,p["loc"])   # the place a journey starts from counts as a visit
         p.update(counts={},flags=[],visited=[p["loc"]],ready=False,last=[],riddle=None,sphinx=dict(asked=0,right=0),heard=[],
                  ap=g["ap"][tier(g)]+min(2,stats[i]["streak"])+int(p.get("rested",False)),rested=False)
+        p["dawn"]=p["ap"]
     log(g,"Die Reise beginnt · Runde "+str(g["round"]))
 
 def close_travel(g):
@@ -569,6 +601,7 @@ def special(g,me,p,d,pool):
         if dest not in p["visited"]:
             msg="Neuer Ort entdeckt"+(" · +1 Hinweis" if clue(p) else " · dein Notizbuch ist voll")
         p["visited"].append(dest)
+        discover(p,dest)
         g.setdefault("firsts",{}).setdefault(dest,me)
         news=reveal(g,p,dest)
         if news:
@@ -591,6 +624,7 @@ def special(g,me,p,d,pool):
         ship["next"]=time.time()+90
         p.update(src=loc,arrive=time.time()+WARP,trip=WARP,warp=False)
         p["visited"].append(dest)
+        discover(p,dest)
         news=reveal(g,p,dest)
         return "Die Wetterlicht setzt dich in "+g["places"][dest]+" ab."+(" · "+news if news else "")
     elif action=="market":
@@ -792,6 +826,8 @@ def act(g,me,admin,d):
             require(all(m["winner"] for m in g["games"] if m["kind"]!="Arena"),"Es fehlen Ergebnisse.")
             if g["round"]==g["total"]:
                 advance(g)
+                if g["winner"]:
+                    g["trophies"]=trophies(g,g["winner"])
             else:
                 g["round"]+=1
                 g["taken"]=[x for x in g["taken"] if x!="shop"]
@@ -875,6 +911,7 @@ def view(g,me,admin):
             v["cards"][i]=c if admin else {k:x for k,x in c.items() if k!="pocket"}
     for i,t in g["players"].items():
         v["players"][i]={k:t[k] for k in ("name","loc","ready","out","home")}
+        v["players"][i]["look"]=t.get("look","hero")
         v["players"][i]["rested"]=t.get("rested",False)
         v["players"][i]["stock"]=library(t)     # deck progress for the TV board
         v["players"][i].update(src=t.get("src",t["loc"]),eta=round(max(0,t.get("arrive",0)-time.time()),2),tint=tint(g,t),
@@ -883,6 +920,10 @@ def view(g,me,admin):
             v["players"][i].update({k:t[k] for k in ("ap","coins","hints","sent","lands","cards")})
             for x in t["cards"]:
                 expose(x)
+    v.update(day=daytime(g),feats=g.get("feats",[]),trophies=g.get("trophies",[]) if g["winner"] else [],
+             known=g["players"][me].get("known",[]) if me else sorted({k for t in g["players"].values() for k in t.get("known",[])}))
+    for i in v["trophies"]:
+        expose(i)
     if admin:
         v.update(returns=g["returns"],custom=g["quests"],free=len(pool),paths=g["paths"])
         for i in g["returns"]:

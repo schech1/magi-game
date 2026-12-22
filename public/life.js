@@ -25,6 +25,7 @@ function survey() {
   img.onload = () => {
     const c = document.createElement("canvas");
     c.width = c.height = LIFE;
+    world = img;
     const x = c.getContext("2d", { willReadFrequently: true });
     x.drawImage(img, 0, 0, LIFE, LIFE);
     const d = x.getImageData(0, 0, LIFE, LIFE).data;
@@ -41,6 +42,7 @@ function survey() {
     scan(312, 100, 418, 240, (r, g, b) => b > 78 && b - r > 40 && g > r * 1.5, water, { flow: false });
     scan(335, 330, 375, 418, (r, g, b) => b > 165 && r > 105, water, { flow: false });
     scan(0, 262, 130, 350, (r, g, b) => r > 215 && g > 70 && b < 110, lava);
+    for (const [x0, y0, x1, y1] of homes) scan(x0, y0, x1, y1, lampAt, windows);
   };
   img.src = "/world.webp";
 }
@@ -67,8 +69,8 @@ function breathe(ms) {
   lifeLast = ms;
   const c = lifeCanvas.getContext("2d");
   c.clearRect(0, 0, LIFE, LIFE);
-  if (!motion()) return;
-  const t = ms / 1000;
+  // Without motion the same picture simply stands still.
+  const t = motion() ? ms / 1000 : 20;
   // Clouds throw slow shadows over the land.
   c.fillStyle = "rgba(4,8,24,.17)";
   for (let i = 0; i < 3; i++) {
@@ -143,6 +145,8 @@ function breathe(ms) {
   for (let i = 0; i < 6; i++)
     blob(c, 262 + ((t * (2.2 + i * 0.5) + i * 57) % 190), 306 + i * 19 + Math.sin(t * 0.4 + i) * 3, 34, 6);
   c.restore();
+  nightLights(c, t);
+  mist(c, t);
   // Now and then a few birds cross the sky.
   const fly = (t % 34) / 20;
   if (fly < 1)
@@ -155,4 +159,5 @@ function breathe(ms) {
       c.fillRect(x - 1, y + wing, 1, 1);
       c.fillRect(x + 1, y + wing, 1, 1);
     }
+  drawVista(t);
 }

@@ -45,6 +45,46 @@ class Campaign(unittest.TestCase):
         self.assertEqual(v["cards"],{})
         self.assertNotIn("cards",v["players"][self.ids[0]])
 
+    def test_figure_is_checked_and_public(self):
+        g=new(binder=demo())
+        with self.assertRaises(Exception):
+            join(g,dict(name="Eva",loc="G",look="drache"))
+        i=join(g,dict(name="Eva",loc="G",look="elf"))
+        self.assertEqual(view(g,None,False)["players"][i]["look"],"elf")
+        del g["players"][i]["look"]     # rooms from before the figures
+        self.assertEqual(view(g,None,False)["players"][i]["look"],"hero")
+
+    def test_day_passes_with_the_sparks(self):
+        self.assertEqual(view(self.g,None,False)["day"],0)
+        for p in self.g["players"].values():
+            p["ap"]=0
+        self.assertEqual(view(self.g,None,False)["day"],1)
+
+    def test_known_places_survive_the_journey(self):
+        self.do("move",dest="H",warp=True)
+        self.assertIn("H",view(self.g,self.ids[0],False)["known"])
+        self.assertNotIn("H",view(self.g,self.ids[1],False)["known"])
+        self.assertIn("H",view(self.g,None,False)["known"])
+        start(self.g)
+        self.assertIn("H",view(self.g,self.ids[0],False)["known"])
+
+    def test_legendary_deed_becomes_public(self):
+        q=next(q for q in self.g["quests"] if q["loc"]=="G" and q["key"]=="expeditionG")
+        q["limit"]="global"
+        self.do("take",key="expeditionG")
+        deed=view(self.g,None,False)["feats"][-1]
+        self.assertEqual((deed["player"],deed["title"],deed["loc"]),(self.ids[0],q["title"],"G"))
+
+    def test_winner_shows_trophies_only_at_the_end(self):
+        self.do("take",key="expeditionG")
+        self.claim()
+        self.g["trophies"]=trophies(self.g,self.ids[0])
+        self.assertEqual(view(self.g,None,False)["cards"],{})
+        self.g.update(stage="Ende",winner=self.ids[0])
+        v=view(self.g,None,False)
+        self.assertEqual(set(v["cards"]),set(v["trophies"]))
+        self.assertTrue(all("pocket" not in c for c in v["cards"].values()))
+
     def claim(self,n=0):
         o=self.g["players"][self.ids[n]]["offer"]
         self.do("pick",n,id=o["id"],ids=o["ids"][:o["take"]])
