@@ -67,7 +67,7 @@ def about_players(g,me):
     for i,own in cards.items():
         for c in own:
             holders=[j for j,o in cards.items() if any(x["name"]==c["name"] for x in o)]
-            if c["kind"] in ("legend","quest"):
+            if c.get("special") or c["kind"] in ("legend","quest"):
                 who("besitz"+c["name"],f"Wer besitzt „{label(c)}“?",holders)
     # Lands taken from the carousel, even if they have been traded away since.
     seen={}

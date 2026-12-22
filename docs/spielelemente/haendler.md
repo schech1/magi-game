@@ -1,9 +1,13 @@
-# Händler
+# Händler und Schwarzmarkt
 
-Am Basar eröffnet der erste Besucher den gemeinsamen Laden über Laden öffnen. Bis zu vier zufällige reguläre Exemplare werden bis zum Reiseende blockiert. Ein Kauf kostet zwei Schätze, die Vorschau pro Karte einen Hinweis.
+**Ali aus Kairo** führt den Stand im Basar. Er bietet jede Reise acht offene Karten aus der Stufe Uncommon an, für alle gleich. Uncommons kosten 1 Treasure, Rares und Mythics 2. Was weg ist, ist weg, neue Ware kommt mit der nächsten Reise. Ohne Treasure darfst du nur schauen und bekommst einen Spruch dazu.
+
+**Fahrender Händler:** Der erste Besucher lässt ihn die Ware auslegen, vier verdeckte Karten für je 2 Treasure. Für einen Hinweis siehst du eine Karte vorher.
+
+**Schwarzmarkt:** erscheint im Basar, sobald du mindestens 1 Treasure und 1 Hinweis hast. Du wählst einen umschriebenen Wunsch, dann auf dem Pentagramm eine Farbe. Das kostet 1 Treasure und 1 Hinweis und zeigt bis zu zwei passende Karten, eine behältst du. Liegengelassenes bringt hier nichts. Wünsche und Farben ohne freie Karte sind gesperrt.
 
 ## Am Spieltisch
 
-Zwei Interessenten dürfen dieselbe Karte ansehen. Nach dem ersten Kauf ist sie vergriffen. Die Vorschau garantiert keinen Kauf. Preise stehen in game.special.
+„Ein Wort, das fremde Zauber erstickt“ in Blau führt zu einem Counterspell. Karten, die ein anderer gerade ausgelegt bekommt, sind für dich nicht zu haben.
 
 [Alle Spielelemente](README.md) · [Regelbuch](../spielregeln.md)

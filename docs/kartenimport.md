@@ -1,26 +1,54 @@
 # Kartenimport
 
-## Kartendatenbank (empfohlen)
+## Kartendatenbank
 
-Die eigene Sammlung liegt in `cards.sqlite3`. Neue Abenteuer verwenden sie automatisch. Gepflegt wird sie mit `cards.py`:
+Die Sammlung liegt in `cards.sqlite3`. Neue Abenteuer verwenden sie automatisch. Gepflegt wird sie mit `cards.py`:
 
 ```
 py cards.py import cardpool.csv              # ManaBox-Export als normaler Bestand
-py cards.py import quest.csv --kind quest    # eigener Pool nur für feste Questbelohnungen
+py cards.py import gilde.csv --kind guild    # Pool der Abenteurergilde
 py cards.py images                           # Kartenbilder nach data/images laden
 py cards.py show "Weber des Hasses"          # alles zu einer Karte
 py cards.py identity "Hate Weaver" UBR       # eigene Farbidentität
 py cards.py role "Terror" +Discard -Spotremoval
 py cards.py roles                            # Rollen mit Anzahl
+py cards.py special "Hate Weaver"            # besondere Karte (mit - am Ende zurücknehmen)
+py cards.py special                          # alle besonderen Karten
 ```
 
-Zu jeder Karte werden Scryfall-Daten (exakter Druck, Oracle-Text, Typ, Rarität, Farbidentität) gespeichert. Rollen werden aus Typ, Manawert und Oracle-Text erkannt und lassen sich von Hand ändern. Manuelle Rollen und Farbkorrekturen bleiben bei jedem neuen Import erhalten. Gleiche Drucke in mehreren Zeilen meldet der Import als Fehler.
+Auf Linux und macOS `python3` statt `py` verwenden.
 
-Die Bestandsart legt fest, wo eine Karte auftaucht: `normal` für Quests, Basar und Händler, `quest` nur als feste Questbelohnung, `legend`, `sign` und `wild` für die besonderen Quests.
+Zu jeder Karte werden Scryfall-Daten gespeichert: exakter Druck, Oracle-Text, Typ, Rarität und Farbidentität. Rollen erkennt das Programm aus Typ, Manawert und Oracle-Text. Rollen und Farben, die du von Hand änderst, bleiben bei jedem Import erhalten. Ein Import ersetzt den Bestand seiner Art, die anderen bleiben. Doppelte Zeilen desselben Drucks meldet er.
 
-## Import im Browser (älteres Format)
+| Art | Wo die Karten auftauchen |
+|---|---|
+| normal | Quests, Basar, Händler, Schwarzmarkt, Geschenke der Sphinx |
+| guild | nur bei Commodore Guff |
+| carousel | für das geplante Länder-Karussell reserviert |
+| quest | feste Belohnung einer Quest, Preis der Sphinx |
+| wild | Länder und Artefakte in Yavimaya |
+| legend | feste Belohnung, einmal am Tisch |
+| sign | Petschafte in der Tolarianischen Akademie |
 
-In der Lobby Editor öffnen, Datei wählen und Bestand ersetzen. Importiere vor der ersten eigenen Quest. [Beispiel-CSV](../public/beispiel.csv) zeigt das Format mit vier Zeilen und reicht allein nicht für eine Partie. Nutze UTF-8 und einfache, durch Semikolon getrennte Werte ohne eingebettete Semikolons oder Zeilenumbrüche. Alternativ eine JSON-Liste verwenden.
+Der aktuelle Bestand enthält nur die Art `normal` (1060 Karten). Deshalb erscheinen Bibliotheksschein, Yavimayas Wurzeln, Der letzte Hüter und Der Handelsposten noch nicht. Sie tauchen auf, sobald passende Karten importiert sind.
+
+## Besondere Karten
+
+Besondere Karten glitzern leicht in jeder Auswahl und im Inventar. Die Gilde nimmt sie nicht als Preis und in Koilos kann man sie nicht eintauschen. Ein freiwilliger Tausch mit Mitspielern bleibt möglich. Die Markierung `special` gilt für alle Drucke einer Karte und bleibt bei jedem Import erhalten. Karten der Arten `legend` und `quest` sind immer besonders, Sphinx's Revelation also auch. Laufende Abenteuer behalten den Stand, mit dem sie angelegt wurden.
+
+## Commons und Uncommons
+
+Quests beziehen sich auf eine von zwei Stufen. Commons sind echte Commons, Uncommons alles Seltenere, also auch Rares und Mythics. Ist noch eine passende Karte frei, kommt eine Karte der anderen Stufe dazu.
+
+Sonderdrucke, die Scryfall als „special“ führt (Time Spiral), bekommen beim Import die Rarität ihres ersten normalen Drucks. Mit `py cards.py rarity "Name" uncommon` legst du eine eigene fest. Sie gilt für alle Drucke und bleibt bei jedem Import erhalten. Karten ohne bekannte Rarität, etwa aus dem Demo-Binder, passen in beide Stufen.
+
+## Platzhalter
+
+`placeholders.json` enthält eine Gildenkarte pro Farbe, Sphinx's Revelation (Ravnica Remastered, Nr. 383, zwei Stück) und Archaeological Dig (Invasion, Nr. 320, acht Stück). Sobald eine Archaeological Dig im Bestand ist, zählen nur noch die importierten. Importiere sie als Art `quest`, damit sie nicht in normalen Quests auftaucht. Platzhalter der Gilde entfallen, sobald echte Gildenkarten importiert sind. Die Datei entsteht mit `py tools/placeholders.py`. Alle Karten des Projekts sollen den alten Kartenrahmen haben.
+
+## Import im Browser
+
+In der Lobby lässt sich unter Kartenpool für einen einzelnen Raum eine Datei laden. Sie ersetzt dort den Bestand aus der Datenbank. Die [Beispiel-CSV](../public/beispiel.csv) zeigt das Format: UTF-8, durch Semikolon getrennt, ohne Semikolons in den Werten. Alternativ eine JSON-Liste:
 
 ```json
 [
@@ -28,15 +56,4 @@ In der Lobby Editor öffnen, Datei wählen und Bestand ersetzen. Importiere vor 
 ]
 ```
 
-Jede Zeile steht für ein bestimmtes Exemplar. IDs haben maximal 28 ASCII-Buchstaben oder Ziffern und sind eindeutig. Für pocket empfehlen sich führende Nullen für Band, Seite und Fach. Farben als W, U, B, R, G, Kombinationen wie RG oder leer für farblos. mana ist ein ganzzahliger Manawert. Tags in CSV mit | trennen.
-
-Die Suche verwendet die Schreibweisen Günstige Kreatur, Spotremoval, Card Draw, Massremoval, Ramp, Counterspell, Große Kreatur, Elf und Farbfixing. Verwende zusätzlich Kreatur bzw. Land. Für die Wildnis acht Länder mit Tag Land und acht Artefakte vorsehen. Für den Basar je zweimal Azorius, Orzhov, Dimir und Rakdos aufnehmen.
-
-| kind | Vergabe |
-|---|---|
-| normal | Allgemeine Quests und Händler |
-| wild | Persönliche Wildnisquest |
-| sign | Petschaft-Auswahl |
-| legend | Fest gebundene Einzelkarte |
-
-Standardländer zählen separat. Die App importiert 1 bis 4000 Exemplare. Bei Fehlern doppelte IDs, falsche Farben, unbekannte Pools und fehlende Spalten prüfen. Prüfe Stückzahlen und Tagverteilung vorab selbst.
+Jede Zeile ist ein Exemplar. IDs sind eindeutig und haben höchstens 28 ASCII-Zeichen. Farben sind W, U, B, R, G, Kombinationen wie RG oder leer. `mana` ist ganzzahlig, Tags in CSV mit | trennen. Erlaubt sind die Arten normal, legend, sign und wild und 1 bis 4000 Exemplare. Eigene Quests erst nach dem Import anlegen.

@@ -6,8 +6,10 @@ from reportlab.lib.colors import HexColor
 from reportlab.lib.utils import simpleSplit
 from reportlab.pdfbase.pdfmetrics import stringWidth
 
+Path("output/pdf").mkdir(parents=True,exist_ok=True)
+
 def build(source, name, cuts, title):
-    sections=Path("docs",source+".md").read_text().split("\n## ")[1:]
+    sections=Path("docs",source+".md").read_text(encoding="utf-8").split("\n## ")[1:]
     doc=Canvas("output/pdf/"+name+".pdf", pagesize=A4)
     doc.setTitle(name)
     for num,(start,end) in enumerate(zip(cuts,cuts[1:]),1):
@@ -15,7 +17,7 @@ def build(source, name, cuts, title):
         doc.rect(0,719,600,130,fill=1,stroke=0)
         doc.setFillColor(HexColor("#f4cd8a"))
         doc.setFont("Helvetica-Bold",10)
-        doc.drawString(46,799,"NEBELPFAD     /     MAGIC EXPEDITION")
+        doc.drawString(46,799,"FUNKENREISE     /     EIN PLANESWALKER-ABENTEUER")
         doc.setFont("Times-Roman",29)
         doc.drawString(46,750,title[num-1])
         y=677
@@ -38,11 +40,10 @@ def build(source, name, cuts, title):
         doc.setStrokeColor(HexColor("#cba776"))
         doc.line(46,55,549,55)
         doc.setFont("Helvetica",10)
-        doc.drawString(46,36,"NEBELPFAD     /     SPIELFASSUNG 01")
+        doc.drawString(46,36,"FUNKENREISE")
         doc.drawRightString(548,36,f"{num}    /    {len(cuts)-1}")
         doc.showPage()
     doc.save()
 
 build("kurzregeln","Tischhilfe",[0,5],["In fünf Schritten zum Duell"])
-build("spielregeln","Spielregeln",[0,4,7],["Die erste Reise","Vom Deckbau zum Finale"])
-
+build("spielregeln","Spielregeln",[0,3,5,7],["Die Reise beginnt","Länder und Begegnungen","Vom Deckbau zum Finale"])

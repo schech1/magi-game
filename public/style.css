@@ -1293,12 +1293,6 @@ body.offline:after {
   --f1: #ffe7a0;
   --f2: #a87a26;
 }
-.mtg.legend {
-  box-shadow:
-    0 0 0 2px #0b0c14,
-    0 0 0 4px #ffd36b,
-    0 0 22px #ffcf5a;
-}
 .mtg.land .art svg {
   height: 55%;
 }
@@ -2701,4 +2695,102 @@ button:disabled .orb {
 }
 .answers button {
   text-align: left;
+}
+
+/* ── Besondere Karten: leichtes Glitzern statt Foil ──────────────── */
+.mtg.special {
+  box-shadow:
+    0 0 0 2px #ffe3a088,
+    0 0 16px #ffd77a77;
+}
+.choose:not(.on) .mtg.special {
+  filter: brightness(0.88) saturate(0.9);
+}
+.twinkle {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  filter: drop-shadow(0 0 4px #ffd77a);
+}
+.twinkle i {
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  margin: -12px;
+  background: #fffbe0;
+  clip-path: polygon(50% 0, 57% 43%, 100% 50%, 57% 57%, 50% 100%, 43% 57%, 0 50%, 43% 43%);
+  opacity: 0;
+  animation: glitter 3s ease-in-out var(--w) infinite;
+}
+.twinkle i:nth-child(even) {
+  width: 16px;
+  height: 16px;
+  margin: -8px;
+  background: #ffe08a;
+}
+@keyframes glitter {
+  0%, 100% { opacity: 0; transform: scale(0.2) rotate(0deg); }
+  14% { opacity: 1; transform: scale(1) rotate(20deg); }
+  45% { opacity: 0; transform: scale(0.3) rotate(45deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .twinkle i { animation: none; opacity: 0.8; }
+}
+
+/* ── Alis Stand im Basar ─────────────────────────────────────────── */
+.stall {
+  margin: 14px 0 6px;
+  border: 3px solid #5a3518;
+  border-top: 0;
+  background:
+    linear-gradient(#0000 70%, #0008),
+    repeating-linear-gradient(90deg, #3d2414 0 38px, #2f1a0e 38px 40px);
+  box-shadow: 0 8px 0 #1c0f08;
+}
+.awning {
+  height: 34px;
+  margin: 0 -9px;
+  background: repeating-linear-gradient(90deg, #a92c38 0 24px, #f0dcb4 24px 48px);
+  -webkit-mask: linear-gradient(#000 0 0) top / 100% 22px no-repeat, radial-gradient(circle at 12px 0, #000 11.5px, #0000 12px) 0 22px / 24px 12px repeat-x;
+  mask: linear-gradient(#000 0 0) top / 100% 22px no-repeat, radial-gradient(circle at 12px 0, #000 11.5px, #0000 12px) 0 22px / 24px 12px repeat-x;
+}
+.counter {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px 8px;
+  padding: 10px 10px 12px;
+  background: radial-gradient(ellipse at 50% 0, #ffc05033, #0000 75%);
+}
+.counter .mtg {
+  width: 100%;
+  font-size: 11px;
+}
+.counter .tag {
+  display: flex;
+  justify-content: center;
+  gap: 2px;
+  min-width: 52px;
+  margin-top: -7px;
+  padding: 5px 9px;
+  border: 2px solid #7a5a1c;
+  background: #ead6a4;
+  z-index: 3;
+}
+.counter .tag svg {
+  width: 20px;
+  height: 20px;
+}
+.counter .tag:hover:not(:disabled) {
+  background: #fff2c8;
+}
+.counter .tag:disabled {
+  filter: grayscale(0.8) brightness(0.6);
+}
+.bonus {
+  gap: 14px;
+}
+.counter .lens {
+  scale: 0.72;
+  transform-origin: 100% 100%;
 }

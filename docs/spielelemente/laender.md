@@ -1,9 +1,11 @@
 # Länder und Schreine
 
-Erfolgreiche Biomquests geben je Spieler und Phase 3, 2 und 1 Standardland. Die Schwellen 12, 17 und 24 in game.bonus reduzieren diese Menge jeweils um eins. Ab dem vierten Abschluss hat die Basisquest eine Chance von 25 Prozent auf einen Länderplatz.
+Jede Quest in einer Farbregion bringt je Reise zusätzlich 3, dann 2, dann 1 Standardland der Region, danach keines mehr (`game.bonus`). Auch „Erkunde …“ an den übrigen Orten bringt einmalig drei Standardländer, in Yavimaya, im Visitarium und in der Arena in den Farben der Nachbarregionen, im Basar und an Tocasia's Dig Site in zufälligen Farben. In den Höhlen von Koilos findest du stattdessen eine Archaeological Dig. Der Zähler beginnt jede Reise neu. Am Schrein einer Region tauschst du beliebige eigene Standardländer kostenlos gegen das Land der Region. Zwischen Spielern sind Standardländer nicht handelbar.
+
+Geplant ist ein Länder-Karussell, bei dem alle dieselben Länder sehen und nacheinander wählen.
 
 ## Am Spieltisch
 
-Ein Spieler mit zwölf Ländern bekommt in der ersten Runde bei seinem ersten Besuch im Wald für den Abschluss zwei Wälder. Am Schrein kann er ein anderes Standardland gegen einen weiteren Wald tauschen. Spielerhandel ist dafür gesperrt.
+Drei Quests in Llanowar bringen auf einer Reise sechs Wälder. Zu viele? In Shiv werden daraus am Schrein Gebirge.
 
 [Alle Spielelemente](README.md) · [Regelbuch](../spielregeln.md)

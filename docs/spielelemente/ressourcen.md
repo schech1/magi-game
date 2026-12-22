@@ -1,9 +1,11 @@
-# Funken, Schätze und Hinweise
+# Funken, Treasure und Hinweise
 
-Die Funken-Budgets sind in der Lobby einstellbar. Funken bezahlen Quests, Spuren lesen und Weltenwandeln, Wege sind frei. Zu Beginn einer Reise verfallen Restpunkte. Schätze und Hinweise bleiben. Das Notizbuch fasst höchstens sechs Hinweise. Die Leitung kann sie unter Leitung korrigieren.
+Funken bezahlen Quests, Weltenwandeln und die Meisterfrage der Sphinx. Zu Beginn jeder Reise gibt es neue, Reste verfallen. Treasure und Hinweise bleiben. Mit Hinweisen spähst du Angebote aus und schaltest Gerüchte frei. Das Notizbuch fasst höchstens sechs.
+
+Hinweise bringen: neue Orte, liegengelassene Karten (einer pro Quest), die Sphinx, Norin, Koilos und NPCs, die sonst nichts für dich haben. Treasure bringen „Erkunde …“, „Feilschen im Basar“, die Sphinx, Koilos und Verkäufe an Mitspieler.
 
 ## Am Spieltisch
 
-Eine Basisquest bringt zusätzlich einen Schatz, ein Eid einen Hinweis. Spuren lesen liefert für einen Funken einen Hinweis, auch bei leerem Binder. Liegengelassene Belohnungen bringen einen Hinweis pro Quest, in Koilos einen Schatz pro Karte. Jeder neu entdeckte Ort bringt einen Hinweis.
+Du lässt bei einer günstigen Quest eine von zwei Karten liegen: ein Hinweis. In Koilos und an Tocasia's Dig Site wären es 1 Treasure pro liegengelassener Karte.
 
 [Alle Spielelemente](README.md) · [Regelbuch](../spielregeln.md)

@@ -1,9 +1,11 @@
 # Handel und Petschaften
 
-Am Basar oder mit wenigstens einer Petschaft ist Handel möglich. Eine persönliche Wahl kostet 2 Funken. Der Demopool enthält je zwei Petschaften der vier Gilden. Ausverkaufte Varianten verschwinden.
+Im Bazaar of Baghdad tauschst du mit allen, die auch dort sind. Tragen beide ein Petschaft, geht es von überall. Du bietest eine Karte für 0 bis 10 Treasure an. Die Gegenseite nimmt an oder schlägt eine eigene Karte vor, dann entscheidest du. Angebotene Karten sind solange gesperrt.
+
+Petschafte gibt es über den Bibliotheksschein in der Tolarianischen Akademie, sobald welche im Bestand sind.
 
 ## Am Spieltisch
 
-Biete eine Karte für zwei Schätze an. Der Gegenpart kann stattdessen eine eigene Karte anbieten. Der erste Spieler bestätigt den Gegenvorschlag. Bei Ablehnung Angebot abbrechen. Beide Exemplare sind bis zur Entscheidung gesperrt.
+Eine schon ausgegebene Karte gibst du nach dem Tausch erst der Spielleitung zurück.
 
 [Alle Spielelemente](README.md) · [Regelbuch](../spielregeln.md)

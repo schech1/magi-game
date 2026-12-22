@@ -6,10 +6,13 @@
     py cards.py show "Hate Weaver"              everything stored about a card
     py cards.py identity "Hate Weaver" UBR      colour identity override ("-" removes it)
     py cards.py role "Hate Weaver" +Discard -Spotremoval
+    py cards.py rarity "Serrated Arrows" common  own rarity for quests ("-" removes it)
+    py cards.py special "Sphinx's Revelation"   mark as special: it glitters and cannot be lost ("-" at the end removes it)
+    py cards.py special                         list special cards
     py cards.py roles                           role list with counts
 
-Card-level data (identity, roles) is stored per oracle card, so all printings share it.
-Re-importing refreshes Scryfall data and auto roles, but keeps manual roles and overrides.
+Card-level data (identity, roles, rarity, special) is stored per oracle card, so all printings share it.
+Re-importing refreshes Scryfall data and auto roles, but keeps manual roles, overrides and special marks.
 """
 import csv
 import json
@@ -18,6 +21,8 @@ import re
 import sqlite3
 import sys
 import time
+import urllib.error
+import urllib.parse
 import urllib.request
 from pathlib import Path
 
@@ -33,7 +38,9 @@ CREATE TABLE IF NOT EXISTS meta(key TEXT PRIMARY KEY, value TEXT);
 CREATE TABLE IF NOT EXISTS cards(
     oracle_id TEXT PRIMARY KEY, name TEXT NOT NULL, name_de TEXT, mana_cost TEXT, cmc REAL,
     type_line TEXT, types TEXT, subtypes TEXT, oracle_text TEXT,
-    colors TEXT, color_identity TEXT, identity_override TEXT, note TEXT);
+    colors TEXT, color_identity TEXT, identity_override TEXT, note TEXT,
+    special INTEGER NOT NULL DEFAULT 0,
+    rarity_override TEXT);
 CREATE TABLE IF NOT EXISTS printings(
     scryfall_id TEXT PRIMARY KEY, oracle_id TEXT NOT NULL REFERENCES cards(oracle_id),
     set_code TEXT, set_name TEXT, collector_number TEXT, rarity TEXT, lang TEXT, image_url TEXT);
@@ -80,6 +87,10 @@ def connect(path=DB):
     con = sqlite3.connect(path)
     con.execute("PRAGMA foreign_keys=ON")
     con.executescript(SCHEMA)
+    known = [r[1] for r in con.execute("PRAGMA table_info(cards)")]
+    for column, kind in (("special", "INTEGER NOT NULL DEFAULT 0"), ("rarity_override", "TEXT")):
+        if column not in known:
+            con.execute(f"ALTER TABLE cards ADD COLUMN {column} {kind}")
     con.execute("INSERT OR REPLACE INTO meta VALUES('schema','1')")
     for n, role in enumerate(ROLES):
         con.execute("INSERT INTO roles VALUES(?,?,?) ON CONFLICT(name) DO UPDATE SET position=excluded.position",
@@ -121,6 +132,17 @@ def scryfall(ids):
         time.sleep(0.12)
     return out
 
+def original_rarity(oracle_id):
+    """Rarity of the first regular printing, for reprints Scryfall lists as "special" (Time Spiral bonus sheets)."""
+    url = "https://api.scryfall.com/cards/search?" + urllib.parse.urlencode(
+        dict(q=f"oracleid:{oracle_id} -rarity:special game:paper", unique="prints", order="released", dir="asc"))
+    time.sleep(0.12)
+    try:
+        with urllib.request.urlopen(urllib.request.Request(url, headers=AGENT), timeout=60) as r:
+            return json.load(r)["data"][0]["rarity"]
+    except urllib.error.HTTPError:
+        return "special"
+
 def card_row(c, name_de):
     faces = c.get("card_faces") or [c]
     join = lambda k: " // ".join(f.get(k, "") for f in faces if f.get(k)) if "card_faces" in c and not c.get(k) else c.get(k, "")
@@ -137,7 +159,7 @@ def card_row(c, name_de):
                     collector_number=c["collector_number"], rarity=c["rarity"], lang=c["lang"], image_url=image)
     return card, printing
 
-def import_csv(path, kind="normal", con=None, fetch=scryfall):
+def import_csv(path, kind="normal", con=None, fetch=scryfall, original=original_rarity):
     """Replace the stock of one kind with a ManaBox export. Same printing twice counts once."""
     if kind not in KINDS:
         raise SystemExit("Unbekannte Art: " + kind)
@@ -157,6 +179,8 @@ def import_csv(path, kind="normal", con=None, fetch=scryfall):
     with con:
         for sid, c in data.items():
             card, printing = card_row(c, names[sid])
+            if printing["rarity"] == "special":
+                printing["rarity"] = original(card["oracle_id"])
             cols = [k for k in card if k != "oracle_id"]
             con.execute(f"INSERT INTO cards(oracle_id,{','.join(cols)}) VALUES(?{',?'*len(cols)}) "
                         f"ON CONFLICT(oracle_id) DO UPDATE SET {','.join(k+'=excluded.'+k for k in cols)}",
@@ -200,7 +224,8 @@ def collection(path=DB):
                 if english in r["types"].split():
                     tags.append(german)
             base = dict(name=r["name"], name_de=r["name_de"], color=identity(r), tags=tags, kind=r["kind"],
-                        mana=int(r["cmc"] or 0), type=r["type_line"], rarity=r["rarity"], foil=bool(r["foil"]),
+                        special=bool("special" in r.keys() and r["special"]) or r["kind"] in ("legend", "quest"),
+                        mana=int(r["cmc"] or 0), type=r["type_line"], rarity=("rarity_override" in r.keys() and r["rarity_override"]) or r["rarity"], foil=bool(r["foil"]),
                         set=r["set_code"].upper(), number=r["collector_number"], img="/img/"+r["scryfall_id"]+".jpg",
                         pocket=f"{r['set_code'].upper()} #{r['collector_number']}{' · Foil' if r['foil'] else ''}")
             for _ in range(r["quantity"]):
@@ -258,6 +283,20 @@ def main(args):
         with con:
             con.execute("UPDATE cards SET identity_override=? WHERE oracle_id=?", (value, c["oracle_id"]))
         print(c["name"], "→", value if value is not None else c["color_identity"] or "farblos")
+    elif cmd == "rarity":
+        c = find(con, rest[0])
+        if rest[1] not in ("-", "common", "uncommon", "rare", "mythic"):
+            raise SystemExit("Rarität: common, uncommon, rare, mythic oder - angeben.")
+        with con:
+            con.execute("UPDATE cards SET rarity_override=? WHERE oracle_id=?", (None if rest[1] == "-" else rest[1], c["oracle_id"]))
+        print(c["name"], "→", rest[1])
+    elif cmd == "special":
+        if rest:
+            c = find(con, rest[0])
+            with con:
+                con.execute("UPDATE cards SET special=? WHERE oracle_id=?", (int(rest[1:] != ["-"]), c["oracle_id"]))
+        for c in con.execute("SELECT * FROM cards WHERE special ORDER BY name"):
+            print("Besonders:", c["name"], "/", c["name_de"])
     elif cmd == "role":
         c = find(con, rest[0])
         with con:
@@ -272,6 +311,10 @@ def main(args):
         c = find(con, rest[0])
         print(f"{c['name']} / {c['name_de']}  {c['mana_cost']}  {c['type_line']}")
         print("Farbidentität:", identity(c) or "farblos", "(Scryfall: "+(c["color_identity"] or "farblos")+")")
+        if c["rarity_override"]:
+            print("Eigene Rarität:", c["rarity_override"])
+        if c["special"]:
+            print("Besondere Karte: glitzert und kann nicht verloren gehen")
         print("Rollen:", ", ".join(roles_of(con, c["oracle_id"])) or "keine")
         print(c["oracle_text"])
         for p in con.execute("SELECT p.*, s.foil, s.quantity, s.kind FROM printings p JOIN stock s USING(scryfall_id) "

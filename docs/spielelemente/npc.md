@@ -1,9 +1,18 @@
-# NPCs und Wildnis
+# Figuren unterwegs
 
-Die Wildnis kostet einmalig 2 Funken für ein Nichtstandardland und ein weiteres Exemplar aus dem Wildnispool. Der Schrottsammler nimmt reguläre Nichtlandkarten. Eine Karte bringt einen Schatz oder Hinweis, zwei bringen einmal je Phase einen Funken.
+- **Fahrender Händler:** zieht von Ort zu Ort, siehe [Händler](haendler.md).
+- **Norin der Vorsichtige:** flieht, sobald jemand ankommt, und verliert dabei einmal pro Reise einen Hinweis.
+- **Die Wetterlicht:** nimmt dich einmal pro Reise kostenlos an jeden Ort mit.
+- **Ali aus Kairo:** verkauft im Basar, siehe [Händler](haendler.md).
+- **Commodore Guff:** leitet die [Abenteurergilde](gilde.md) im Basar.
+- **Die Sphinx:** wacht im [Visitarium](sphinx.md).
+
+Hast du keinen Hinweis und kannst sonst nichts von ihnen bekommen, geben Händler, Wetterlicht und Guff dir je einmal pro Reise einen Hinweis.
+
+In Koilos tauschst du eigene Karten ein: 1 Karte gegen 1 Treasure oder 1 Hinweis, 2 Karten einmal pro Reise gegen einen Funken. Länder und besondere Karten sind geschützt.
 
 ## Am Spieltisch
 
-Für zwei überzählige Kreaturen erhältst du einen Funken. Die Wetterlicht nimmt dich einmal pro Reise kostenlos an jeden Ort mit. Bereits ausgegebene Karten bleiben bis zur Rückgabe gesperrt. Besondere Regeln sind in game.special definiert.
+Du bist schon mit der Wetterlicht geflogen und dein Notizbuch ist leer. Triffst du sie wieder, kannst du sie um Rat fragen.
 
 [Alle Spielelemente](README.md) · [Regelbuch](../spielregeln.md)

@@ -5,9 +5,11 @@ Die installierte Version nutzt die auf dem LAN-Host vorhandene Python-Standardbi
 | Modul | Aufgabe | Einstieg |
 |---|---|---|
 | server.py | Statische Dateien, JSON-Befehle, Transaktion, Zugang | request, Handler |
-| game.py | Kampagne, Phasen, Rechte, Inventar, Handel und Quests | act, explore, special, view |
-| world.py | Orte, Ring der Regionen, Rollen, Demoexemplare und Ziehungen | inventory, reward, ley, routes |
-| cards.py | Kartendatenbank cards.sqlite3: Import, Scryfall-Daten, Rollen, Bilder | import_csv, collection |
+| game.py | Phasen, Rechte, Quests, Gerüchte, Schwarzmarkt, Gilde, Handel | act, explore, special, view |
+| world.py | Orte, Ring der Regionen, Rollen, Standardquests und Ziehungen | inventory, reward, ley, routes |
+| cards.py | Kartendatenbank cards.sqlite3: Import, Scryfall-Daten, Rollen, Bilder | import, collection |
+| sphinx.py | Fragen der Rätselsphinx und ihre richtigen Antworten | ask, about_players, about_cards |
+| placeholders.json | Platzhalter der Gilde und Preis der Sphinx | game.placeholders |
 | tournament.py | Paarung, Punkte, Finale und Ergebnis | draw, standings, advance |
 | public | Browser und Pixelgrafik | [Client](../public/README.md) |
 
@@ -15,4 +17,8 @@ POST /api nutzt action, room, token und nonce. create erstellt einen Raum, join 
 
 Die Tabelle rooms speichert pro Code ein JSON-Dokument. commands verhindert die erneute Verarbeitung derselben Anfrage. Eine Prozesssperre serialisiert Zustandsänderungen vor dem SQLite-Commit. Nur eine Serverinstanz pro Datei betreiben. Ein Fehler verwirft den veränderten Zustand. Timer werden beim nächsten Zugriff ausgewertet.
 
-Vor einer Schemaänderung Bestand sichern und bestehende Räume migrieren. Für neue Rollen ROLES, TAGS, NPC-Titel und die Zuordnung im Client gemeinsam aktualisieren. Eigene Quests laufen über configure und quests. Die [Tests](testprotokoll.md) prüfen zentrale Invarianten.
+Kartenbilder liefert `/img/<Scryfall-ID>.jpg` aus data/images, sonst per Weiterleitung von Scryfall. Funken heißen im Code `ap`, Hinweise `hints`, Treasure `coins`.
+
+Geheimes bleibt auf dem Server: Die Antworten der Sphinx und der Besitz anderer Spieler stehen nicht in `view`.
+
+Alte Räume ergänzt `game.upgrade` beim Laden, neue Spielerfelder dort eintragen. Neue Rollen gehören ans Ende von ROLES in world.py, dazu in die Regeln in cards.py, die Rollenliste in app.js und die Wünsche des Schwarzmarkts (`wishes`) in scene.js. Eigene Quests laufen über configure und quests. Die [Tests](testprotokoll.md) prüfen zentrale Invarianten.

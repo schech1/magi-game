@@ -1,9 +1,9 @@
 # Ley-Linien
 
-world.ley zählt freie einfarbige Normalkarten und Spieler am Ort. Unter sechs freien Karten oder ab sechs Spielern gilt Stufe I. Unter 18 Karten oder ab vier Spielern gilt Stufe II. Sonst gilt III. Die Stufe begrenzt die wählbaren Karten.
+`world.ley` zählt freie einfarbige Karten einer Region und die Spieler am Ort. Unter 6 freien Karten oder ab 6 Spielern gilt Stufe I, unter 18 Karten oder ab 4 Spielern Stufe II, sonst III. Bei wiederholbaren Quests darfst du auf Stufe II eine und auf Stufe I zwei Karten weniger behalten, mindestens aber eine.
 
 ## Am Spieltisch
 
-Bei vier Personen am Glutkamm liefert eine gewöhnliche Quest bis zu zwei Karten. Der persönliche Eid ist ausgenommen. Ein fremder Ersatz kann auch bei fehlender lokaler Rolle auftreten.
+Vier Spieler drängen sich in Shiv: Aus „3 von 6“ werden „2 von 6“. Im Dialog steht dann „Das Mana schwindet“.
 
 [Alle Spielelemente](README.md) · [Regelbuch](../spielregeln.md)

@@ -6,7 +6,7 @@ import json
 TRAVEL=10  # seconds a planeswalker walks to a neighbouring place
 WARP=2     # seconds of a planeswalk to any place, costs one spark
 from world import (COLORS, BIOMES, PLACES, PATHS, ROLES, TAGS, NPCS, QUEST_DEFAULTS, BASICS, CONDITIONS, CLUE_CAP, require, code,
-                   inventory, demo, reward, ley, routes, default_quests)
+                   inventory, demo, reward, in_tier, ley, routes, default_quests)
 from tournament import standings, match, draw, advance, result
 from cards import collection
 import sphinx
@@ -160,6 +160,10 @@ def blackmarket(g,p,d,pool):
 DECK_MIN=[30,40,60]
 GUILD_SPARE=4
 
+def special_card(c):
+    """Quest cards glitter and are never taken away by a quest or a character."""
+    return bool(c.get("special")) or c["kind"] in ("legend","quest")
+
 def library(p):
     """All cards a planeswalker owns, basic lands included."""
     return len(p["cards"])+sum(p["lands"].values())
@@ -167,7 +171,8 @@ def library(p):
 def artifacts(g,p):
     """Artifacts the guild may take. Special cards and cards in open trades are safe."""
     taken=busy(g)
-    return [i for i in p["cards"] if g["cards"][i]["kind"] in ("normal","guild") and "Artefakt" in g["cards"][i]["tags"] and i not in taken]
+    return [i for i in p["cards"] if g["cards"][i]["kind"] in ("normal","guild") and "Artefakt" in g["cards"][i]["tags"]
+            and not special_card(g["cards"][i]) and i not in taken]
 
 def guild(g,p):
     """What Guff would do right now. state: help, sparks (still some left), full or done."""
@@ -339,6 +344,29 @@ def answer(g,p,value,pool):
     news=reveal(g,p,p["loc"]) if clue(p) else ""
     return msg+(" Lohn: 1 Treasure und 1 Hinweis" if s["right"]==2 else " Lohn: 1 Hinweis")+(" · "+news if news else "")
 
+GIFTS=8
+def find_gift(g,p,title):
+    """The card everybody finds once at a place, e.g. Archaeological Dig in Koilos."""
+    if any(g["cards"].get(i,{}).get("name")==title for i in p["history"]):
+        return ""
+    if not any(c["name"]==title for c in g["cards"].values()):
+        card=placeholders().get("gifts",{}).get(title)
+        for _ in range(GIFTS if card else 0):
+            mint(g,card,"FUND")
+    return next((i for i,v in inventory(g).items() if v["name"]==title),"")
+
+# The stall in the bazaar: better cards for Treasure, new ones every journey.
+STALL=8
+def stall_price(c):
+    return 2 if c.get("rarity") in ("rare","mythic") else 1
+
+def stock_stall(g):
+    free=[i for i,v in inventory(g).items() if v["kind"]=="normal"]
+    better=[i for i in free if in_tier(g["cards"][i],"uncommon")]
+    rest=[i for i in free if i not in set(better)]
+    ids=random.sample(better,min(STALL,len(better)))
+    return ids+random.sample(rest,min(STALL-len(ids),len(rest)))
+
 def tier(g):
     return min(g["round"]-1,2)
 
@@ -460,6 +488,18 @@ def explore(g,p,d,pool):
         p["lands"][loc]+=extra
         p["counts"][loc]=p["counts"].get(loc,0)+1
         o["bonus"]=extra
+        o["lands"]={loc:extra} if extra else {}
+    elif q.get("lands"):
+        found=[random.choice(q["lands"]) for _ in range(3)]
+        for c in found:
+            p["lands"][c]+=1
+        o["bonus"]=3
+        o["lands"]={c:found.count(c) for c in COLORS if c in found}
+    if q.get("gift"):
+        extra=find_gift(g,p,q["gift"])
+        if extra:
+            gain(g,p,[extra])
+            o["gift"]=extra
     limit=q.get("limit","repeat")
     if limit=="player":
         p["done"].append(k)
@@ -478,8 +518,7 @@ def start(g):
     stats=standings(g)
     # A journey has no clock until the game master announces the end of the year.
     g.update(stage="Reise",deadline=0,paused=0,shop=[],trades=[],bazaar=[])
-    free=[i for i,v in inventory(g).items() if v["kind"]=="normal"]
-    g["bazaar"]=random.sample(free,min(6,len(free)))
+    g["bazaar"]=stock_stall(g)
     for i,p in g["players"].items():
         reveal(g,p,p["loc"])   # the place a journey starts from counts as a visit
         p.update(counts={},flags=[],visited=[p["loc"]],ready=False,last=[],riddle=None,sphinx=dict(asked=0,right=0),heard=[],
@@ -608,8 +647,9 @@ def special(g,me,p,d,pool):
     elif action=="bazaar":
         i=d["card"]
         require(loc=="H" and i in g["bazaar"],"Diese Karte ist schon verkauft.")
-        require(p["coins"]>=2,"Nicht genug Treasure.")
-        p["coins"]-=2
+        cost=stall_price(g["cards"][i])
+        require(p["coins"]>=cost,"Nicht genug Treasure.")
+        p["coins"]-=cost
         g["bazaar"].remove(i)
         gain(g,p,[i])
         log(g,p["name"]+" kauft im Basar.")
@@ -641,7 +681,7 @@ def special(g,me,p,d,pool):
             p["flags"].append("scrap")
         require(key!="hints" or p["hints"]<CLUE_CAP,"Dein Notizbuch ist voll.")
         for i in ids:
-            require(g["cards"][i]["kind"]=="normal" and "Land" not in g["cards"][i]["tags"],"Geschützte Karte.")
+            require(g["cards"][i]["kind"]=="normal" and not special_card(g["cards"][i]) and "Land" not in g["cards"][i]["tags"],"Geschützte Karte.")
             discard(g,p,i)
         p[key]+=1
     elif action=="riddle":
@@ -695,15 +735,16 @@ def configure(g,d):
         if d.get("title"):
             g["title"]=name(d["title"],48)
     elif d["action"]=="place":
-        require(len(g["places"])<15,"Auf dieser Karte ist kein Platz mehr.")
+        require(len(g["places"])<16,"Auf dieser Karte ist kein Platz mehr.")
         key=code(4)
         g["places"][key]=name(d["title"])
         require(d["loc"] in g["places"] and d["loc"]!=key,"Unbekannter Ort.")
         g["paths"][key]=[d["loc"]]
     elif d["action"]=="quest":
         kinds=("lands","cards","rich","any","artifacts","wild","sign","fixed")
-        for k,v in (("price_hints",0),("price_coins",0),("near",1)):
+        for k,v in (("price_hints",0),("price_coins",0),("near",1),("rarity","")):
             d.setdefault(k,v)
+        require(d["rarity"] in ("","common","uncommon"),"Rarität prüfen.")
         require(d["loc"] in g["places"] and d["kind"] in kinds and d["limit"] in ("repeat","player","phase","global"),"Quest prüfen.")
         require(all(type(d[k])==int and 0<=d[k]<=100 for k in ("show","take","cost","phase","count","coins","hints","price_hints","price_coins","near")),"Ganze Zahlen von 0 bis 100 verwenden.")
         require(1<=d["take"]<=d["show"]<=8 and d["cost"]>=1,"Gezeigte und wählbare Karten prüfen (1 bis 8).")
@@ -714,12 +755,14 @@ def configure(g,d):
         require(cond!="role" or d["need"] in ROLES,"Rolle für die Bedingung wählen.")
         require(cond!="color" or d.get("color"),"Farbe für die Bedingung wählen.")
         require(cond!="card" or 0<len(str(d.get("card","")).strip())<=100,"Kartenname für die Bedingung eintragen.")
-        q={k:d[k] for k in ("loc","kind","cost","tag","show","take","fixed","limit","need","count","phase","hints","coins","price_hints","price_coins","near")}
+        q={k:d[k] for k in ("loc","kind","cost","tag","show","take","fixed","limit","need","count","phase","hints","coins","price_hints","price_coins","near","rarity")}
         q.update(cond=cond,color=d.get("color",""),card=str(d.get("card","")).strip()[:100])
         if cond!="role":
             q["need"]=""
+        before=next((x for x in g["quests"] if x["key"]==d["key"]),{})
+        q.update({k:before.get(k,QUEST_DEFAULTS[k]) for k in ("area","lands","gift","rare")} if before.get("loc")==d["loc"] else {})
         if q["kind"]=="fixed":
-            require(q["fixed"] in g["cards"] and g["cards"][q["fixed"]]["kind"] in ("legend","quest"),"Wähle eine Legende oder Questkarte.")
+            require(q["fixed"] in g["cards"] and special_card(g["cards"][q["fixed"]]),"Wähle eine Legende oder Questkarte.")
             require(not any(x.get("fixed")==q["fixed"] for x in g["quests"] if x["key"]!=d["key"]),"Diese Legende ist schon an eine Quest gebunden.")
             q.update(limit="global",take=1,show=1)
         else:
@@ -887,7 +930,7 @@ def view(g,me,admin):
         for i in g["returns"]:
             expose(i)
         if g["stage"]=="Lobby":
-            v["legends"]={i:c["name"] for i,c in pool.items() if c["kind"] in ("legend","quest")}
+            v["legends"]={i:c["name"] for i,c in pool.items() if special_card(c)}
     if me:
         p=g["players"][me]
         v["p"]={k:value for k,value in p.items() if k not in ["riddle","history","heard"]}
@@ -912,6 +955,7 @@ def view(g,me,admin):
             if p["coins"]>=MARKET_COINS and p["hints"]>=MARKET_HINTS:
                 v["market"]=market(g,inventory(g))
             v["bazaar"]=list(g.get("bazaar",[]))
+            v["prices"]={i:stall_price(g["cards"][i]) for i in v["bazaar"]}
             for i in v["bazaar"]:
                 expose(i)
         if p["loc"]==g["npcs"]["haendler"]["loc"]:

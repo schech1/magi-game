@@ -1,6 +1,6 @@
-# Nebelpfad · Pixelkunst
+# Funkenreise · Pixelkunst
 
-Erstellt mit dem integrierten Imagegen-Tool, für das Spiel als WebP gespeichert. Die Karte nutzt separat programmierte Ortsmarken und Figuren.
+Titel und Karte sind mit einem Bildgenerator erstellt und als WebP gespeichert. Caves of Koilos wurde mit `tools/koilos_map.py` nachträglich in die Karte gemalt. Tocasia's Dig Site malt `tools/dig_map.py`. Das Porträt von Ali aus Kairo, [ali.webp](../public/ali.webp), zeichnet `tools/ali_portrait.py`. Das Porträt von Commodore Guff, [guff.webp](../public/guff.webp), zeichnet `tools/guff_portrait.py` (braucht Pillow und numpy). Die Karte nutzt separat programmierte Ortsmarken und Figuren.
 
 ## [title.webp](../public/title.webp)
 

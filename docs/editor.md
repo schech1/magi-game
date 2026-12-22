@@ -1,13 +1,22 @@
-# Inhalte im Raum
+# Quests und Orte bearbeiten
 
-Öffne in der Lobby den Editor. Speichere zuerst die Rundenzahl und importiere bei Bedarf deinen Binder. Eigene Inhalte gelten für diesen Raum. Nach dem Start ist die Redaktion gesperrt.
+In der Lobby unter „Quests & Orte“ bearbeitet, ergänzt und löscht die Spielleitung Quests. Änderungen gelten für diesen Raum. Nach dem Aufbruch ist die Redaktion gesperrt. Importiere einen eigenen Kartenpool vorher.
 
 ## Beispiel für eine neue Quest
 
-1. Unter Ort hinzufügen den Namen Verfallene Mühle eingeben. Als Weg Dornhain wählen.
-2. Unter Quest bearbeiten als Titel Das Erbe der Müller wählen. Bei NPC und Auftrag die Questgeberin und ihren Auftrag beschreiben.
-3. Den Ort auswählen. Ab Runde 2 und einmal pro Spieler festlegen. Voraussetzung Elf mit Anzahl 2 wählen. Die Voraussetzung prüft den aktuellen Pool.
-4. Für 3 Funken eine Ramp-Suche einstellen, zwei Karten wählbar machen und einen Hinweis hinzufügen. Speichern. Zur Überarbeitung den Titel rechts auswählen.
-5. Für eine legendäre Variante unter Neu ein ungebundenes Exemplar aus dem Pool legend wählen. Es wird einmal global vergeben. Keeper of Kookus ist bereits dem Glutkamm zugeordnet.
+1. Unter „Ort hinzufügen“ den Namen Verfallene Mühle eingeben und als Weg Llanowar wählen.
+2. Als Namen der Quest „Das Erbe der Müller“ eintragen und den neuen Ort auswählen.
+3. Belohnung, Funken-Kosten, gezeigte und behaltene Karten, Startrunde und Häufigkeit festlegen.
+4. Unter „Freischalten (Gerücht)“ zum Beispiel 2 Hinweise und 1 Treasure eintragen. „Gerücht ab fehlenden: 1“ zeigt die Quest, sobald höchstens eine Einheit fehlt.
+5. Unter „Zugangsbedingung und Extras“ bei Bedarf eine Bedingung setzen, etwa 2 Karten der Rolle Elf. Speichern.
 
-Bis zu fünf zusätzliche Orte mit je einem Weg sind möglich. Lange Namen können auf kleinen Bildschirmen überlappen. Das Feld NPC und Auftrag ist ein Beschreibungstext. Mehrstufige Dialoge, eigene NPC-Logik, verschachtelte Bedingungen, Questketten, Löschung und Export sind spätere Erweiterungen.
+## Felder
+
+- **Rarität:** alle Karten, Commons mit einer Uncommon oder Uncommons (auch Rares) mit einer Common.
+- **Häufigkeit:** wiederholbar, einmal pro Reise, einmal pro Spieler oder einmal am Tisch (legendär).
+- **Zugangsbedingung:** N Karten einer Farbe, Artefakte, Länder oder Karten einer Rolle, alle fünf Farben, als Erster am Ort oder eine bestimmte Karte. Bedingung und Freischaltpreis lassen sich kombinieren.
+- **Extras:** zusätzliche Treasure oder Hinweise, eine gesuchte Rolle, eine feste legendäre Karte.
+
+Beim Bearbeiten von „Erkunde …“ bleiben die mitgelieferten Länder und Fundstücke erhalten, solange der Ort gleich bleibt.
+
+Bis zu fünf zusätzliche Orte sind möglich. Questreihen und mehrstufige Dialoge gibt es noch nicht. Geplant ist eine Questreihe pro Farbe.

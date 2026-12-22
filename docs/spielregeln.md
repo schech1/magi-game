@@ -1,41 +1,51 @@
-# Vom Lagerfeuer bis zum Sieg
+# Funkenreise · Spielregeln
 
-## 01   Raum und Vorbereitung
+## 01   Vorbereitung
 
-Die Spielleitung eröffnet eine Kampagne. Sie legt 1 bis 12 Swiss-Runden, die Dauer des Endspurts und drei Funken-Budgets fest. Neue Abenteuer verwenden die Kartendatenbank ([Kartenimport](kartenimport.md)), sonst den Demo-Binder. Demokarten sind erfunden und haben keine spielbaren Regeltexte.
+Die Spielleitung legt am Laptop ein neues Abenteuer an. Unter Regeln stellt sie 1 bis 12 Runden, die Dauer des Endspurts und die Funken für Runde 1, Runde 2 und alle weiteren ein. Standard sind 3 Runden, 5 Minuten und 16, 12 und 16 Funken.
 
-Jeder wählt eine Startfarbe. Wer leitet, kann selbst mitspielen. Zu zweit braucht ihr zwei getrennte Browserprofile oder Geräte. Der QR-Code führt direkt in die Lobby. Für Tests reicht eine Person. Sie erhält im Turnier ein Freilos.
+Alle scannen den QR-Code und wählen Namen und Heimat. Die Heimat ist eine der fünf Farbregionen und euer Startort. Auch die Spielleitung kann so mitspielen. Jeder beginnt mit 1 Treasure und 2 Hinweisen.
 
-## 02   Reisen und Quests
+## 02   Reisen
 
-Ihr startet mit einem Schatz und zwei Hinweisen. Die fünf Farbregionen liegen auf einem Ring. Zu Nachbarorten reist ihr kostenlos, die Reise dauert 10 Sekunden. Weltenwandeln bringt euch in 2 Sekunden an jeden Ort und kostet einen Funken. Jeder neu entdeckte Ort gibt einen Hinweis. Spuren lesen wandelt einen Funken in einen Hinweis um. Das Notizbuch fasst höchstens sechs Hinweise. Der Eid eines Bioms gibt vier regionale Karten und eine mehrfarbige Karte, solange der Bestand reicht. Er ist je Spieler und Biom einmal pro Kampagne möglich.
+Die Farbregionen liegen auf einem Ring: Benalia, Tolarianische Akademie, Urborg, Shiv, Llanowar. Zu Nachbarorten reist ihr kostenlos in 10 Sekunden. Weltenwandeln bringt euch in 2 Sekunden an jeden Ort und kostet einen Funken. Der Bazaar of Baghdad ist mit allen Orten verbunden.
 
-Spuren im Nebel kostet 2 Funken und ist wiederholbar. Der dritte Platz hat in einem Biom eine Chance von 50 Prozent auf eine fremde Farbe. Die übrigen Plätze orientieren sich an der Region. Sind geeignete Karten vergriffen, kann die App Ersatz aus anderen Regionen ziehen. Schwache Ley-Linien verringern die Auswahlmenge.
+Jeder neu entdeckte Ort einer Reise bringt einen Hinweis. Euer Notizbuch fasst höchstens sechs. Ohne Funken könnt ihr weiter reisen, tauschen, Schreine nutzen, die Sphinx besuchen und die Gilde um Hilfe bitten.
 
-## 03   Verdeckte Angebote
+## 03   Quests und Gerüchte
 
-Ein Hinweis zeigt vor der Entscheidung das Angebot und reserviert es 60 Sekunden. Freigeben oder Ablaufen verbraucht den Hinweis. Bei Annahme werden die Funken abgezogen. Sind alle Karten wählbar, landen sie sofort im Pool. Sonst wählst du die angezeigte Anzahl. Lässt du Karten liegen, bekommst du dafür einen Hinweis pro Quest, in den Höhlen von Koilos einen Schatz pro Karte. Beim Phasenende werden offene bezahlte Angebote von vorn aufgefüllt.
+Quests kosten Funken. Ihr wählt aus den gezeigten Karten bis zur erlaubten Zahl. Für einen Hinweis könnt ihr das Angebot vorher ausspähen, es bleibt dann 60 Sekunden reserviert. Karten in einem Angebot sieht sonst niemand.
 
-## 04   Mana und Wachstum
+Lasst ihr etwas liegen, bekommt ihr einen Hinweis pro Quest. Bei Artefakten in Koilos und an Tocasia's Dig Site gibt es stattdessen 1 Treasure pro Karte.
 
-Deine ersten drei erfolgreichen Quests in jedem Hauptbiom liefern je Phase 3, 2 und 1 zusätzliches Standardland der Region. Die App prüft vor jedem Abschluss den Gesamtbestand. Ab 12, 17 bzw. 24 Standardländern zieht sie jeweils ein Bonusland ab. Ab der vierten Basisquest kann stattdessen ein Land im Angebot liegen.
+Manche Quests sind verborgen. Fehlt euch nur noch wenig zum Preis, taucht vor Ort ein Gerücht im Nebel auf, höchstens ein neues pro Besuch. Bezahlt ihr die Hinweise oder Treasure, bleibt die Quest für euch offen.
 
-Rechenbeispiel für die erste Reise mit 16 Funken. Vier Eide kosten 8 Funken, die Wege dazwischen sind kostenlos. Bei vollem Binder ergeben sich 20 Nichtländer und 12 Standardländer. Es bleiben 8 Funken zur Spezialisierung oder zum Weltenwandeln. Ohne Funken könnt ihr weiter reisen, handeln und Schreine nutzen. Prüfe Farben, Kosten und Synergien vor dem Deckbau.
+## 04   Länder
 
-## 05   Handel und Begegnungen
+Jeden Ort könnt ihr einmal im Spiel erkunden: 1 Funken für drei Karten, drei Standardländer und 1 Treasure. In den Höhlen von Koilos findet ihr statt der Länder eine Archaeological Dig.
 
-Am Basar darfst du einzelnen Mitspielern Karten gegen Schätze anbieten. Preis 0 ist ein Geschenk. Die Gegenseite kann stattdessen eine eigene Karte vorschlagen. Der ursprüngliche Anbieter entscheidet. Eine Petschaft auf einer Seite ermöglicht Handel aus der Ferne. Gebt bereits ausgehändigte Karten über die Spielleitung zurück.
+Quests in einer Farbregion bringen je Reise zusätzlich 3, dann 2, dann 1 Standardland der Region. Am Schrein einer Region tauscht ihr eigene Standardländer kostenlos gegen das Land der Region.
 
-Die Sphinx prüft dein Wissen über die Gruppe. Eine richtige Antwort bringt einen Schatz. Der Schrotthof nimmt entbehrliche Karten. Die Wildnis bringt einmalig ein Nichtstandardland und ein Artefakt. Für ein freiwilliges Arena-Duell müssen beide vor Ort sein. Es verändert die Swiss-Tabelle nicht.
+## 05   Begegnungen
 
-## 06   Deckbau und Duelle
+Ali aus Kairo verkauft im Basar jede Reise acht bessere Karten für 1 oder 2 Treasure. Was weg ist, ist weg. Mit mindestens 1 Treasure und 1 Hinweis öffnet der Schwarzmarkt: Ihr nennt Wunsch und Farbe, zahlt beides und wählt eine von bis zu zwei Karten.
 
-Eine Reise hat kein festes Zeitlimit. Die Spielleitung startet den Endspurt, dann erscheint bei allen „Das Jahr neigt sich dem Ende zu“ und ein Timer läuft. Die Spielleitung beendet die Reise oder wartet den Timer ab. Prüft den Pool und holt eure Karten. Ab 30, 40 und anschließend 60 Karten erfüllt ihr die jeweilige Mindestgröße. Die App zeigt Mengen und Rollen. Die Gruppe prüft die tatsächliche Spielbarkeit am Tisch.
+Die Sphinx im Visitarium stellt pro Reise drei kostenlose Fragen. 1 richtige Antwort bringt 1 Hinweis, 2 bringen 1 Treasure und 1 Hinweis, 3 bringen eine Karte und die Meisterfrage für einen Funken.
 
-Die Spielleitung lost Paarungen aus. Spielt mit Papierkarten. Eine Seite wählt den Namen des Siegers oder Remis. Die andere Seite bestätigt dieselbe Auswahl. Bei Fehlern kann die Spielleitung das Ergebnis im laufenden Abschnitt festlegen.
+Commodore Guff leitet die Abenteurergilde im Basar. Einmal pro Reise füllt er eure Bibliothek auf, wenn ihr keine Funken mehr habt und unter Deckminimum + 4 Karten liegt. Dafür gebt ihr alle Treasure und Hinweise, sonst ein zufälliges Artefakt, sonst nichts.
 
-## 07   Rangliste und Finale
+Getauscht wird gemeinsam im Basar. Tragen beide ein Petschaft, geht es auch aus der Ferne. In der Arena sind freiwillige Duelle möglich, sie zählen nicht für die Rangliste.
 
-Sieg und Freilos zählen je 3 Punkte, ein Remis 1, eine Niederlage 0. Die nächste Reise beginnt mit neuen Funken. Nach einer Niederlage gibt es einen Funken zusätzlich, ab zwei in Folge zwei. Der Bonus bleibt über ein Remis oder Freilos bestehen. Ein Sieg beendet die Serie.
+## 06   Endspurt und Deckbau
 
-Beispiel mit vier Spielern. Nora und Ben gewinnen ihre erste Partie und treffen sich danach. Nora gewinnt erneut und führt mit 6 Punkten. Bei gleicher Punktzahl entscheidet je nach Einstellung die Summe der Punkte aller bisherigen Gegner oder direkt das Finale. Dort wird bis zum Sieg gespielt. Bei mehr als zwei Beteiligten folgen weitere K.-o.-Duelle. Gebt am Ende alle Binderkarten zurück.
+Eine Reise hat kein Zeitlimit, bis die Spielleitung den Endspurt startet. Dann heißt es „Das Jahr neigt sich dem Ende zu“ und die Uhr läuft. Wer mit übrigen Funken früh lagert, beginnt die nächste Reise mit einem Funken mehr und das erste Duell mit einer Karte mehr auf der Hand.
+
+Danach gibt die Spielleitung die Karten aus. Euer Deck braucht in Runde 1 mindestens 30, in Runde 2 mindestens 40, danach 60 Karten, Länder eingeschlossen.
+
+## 07   Duelle und Finale
+
+Die Spielleitung lost die Paarungen aus, gespielt wird mit Papierkarten. Eine Seite trägt den Sieger oder ein Remis ein, die andere bestätigt. Sieg und Freilos zählen 3 Punkte, ein Remis 1.
+
+Nach einer Niederlage beginnt ihr die nächste Reise mit einem zusätzlichen Funken, ab zwei in Folge mit zwei. Ein Sieg beendet die Serie.
+
+Nach der letzten Runde gewinnt die höchste Punktzahl. Bei Gleichstand entscheidet je nach Einstellung zuerst die Gegnerwertung, danach ein Finale. Gebt am Ende alle Karten zurück.

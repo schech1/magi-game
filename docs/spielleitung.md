@@ -1,13 +1,27 @@
 # Spielleitung
 
-Vor der ersten echten Partie jede Kopie einmal im Binder beschriften und mit [diesem Format](kartenimport.md) importieren. Lege Standardländer nach Typ getrennt bereit. Verwende denselben physischen Binder jeweils in nur einer laufenden Kampagne. Ein Raum sieht den Bestand anderer Räume nicht.
+## Vor dem Abend
 
-Eröffne die Kampagne, speichere die Einstellungen und wähle bei Bedarf Selbst mitspielen. Erst wenn alle Plätze belegt sind, starte die Reise. Spätere Beitritte sind Zuschauer. Die TV-Schaltfläche liefert eine öffentliche Ansicht ohne Handkarten. Bei Netzunterbrechung denselben Raum im gleichen Browserprofil laden.
+Neue Abenteuer verwenden automatisch die Kartendatenbank, siehe [Kartenimport](kartenimport.md). Lege Standardländer nach Typ getrennt bereit. Verwende denselben Binder nur in einem laufenden Abenteuer, Räume wissen nichts voneinander.
 
-Eine Reise läuft ohne Zeitlimit. Unter Spielleitung startet „Endspurt“ den Timer mit der in den Regeln eingestellten Dauer, alle sehen „Das Jahr neigt sich dem Ende zu“. Die Leitung pausiert bei Problemen oder gibt fünf Minuten zusätzlich. Bereitmeldungen sind ein Signal für die Leitung. Sie beendet die Phase manuell oder lässt den Timer ablaufen. Noch offene bezahlte Angebote werden automatisch aufgefüllt.
+Solange der Gildenpool nicht importiert ist, gibt Commodore Guff Platzhalter aus, eine Karte pro Farbe. Lege dafür Ersatzkarten bereit. Halte auch die zwei Exemplare von Sphinx's Revelation und die acht Archaeological Dig bereit.
 
-Unter Leitung zuerst Rückgaben entgegennehmen und bestätigen. Danach die nach Pocket sortierte Ausgabe durcharbeiten. Die Spielerliste zeigt Standardländer und erlaubt Korrekturen an Funken, Schätzen und Hinweisen. Eine freie normale Karten-ID weist eine Karte direkt zu. Im Deckbau ergänzt die Gilde günstige Kreaturen bis zur Zielmenge, sofern verfügbar.
+## Lobby
 
-Bei einem Tausch einer ausgehändigten Karte erst die Rückgabe des alten Besitzers bestätigen, dann neu ausgeben. Die Software erzwingt diese Reihenfolge im Übergabeprozess noch nicht. Vergleicht am Ende alle realen Karten mit dem Binder.
+Lege das Abenteuer am Laptop an und speichere Regeln und Quests. Alle scannen den QR-Code. Wer nach dem Aufbruch kommt, schaut nur zu. Der TV-Link zeigt eine öffentliche Ansicht ohne Kartenbesitz. Die Leitung hängt am Browserprofil, also Website-Daten nicht löschen.
 
-Vor der Auslosung kann die Leitung einen Ausstieg erfassen. Der verbleibende Pool muss separat eingefordert werden. Bei einem falschen Ergebnis vor der nächsten Phase unter Ergebnis festlegen korrigieren. Vor Auswerten prüfen, ob alle Ergebnisse und Rückgaben stimmen.
+## Während der Reise
+
+Eine Reise läuft ohne Zeitlimit. „Endspurt“ im Menü startet die Uhr mit der eingestellten Dauer. Danach gibt „+5 min“ mehr Zeit. „Pause“ hält alles an. Du kannst die Reise auch direkt beenden. Offene, bezahlte Angebote füllt das Spiel dann automatisch auf.
+
+## Karten ausgeben
+
+1. Im Tab Leitung zuerst Rückgaben entgegennehmen und bestätigen.
+2. Danach die nach Lagerfach sortierte Ausgabe abarbeiten und jede Karte als ausgegeben markieren. Die Foil-Fragen der Sphinx hängen daran.
+3. Wurde eine ausgegebene Karte getauscht, erst die Rückgabe bestätigen, dann neu ausgeben. Das Spiel erzwingt diese Reihenfolge noch nicht.
+
+In der Spielerliste korrigierst du Funken, Treasure und Hinweise und weist freie Karten per ID zu. Im Deckbau kannst du außerdem als Nothilfe bis zu vier günstige Kreaturen einer Farbe aus dem normalen Pool ergänzen. Das ist unabhängig von Commodore Guff.
+
+## Turnier
+
+Vor der Auslosung lässt sich ein Ausstieg erfassen. Falsche Ergebnisse korrigierst du vor der nächsten Phase mit „Ergebnis festlegen“. Vergleiche am Ende alle Karten mit dem Binder.

@@ -7,12 +7,12 @@ from pathlib import Path
 COLORS = "WUBRG"
 BIOMES = dict(zip(COLORS, ["Ebene", "Insel", "Sumpf", "Gebirge", "Wald"]))
 NAMES = ["Benalia", "Tolarianische Akademie", "Urborg", "Shiv", "Llanowar",
-         "Bazaar of Baghdad", "Yavimaya", "Visitarium", "Arena von Estark", "Caves of Koilos"]
-PLACES = dict(zip(COLORS+"HSVAX", NAMES))
+         "Bazaar of Baghdad", "Yavimaya", "Visitarium", "Arena von Estark", "Caves of Koilos", "Tocasia's Dig Site"]
+PLACES = dict(zip(COLORS+"HSVAXD", NAMES))
 ROLES = ["Günstige Kreatur","Spotremoval","Card Draw","Massremoval","Ramp","Counterspell","Große Kreatur","Elf","Farbfixing",
          "Artefakt/Verzauberung entfernen","Bounce","Discard","Friedhof zurückholen","Lebensgewinn"]
 SIGNS = ["Azorius","Orzhov","Dimir","Rakdos"]
-PATHS = dict(H=COLORS+"SVAX", S="HGW", V="HWU", A="HUB", X="HBR")
+PATHS = dict(H=COLORS+"SVAXD", S="HGW", V="HWU", A="HUB", X="HBRD", D="HXR")
 # The five regions lie on a ring in WUBRG order; walking only reaches the two neighbours.
 RING = {c: COLORS[i-1]+COLORS[(i+1)%5] for i, c in enumerate(COLORS)}
 CLUE_CAP = 6   # a planeswalker's notebook holds at most this many clues
@@ -29,6 +29,11 @@ ERRANDS = {
 }
 QUEST_DEFAULTS = dict(tag="", need="", count=0, coins=0, hints=0, fixed="", phase=1, limit="repeat",
                       cond="", color="", card="",
+                      # Outside the five regions: colours the cards come from, colours of the three basic lands,
+                      # a card everybody finds once, and rare cards that are certain to be shown.
+                      area="", lands="", gift="", rare=0,
+                      # "common": commons plus one rarer card, "uncommon": rarer cards plus one common, "": any card.
+                      rarity="",
                       # Unlocking: clues and treasure are spent once, the quest then stays open for that player.
                       # It shows up as a rumour as soon as at most `near` of the price is missing.
                       price_hints=0, price_coins=0, near=1)
@@ -41,15 +46,21 @@ def default_quests():
         out.append({**QUEST_DEFAULTS, **q})
     for c in COLORS:
         cheap, rich = ERRANDS[c]
-        add(key="erkunde"+c, loc=c, title="Erkunde "+PLACES[c], kind="cards", cost=1, show=3, take=3, limit="player", coins=1)
-        add(key="streif"+c, loc=c, title=cheap, kind="cards", cost=1, show=4, take=2)
-        add(key="expedition"+c, loc=c, title=rich, kind="rich", cost=2, show=6, take=3, price_hints=2)
+        add(key="erkunde"+c, loc=c, title="Erkunde "+PLACES[c], kind="cards", cost=1, show=3, take=3, limit="player", coins=1, rarity="common")
+        add(key="streif"+c, loc=c, title=cheap, kind="cards", cost=1, show=4, take=2, rarity="common")
+        add(key="expedition"+c, loc=c, title=rich, kind="rich", cost=2, show=6, take=3, price_hints=2, rarity="uncommon")
+    # Exploring works everywhere. Between the regions you find what the neighbours left behind.
+    for c, kind, area, lands in (("H", "any", "", COLORS), ("S", "cards", "GW", "GW"), ("V", "cards", "WU", "WU"),
+                                 ("A", "cards", "UB", "UB"), ("X", "cards", "BR", ""), ("D", "artifacts", "", COLORS)):
+        add(key="erkunde"+c, loc=c, title="Erkunde "+PLACES[c], kind=kind, cost=1, show=3, take=3, limit="player", coins=1,
+            rarity="common", area=area, lands=lands, gift="Archaeological Dig" if c=="X" else "")
     add(key="schein", loc="U", title="Der Bibliotheksschein", kind="sign", cost=1, show=4, take=1, limit="player")
-    add(key="wurzeln", loc="S", title="Yavimayas Wurzeln", kind="wild", cost=2, show=2, take=2, limit="player")
     add(key="keeper", loc="R", title="Der letzte Hüter", kind="fixed", cost=4, show=1, take=1, limit="global", phase=2)
-    add(key="feilschen", loc="H", title="Feilschen im Basar", kind="any", cost=2, show=6, take=3, coins=1)
+    add(key="wurzeln", loc="S", title="Yavimayas Wurzeln", kind="wild", cost=2, show=2, take=2, limit="player")
+    add(key="feilschen", loc="H", title="Feilschen im Basar", kind="any", cost=2, show=6, take=3, coins=1, rarity="uncommon")
     add(key="handelsposten", loc="H", title="Der Handelsposten", kind="fixed", cost=3, show=1, take=1, limit="global")
-    add(key="koilos", loc="X", title="Tief in den Höhlen von Koilos", kind="artifacts", cost=1, show=4, take=2)
+    add(key="koilos", loc="X", title="Tief in den Höhlen von Koilos", kind="artifacts", cost=1, show=4, take=2, rarity="uncommon")
+    add(key="relikte", loc="D", title="Relikte der Thran", kind="artifacts", cost=2, show=6, take=3, price_hints=2, rarity="uncommon", rare=1)
     return out
 
 def require(ok, msg):
@@ -121,11 +132,18 @@ def ley(g, pool):
         result[c] = 1 if left<6 or pressure>=6 else 2 if left<18 or pressure>=4 else 3
     return result
 
+def in_tier(c,tier):
+    """Quests deal in two tiers. Cards without a known rarity (demo, browser import) fit both."""
+    r=c.get("rarity")
+    return not tier or not r or (r=="common")==(tier=="common")
+
 def reward(g,p,quest,pool):
     """Sample distinct copies. Only normal inventory is eligible for fallbacks."""
     c=p["loc"]
     kind=quest.get("kind","rich")
     normal={i:v for i,v in pool.items() if v["kind"]=="normal"}
+    everything=normal
+    normal={i:v for i,v in everything.items() if in_tier(v,quest.get("rarity"))}
     ids=[]
     fallback=False
     def take(match,backup=None):
@@ -135,13 +153,30 @@ def reward(g,p,quest,pool):
             fallback=True
             if backup:
                 hits=[i for i,v in normal.items() if backup(v)]
+        if not hits:      # the theme of a quest matters more than its tier
+            hits=[i for i,v in everything.items() if i not in ids and match(v)]
         if not hits:
             hits=list(normal)
         if hits:
             key=random.choice(hits)
             ids.append(key)
-            del normal[key]
+            normal.pop(key,None)
+    def fill(match):
+        """Fill up from the quest's tier. The last card comes from the other tier, if a fitting one is left."""
+        while len(ids)<show-1 and normal:
+            take(match)
+        if quest.get("rarity") and show>1 and len(ids)<show:
+            other=[i for i,v in everything.items() if i not in ids and not in_tier(v,quest["rarity"]) and match(v)]
+            if other:
+                ids.append(random.choice(other))
+        if len(ids)<show and len(normal)<show-len(ids):
+            normal.update({i:v for i,v in everything.items() if i not in ids})
+        while len(ids)<show and normal:
+            take(match)
+    area=set(quest.get("area",""))
     def local(v):
+        if area:
+            return bool(v["color"]) and set(v["color"])<=area
         return c not in COLORS or v["color"]==c
     tag=quest.get("tag")
     show=max(1,quest.get("show",3))
@@ -166,8 +201,12 @@ def reward(g,p,quest,pool):
     elif kind in ("any","artifacts"):
         def fits(v):
             return kind=="any" or "Artefakt" in v["tags"] or "Artifact" in v.get("type","")
-        while len(ids)<show and normal:
-            take(fits)
+        if quest.get("rare"):
+            finds=[i for i,v in normal.items() if fits(v) and v.get("rarity") in ("rare","mythic")]
+            for i in random.sample(finds,min(quest["rare"],len(finds))):
+                ids.append(i)
+                del normal[i]
+        fill(fits)
     else:
         if tag:
             take(lambda v: tag in v["tags"] and local(v),lambda v: tag in v["tags"])
@@ -181,8 +220,7 @@ def reward(g,p,quest,pool):
                 other=random.choice(COLORS.replace(c,""))
                 target=random.choice((other,c+other))
                 take(lambda v:set(v["color"])==set(target),lambda v: other in v["color"] and set(v["color"])<=set(c+other))
-        while len(ids)<show and normal:
-            take(local)
+        fill(local)
     return ids,fallback
 
 def code(size=12):

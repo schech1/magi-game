@@ -1,9 +1,11 @@
-# Weltfortschritt und Events
+# Verlauf einer Kampagne
 
-Wechselnde Ley-Linien, neue Händlerangebote, Questphasen und persönliche Funken-Boni verändern den Spielverlauf. Eigene Welt-Events sind noch nicht als Modul umgesetzt.
+Jede Runde besteht aus Reise, Deckbau und Duell. Mit den Runden wachsen Deckminimum und Auswahl der Quests. Basar, Händler, Sphinx, Gilde und Länderboni beginnen jede Reise neu. Freigeschaltete Quests, Karten, Treasure und Hinweise bleiben.
+
+Wer verliert, holt auf: ein zusätzlicher Funke nach einer Niederlage, zwei ab der zweiten in Folge. Wer früh lagert, startet mit einem Funken mehr.
 
 ## Am Spieltisch
 
-Für einen neuen Auftrag ab Runde zwei eine Quest mit Startphase 2 anlegen. Ein temporäres Portal oder ein gemeinsamer Boss wäre eine spätere Erweiterung.
+Die Spielleitung beendet die Reise mit dem Endspurt: „Das Jahr neigt sich dem Ende zu“.
 
 [Alle Spielelemente](README.md) · [Regelbuch](../spielregeln.md)

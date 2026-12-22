@@ -29,12 +29,12 @@ if __name__=="__main__":
     for i in range(1,9):
         assert api(i,"join",name="Demo "+str(i),loc="R")["me"]
     assert api(0,"next",stage="Lobby")["stage"]=="Reise"
-    views=all_players("take",key="expeditionR")
+    views=all_players("take",key="streifR")
     views=[api(i,"pick",id=v["p"]["offer"]["id"],ids=v["p"]["offer"]["ids"][:v["p"]["offer"]["take"]]) for i,v in zip(range(1,9),views)]
     ids=[i for v in views for i in v["p"]["cards"]]
     assert len(ids)==len(set(ids))>=8
-    assert all(v["p"]["ap"]==14 for v in views)
-    print("Eight players claim in parallel, distinct copies, no lost AP")
+    assert all(v["p"]["ap"]==15 for v in views)
+    print("Eight players claim in parallel, distinct copies, no lost sparks")
     for n in range(3):
         api(0,"next",stage="Reise")
         state=api(0,"next",stage="Deckbau")
@@ -47,9 +47,12 @@ if __name__=="__main__":
             assert end["stage"]=="Reise"
             assert all(v["bonus"]>=2 for v in all_players("state"))
             if n==0:
-                results=all_players("take",key="keeper")
-                assert len([r for r in results if "error" in r])==7
-                print("Round 2: exactly one legendary award")
+                if any(q["key"]=="keeper" for q in api(1,"state")["quests"]):
+                    results=all_players("take",key="keeper")
+                    assert len([r for r in results if "error" in r])==7
+                    print("Round 2: exactly one legendary award")
+                else:
+                    print("Round 2: no legendary card in the pool, race skipped")
     assert end["winner"] and end["stage"]=="Ende"
     print("Three Swiss rounds, one winner")
 

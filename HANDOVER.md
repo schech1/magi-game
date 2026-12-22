@@ -1,22 +1,33 @@
 # Funkenreise · Übergabe an den nächsten Agenten
 
-**Spielbar unter [192.168.1.249:8787](http://192.168.1.249:8787/).** Auf dem lokalen Branch `feature/nebelpfad-snes` weiterarbeiten. Der Nutzer hat ausdrücklich denselben Port für die neue Fassung verlangt. Die letzte Aufgabe war diese Übergabe. Es gibt keinen laufenden Umbau oder ausstehenden Release.
+Stand 22. Dezember 2026. Gearbeitet wird auf `master` in [schech1/magi-game](https://github.com/schech1/magi-game). Die LAN-Installation auf 192.168.1.249:8787 wurde seit dem Umbau „Funkenreise“ nicht aktualisiert.
 
 ## Was dem Nutzer wichtig ist
 
 - Auf Deutsch, kurz und konkret antworten. Die App soll sich auf dem Handy wie ein melancholisches 16-Bit-Fantasy-RPG anfühlen. Die Weltkarte, Figur und Begegnung stehen im Mittelpunkt. Wenig Text, jeweils eine Entscheidung. Keine dauerhafte Leiste voller Aktionen.
 - Orte antippen, durch Aufträge wischen oder mit Pfeilen blättern. Inventar über das Kartensymbol, Spielleitung und Phasenwechsel über das Menü oben rechts. Verwaltung getrennt vom Spielfeld halten.
 - Bis zu acht Spieler und eine optional mitspielende Leitung. Die App verwaltet die Reise, reale Binderexemplare und das Turnier. Die Duelle finden mit Papierkarten am Tisch statt.
+- Nur Karten im alten Kartenrahmen verwenden, auch bei Vorschlägen und Platzhaltern.
 - Bei längerer Arbeit den Kontext im Blick behalten und diese Datei vor einem Wechsel aktualisieren. Keine Kennwörter, Sitzungstokens oder privaten Schlüssel eintragen.
 
-## Umbau „Funkenreise“ (18.12.2026, noch nicht auf dem LAN-Host installiert)
+## So funktioniert das Spiel im Code
 
-- Neuer Titel **Funkenreise · Ein Planeswalker-Abenteuer**. Orte aus Dominaria: Benalia, Tolarianische Akademie, Urborg, Shiv, Llanowar, Bazaar of Baghdad (Mitte), Yavimaya, Visitarium (Sphinx), Arena von Estark, Caves of Koilos (Artefakte).
-- Quests sind Daten in `g["quests"]` (`world.default_quests`). Je Farbregion: „Erkunde X“ (1 Funke, drei Karten der Region, einmal pro Spieler), eine günstige Quest (1 Funke, 2 aus 4) und eine bessere (2 Funken, 3 aus 6). Dazu Bibliotheksschein in Tolaria (1 Funke, Petschaft), Yavimayas Wurzeln und Der letzte Hüter ab Runde 2. Die Spielleitung bearbeitet, löscht und ergänzt alles im Tab „Quests & Orte“. Questtexte erklären die Belohnung bewusst nicht. Gezeigt/Behalten muss später an den echten Kartenpool angepasst werden.
+- Neuer Titel **Funkenreise · Ein Planeswalker-Abenteuer**. Orte aus Dominaria: Benalia, Tolarianische Akademie, Urborg, Shiv, Llanowar, Bazaar of Baghdad (Mitte), Yavimaya, Visitarium (Sphinx), Arena von Estark, Caves of Koilos (Artefakte), Tocasia's Dig Site (Artefakte, neben Koilos).
+- Quests sind Daten in `g["quests"]` (`world.default_quests`). Je Farbregion: „Erkunde X“ (1 Funke, drei Karten der Region, einmal pro Spieler), eine günstige Quest (1 Funke, 2 aus 4) und eine Expedition (2 Funken, 3 aus 6, 2 Hinweise zum Freischalten). Dazu Bibliotheksschein in Tolaria (1 Funke, Petschaft), Yavimayas Wurzeln und Der letzte Hüter ab Runde 2. Diese drei und Der Handelsposten erscheinen erst, wenn passende Karten im Bestand sind, derzeit fehlen sie. Die Spielleitung bearbeitet, löscht und ergänzt alles im Tab „Quests & Orte“. Questtexte erklären die Belohnung bewusst nicht. Gezeigt/Behalten muss später an den echten Kartenpool angepasst werden.
 - Belohnungen werden nie automatisch vergeben. Der Spieler wählt und bestätigt mit „Belohnung annehmen“. Die Karten fliegen ins Inventar oben rechts.
 - Standardländer: Jede Quest in einer Farbregion bringt pro Reise zusätzlich 3, dann 2, dann 1 Standardland (`game.bonus`). Mehrere gleiche Länder liegen als Stapel mit Zahl.
 - Bazaar of Baghdad: Shop mit 6 Karten für je 2 Treasure, für alle gleich, neu bei jedem Reisestart (`g["bazaar"]`). Dazu „Feilschen im Basar“ (2 Funken, beliebige Karten, wiederholbar) und „Der Handelsposten“ (legendär, Trading Post).
 - Caves of Koilos: „Tief in den Höhlen von Koilos“ (1 Funke, Artefakte) und die Verwertung von Karten.
+- Rarität: `rarity` an der Quest ist `common` (Commons plus eine Uncommon), `uncommon` (alles Seltenere plus eine Common) oder leer (`world.reward`). Eigene Raritäten: Spalte `rarity_override`, gesetzt mit `py cards.py rarity`.
+- Besondere Karten: Spalte `special` in cards.sqlite3, gesetzt mit `py cards.py special`. Sie glitzern und sind vor Gilde und Koilos geschützt (`game.special_card`). Welche Karten es sind, nennt der Nutzer noch.
+- Die speziellen Quests erarbeitet der Nutzer noch.
+- Erkunden gibt es an allen elf Orten, einmal pro Spieler im ganzen Spiel. Die Felder `area` (Farben der Karten), `lands` (Farben der drei Standardländer), `gift` (Archaeological Dig in Koilos, `game.find_gift`) und `rare` (garantierte Rares) stehen an der Quest, nicht im Editor.
+- Alis Stand im Basar (`game.stock_stall`, `stall_price`): acht Uncommons oder Seltenere pro Reise für 1 oder 2 Treasure. Porträt aus `tools/ali_portrait.py`, Dig Site aus `tools/dig_map.py`.
+- Gerüchte: `price_hints`, `price_coins` und `near` an der Quest. `game.reveal` zeigt pro Besuch höchstens ein neues Gerücht, `game.unlock` bezahlt. Je Spieler in `rumors` und `unlocked`, beides bleibt.
+- Schwarzmarkt (`game.market`, `game.blackmarket`): nur im Basar mit mindestens 1 Treasure und 1 Hinweis. Wünsche in `wishes` (scene.js), Farbe auf dem Pentagramm, zwei Karten zur Wahl.
+- Abenteurergilde (`game.guild`, `join_guild`, `guild_cards`): Commodore Guff im Basar, einmal pro Reise, ohne Funken und unter `DECK_MIN` + `GUILD_SPARE`. Karten nur aus der Art `guild`, bis dahin Platzhalter. Porträt aus `tools/guff_portrait.py`.
+- NPC-Rat (`game.advisers`, `counsel`): ein Hinweis pro Figur und Reise, nur ohne eigene Hinweise und wenn sie sonst nichts haben.
+- Rätselsphinx ([sphinx.py](sphinx.py), `game.riddle`, `answer`): drei freie Fragen, gestaffelter Lohn, dann die Meisterfrage. Sphinx's Revelation gibt es zweimal (`PRIZES`), der Nutzer besitzt genau zwei Exemplare. Foil-Fragen erst ab Runde 2 und für ausgegebene Karten (`sent`). Fragen nach bereisten Ländern greifen bei der Art `carousel`.
 - Quest-Stufen: einmalig pro Spieler violett, legendär (einmal am Tisch) gold mit Glitzern.
 - Zugangsbedingungen im Quest-Editor (`cond`): N Karten einer Farbe, N Artefakte, N Länder, alle fünf Farben, als Erster am Ort (`g["firsts"]`), bestimmte Karte, N Karten einer Rolle. Eine Quest erscheint nur, wenn sie erfüllbar ist.
 - Aktionspunkte heißen Funken und erscheinen als glühende Kugeln (`orbs` in app.js). Intern heißt das Feld weiter `ap`.
@@ -36,19 +47,11 @@
 - Wandernde NPCs in `g["npcs"]` (`game.wander`): Fahrender Händler (Laden ist dort, wo er steht), Norin der Vorsichtige (flieht, wenn jemand ankommt, einmal +1 Hinweis), die Wetterlicht (einmal pro Reise kostenlos zu jedem Ort). Andere Planeswalker stehen als Figuren auf der Karte und im Ortsdialog.
 - Lagerfächer sieht nur die Spielleitung. Neue Abenteuer werden nur am Laptop erstellt, mit Namen. Die Leitung spielt bei Bedarf per Handy über den QR-Code mit.
 - Der Demo-Binder besteht aus echten Karten (Commons und Uncommons) aus [demo_cards.json](demo_cards.json), erzeugt mit `python3 tools/scryfall_demo.py`. Bilder kommen vom Scryfall-CDN, Handys brauchen also Internet. Beim Binder-Import sucht der Browser die Bilder per Namen über die Scryfall-API. Räume, die vor dieser Umstellung angelegt wurden, behalten die erfundenen Karten.
-- Alte Räume werden beim Laden durch `game.upgrade` ergänzt. Tests: 10 Regeltests, `tabletest.py` und `playtest.cjs` bestanden lokal auf Port 8791.
+- Alte Räume werden beim Laden durch `game.upgrade` ergänzt.
 
-## Stand und Quellen
+## Dokumentation
 
-| Stand | Bedeutung |
-|---|---|
-| `d699fc6` auf `main` | Ältere Oberfläche vor der Neugestaltung |
-| `e91dd76` | Spielbare SNES-Oberfläche mit eigener Karte, Pixelfigur, Tonoption und Inventar |
-| `f33a7c2` | Dokumentation und Tischhilfe für den endgültigen Port 8787 |
-
-Beim Übergabecheck war der Arbeitsbaum sauber und kein Git-Remote konfiguriert. Die ausgelieferten Dateien `index.html`, `scene.js`, `app.js`, `style.css`, `art.js` und `sw.js` antworteten auf Port 8787 mit HTTP 200 und waren bytegleich mit den lokalen Fassungen.
-
-[README](README.md) erklärt den Schnellstart. [Spielregeln](docs/spielregeln.md), [14 Spielelemente](docs/spielelemente/README.md), [Spielleitung](docs/spielleitung.md) und [Editor](docs/editor.md) beschreiben den Iststand. Der [Bauprompt](docs/Bauprompt.md) enthält den größeren Zielumfang einschließlich offener Ideen. Bei Abweichungen gelten die jüngsten Nutzerentscheidungen und der tatsächlich implementierte Stand.
+[README](README.md) erklärt den Schnellstart. [Spielregeln](docs/spielregeln.md), [Spielelemente](docs/spielelemente/README.md), [Spielleitung](docs/spielleitung.md) und [Editor](docs/editor.md) beschreiben den Iststand. Der [Bauprompt](docs/Bauprompt.md) enthält den größeren Zielumfang einschließlich offener Ideen. Bei Abweichungen gelten die jüngsten Nutzerentscheidungen und der tatsächlich implementierte Stand.
 
 ## Einstieg in den Code
 
@@ -58,6 +61,7 @@ Beim Übergabecheck war der Arbeitsbaum sauber und kein Git-Remote konfiguriert.
 | [game.py](game.py) | Phasen, Funken, Quests, Inventar, Handel und rollenabhängige Sicht in `view` |
 | [world.py](world.py) | Demobinder, Wege und Ring, Kartenrollen, Ziehung, Verfügbarkeit und Ley-Linien |
 | [cards.py](cards.py) | Kartendatenbank `cards.sqlite3` aus dem ManaBox-Export, Rollen, Farbidentität, Bilder ([Kartenimport](docs/kartenimport.md)) |
+| [sphinx.py](sphinx.py) | Fragen der Rätselsphinx |
 | [tournament.py](tournament.py) | Swiss, Freilose, Gegnerpunkte, Entscheidungsspiele und Rangliste |
 | [public/app.js](public/app.js) | Abfragen alle 1,8 Sekunden, lokale Sitzung, Aktionen, Spezialorte, Turnier, Verwaltung und Editor |
 | [public/scene.js](public/scene.js) | Titel, Lobby, Karte, Begegnungen, Inventar, Wischen und Menü |
@@ -65,27 +69,16 @@ Beim Übergabecheck war der Arbeitsbaum sauber und kein Git-Remote konfiguriert.
 
 Der tatsächliche Stack ist Python mit SQLite und direkt ausgeliefertem JavaScript. Node wird für die Browserprüfung gebraucht. Pro Raum wird ein JSON-Spielstand gespeichert. Nur eine Serverinstanz pro Datenbank betreiben. Bei neuen Browserdateien die Offline-Liste und Versionskennung in [sw.js](public/sw.js) mitpflegen.
 
-## Reproduzieren und testen
+## Testen
 
-Im Projektordner in einem Terminal starten. Der gesonderte Datenordner hält Tests von vorhandenen Räumen getrennt.
-
-```sh
-GAME_DATA=/private/tmp/nebelpfad-handover python3 server.py
-```
-
-In einem zweiten Terminal auf demselben Rechner ausführen. Für Playwright bei fehlenden Paketen zuerst `npm ci`. Bei abweichendem Chrome-Pfad `CHROME` setzen.
+`python3 -m unittest test_game` prüft die Regeln. Für den Tischtest einen Server mit eigenem Datenordner starten und in einem zweiten Terminal `python3 tabletest.py` ausführen:
 
 ```sh
-python3 -m unittest -v
-python3 tabletest.py
-node playtest.cjs
+GAME_DATA=/tmp/funkenreise-test GAME_PORT=8799 python3 server.py
+TEST_URL=http://127.0.0.1:8799/ python3 tabletest.py
 ```
 
-Die letzten beiden Prüfungen legen eigene Demoräume an. Standardziel ist localhost auf Port 8787. Für einen gezielten LAN-Test kann `TEST_URL=http://192.168.1.249:8787/` gesetzt werden. Die lokale Testinstanz wurde beendet.
-
-- Acht Regeltests bestanden. Der parallele Test am LAN-Backend mit acht Spielern vergab eine legendäre Karte einmal, insgesamt 41 verschiedene Exemplare und ermittelte nach drei Swiss-Runden einen Sieger.
-- Die neue Oberfläche wurde lokal und vor der Umschaltung auf dem Vorschaudienst mit zwei Chrome-Profilen bis zum Sieger getestet. Enthalten waren die Vorschau, Reise, Inventarauswahl, Rollenfilter und gegenseitige Ergebnisbestätigung. Nach dem Wechsel auf 8787 wurden die ausgelieferten Dateien geprüft.
-- Offen bleiben echte iOS-/Android-Geräte, Smart-TV, PWA-Installation über eine öffentliche HTTPS-Adresse, Wiederherstellung aus Backup und ein kompletter Abend mit acht Menschen. [Testprotokoll](docs/testprotokoll.md)
+Unter Windows heißt der Aufruf `py`. `playtest.cjs` ist veraltet. Was geprüft ist und was nicht, steht im [Testprotokoll](docs/testprotokoll.md).
 
 ## Betrieb ohne Verlust von Spielständen
 
@@ -93,9 +86,13 @@ Die letzten beiden Prüfungen legen eigene Demoräume an. Standardziel ist local
 - Der Vorschaudienst `nebelpfad-snes.service` auf 8788 ist gestoppt und deaktiviert. Sein eigener Datenbestand wurde separat belassen. Für die laufende Fassung [deploy/install.sh](deploy/install.sh) und [Betriebsanleitung](docs/betrieb.md) verwenden. Das Installationsskript schaltet den Versionslink um und startet den Dienst neu.
 - Cloudflare-Ziel bleibt `http://192.168.1.249:8787`. Der öffentliche Hostname und der Zugriffsschutz wurden hier nicht verifiziert. Die LAN-Adresse selbst liefert HTTP. Der Raumzugang hängt an Browserprofil und Origin. Ein Wechsel zwischen IP und Domain übernimmt die lokale Sitzung nicht automatisch.
 
-## Sinnvolle nächste Schritte bei einem Folgeauftrag
+## Offen
 
-1. **Echten Binder testen.** Die Sammlung des Nutzers liegt in `cards.sqlite3` (1060 Exemplare aus `cardpool.csv`) und wird für neue Abenteuer automatisch verwendet. Pflege mit `cards.py`, siehe [Kartenimport](docs/kartenimport.md). Derselbe physische Binder darf derzeit nur in einer aktiven Kampagne eingesetzt werden.
-2. **Kartenausgabe absichern.** Ein bereits ausgehändigtes Exemplar kann nach einem Handel für den neuen Besitzer zur Ausgabe erscheinen, während die alte Rückgabe noch offen ist. Bisher prüft die Leitung die Reihenfolge. Die nächste technische Verbesserung wäre eine serverseitige Sperre vor erneuter Ausgabe samt Test für Rückgabe und Übergabe.
-3. **Spielbarkeit prüfen.** Die Deckziele wachsen von 30 über 40 auf 60 Karten. Die Funken-Budgets sind 16, 12 und 16. Die Länderfolge startet je Spieler und Biom pro Reise neu, der persönliche Eid bleibt verbraucht. Besonders Runde drei mit realen Farben, Mana und knappen Rollen testen. [Balancing](docs/balancing.md)
-4. **Später ausbauen.** Sitzungswiederherstellung, raumübergreifendes Inventar, komplexe Questbedingungen, NPC-Dialoge und Vorlagen, Koop und Welt-Events sind noch offen. Diese Liste ist eine Priorisierung für künftige Aufträge.
+1. **Gildenpool:** Der Nutzer kauft Karten und schickt einen ManaBox-Export. Import mit `--kind guild`, danach entfallen die Platzhalter.
+2. **Einkaufsliste des Nutzers, daran erinnern:** 8 Archaeological Dig (fest geplant), vielleicht 8 Ornithopter und 8 Onulet für Tocasia's Dig Site.
+3. **Diamanten-Quest:** Der Nutzer hat alle fünf Diamanten aus Mirage je zweimal. Sie werden besondere Karten, der Ablauf ist noch nicht entschieden.
+4. **Länder-Karussell:** Alle sehen dieselben Länder und wählen nacheinander, wer am wenigsten Länder hat zuerst. Die Karten folgen ebenfalls als Export, Art `carousel`.
+5. **Questreihen:** genau eine pro Farbe. Der Inhalt kommt vom Nutzer, vorher nicht bauen.
+6. **Kartenausgabe absichern:** Eine getauschte Karte kann zur Ausgabe erscheinen, obwohl die alte Rückgabe noch offen ist. Eine Sperre auf dem Server fehlt.
+7. **Spielbarkeit prüfen:** besonders die Zahl der Länder und Runde 3, siehe [Balancing](docs/balancing.md).
+8. **playtest.cjs** an die aktuelle Oberfläche anpassen.

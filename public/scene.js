@@ -35,7 +35,7 @@ const lore = {
   G: ["Zwischen den Stämmen glimmen Elfenaugen.", "Grüne Karten · Wälder"],
   H: [
     "Unter bunten Zeltdächern feilschen Händler aus allen Ebenen. Wer hier steht, kann mit jedem tauschen.",
-    "Shop · Quests · Abenteurergilde · Tauschen ohne Petschaft",
+    "Alis Stand · Quests · Abenteurergilde · Tauschen ohne Petschaft",
   ],
   S: [
     "Der lebende Wald atmet. Seine Wurzeln hüten seltene Länder.",
@@ -49,6 +49,10 @@ const lore = {
   X: [
     "In diesen Höhlen fanden Urza und Mishra den Kraftstein der Thran. Noch immer schimmern Artefakte im Dunkel.",
     "Artefakte · Karten gegen Treasure, Hinweise oder Funken",
+  ],
+  D: [
+    "Hier lehrte Tocasia die Brüder Urza und Mishra, die Vergangenheit auszugraben. Unter dem Sand liegt noch mehr.",
+    "Artefakte der Thran",
   ],
 };
 const npcInfo = {
@@ -281,12 +285,15 @@ function picture(i) {
   if (i.startsWith("land-")) return g.basics?.[i[5]] || "";
   return g.cards[i]?.img || "";
 }
+// Special cards (quest cards) twinkle softly, so everyone sees that they matter.
+const isSpecial = (c) => !!c && (c.special || c.kind === "legend" || c.kind === "quest");
+const twinkle = `<span class="twinkle" aria-hidden="true">${[[14, 12, 0], [82, 24, 1.3], [30, 46, 2.4], [70, 62, 0.7], [16, 82, 1.9], [88, 88, 3]].map(([x, y, d]) => `<i style="left:${x}%;top:${y}%;--w:${d}s"></i>`).join("")}</span>`;
 function mini(i, extra = "", bare = false) {
   const src = picture(i);
   if (src) {
     const c = g.cards[i];
     const title = c ? c.name : landName(i);
-    return `<div class="mtg img ${c?.kind === "legend" ? "legend" : ""}" data-card="${e(i)}" ${extra}><img src="${e(src)}" alt="${e(title)}" draggable="false" decoding="sync">${bare ? "" : lens(i)}</div>`;
+    return `<div class="mtg img ${isSpecial(c) ? "special" : ""}" data-card="${e(i)}" ${extra}><img src="${e(src)}" alt="${e(title)}${isSpecial(c) ? ", besondere Karte" : ""}" draggable="false" decoding="sync">${isSpecial(c) ? twinkle : ""}${bare ? "" : lens(i)}</div>`;
   }
   if (i.startsWith("land-")) {
     const k = i[5];
@@ -305,7 +312,7 @@ function mini(i, extra = "", bare = false) {
         : c.tags.includes("Land")
           ? sprite("gem", "#c9b48a")
           : sprite("sword");
-  return `<div class="mtg ${frame} ${c.kind === "legend" ? "legend" : ""}" data-card="${e(i)}" ${extra}><span class="nm">${e(c.name)}</span><b class="cost">${c.mana}</b><span class="art">${art}</span><span class="type">${e(c.tags.slice(0, 2).join(" · "))}</span></div>`;
+  return `<div class="mtg ${frame} ${isSpecial(c) ? "special" : ""}" data-card="${e(i)}" ${extra}>${isSpecial(c) ? twinkle : ""}<span class="nm">${e(c.name)}</span><b class="cost">${c.mana}</b><span class="art">${art}</span><span class="type">${e(c.tags.slice(0, 2).join(" · "))}</span></div>`;
 }
 // Several basic lands of one kind lie fanned on top of each other with a count.
 function stack(id, n, extra = "") {
@@ -328,7 +335,10 @@ function reward(o) {
   revealed = o.id;
   const all = o.take >= o.ids.length;
   const n = chosen.ids.size;
-  const bonus = o.bonus ? "land-" + g.p.loc + "-b" : "";
+  // Basic lands come with a quest, sometimes in several colours. Some places add a card everybody finds once.
+  const extras = entries(o.lands || (o.bonus && colors[g.p.loc] ? { [g.p.loc]: o.bonus } : {}))
+    .map(([k, count], j) => stack("land-" + k + "-b", count, `style="--i:${o.ids.length + j}" data-chosen`))
+    .concat(o.gift ? [mini(o.gift, `style="--i:${o.ids.length}" data-chosen`)] : []);
   const landsOnly = o.ids.every((i) => i.startsWith("land-"));
   return `<div class="curtain glory ${fresh && motion() ? "fresh" : ""}"><section class="reward">
  <div class="rays" aria-hidden="true"></div>
@@ -342,7 +352,7 @@ function reward(o) {
        : `<button class="choose ${chosen.ids.has(i) ? "on" : ""}" style="--i:${j}" data-action="choose" data-body="${e(JSON.stringify({ card: i }))}" aria-pressed="${chosen.ids.has(i)}">${mini(i, chosen.ids.has(i) ? "data-chosen" : "")}</button>`,
    )
    .join("")}</div>
- ${bonus ? `<div class="bonus"><small>Dazu</small>${stack(bonus, o.bonus, `style="--i:${o.ids.length}" data-chosen`)}</div>` : ""}
+ ${extras.length ? `<div class="bonus"><small>Dazu</small>${extras.join("")}</div>` : ""}
  </section></div>`;
 }
 function claimLabel(left, o = g.p.offer) {
@@ -446,6 +456,31 @@ function guffPage() {
      : advice("guff", guffAdvice)
  }`;
 }
+// Ali from Cairo runs the stall in the bazaar. Eight better cards per journey, sold means gone.
+const aliLines = {
+  rich: "Willkommen, willkommen! Anfassen kostet nichts. Atmen auch nicht. Alles andere schon.",
+  some: "Ein einzelner Treasure? Nun gut. Schau dich ruhig bei den kleinen Preisen um.",
+  broke: "Kein Treasure? Dann bewundere die Auslage. Aber mit den Händen auf dem Rücken.",
+  empty: "Ausverkauft! Wer gestern gezögert hat, weint heute. Neue Ware kommt mit der nächsten Reise.",
+};
+function stall() {
+  const p = g.p,
+    ware = g.bazaar || [];
+  const mood = !ware.length ? "empty" : !p.coins ? "broke" : p.coins < 2 ? "some" : "rich";
+  return `<img class="guff" src="/ali.webp" width="768" height="512" alt="Ali aus Kairo steht mit Turban und Lächeln hinter seinem Stand im Basar">
+ <h3>Ali aus Kairo</h3><small>Der Stand im Basar · jede Reise acht neue Karten</small>
+ <p class="flavor">„${e(aliLines[mood])}“</p>
+ ${
+   ware.length
+     ? `<div class="stall"><div class="awning" aria-hidden="true"></div><div class="counter">${ware
+         .map((i) => {
+           const cost = g.prices?.[i] || 1;
+           return `<div class="ware">${mini(i)}<button type="button" class="tag" data-action="bazaar" data-body="${e(JSON.stringify({ card: i }))}" aria-label="${e(g.cards[i].name)} für ${cost} Treasure kaufen" ${p.coins < cost ? "disabled" : ""}>${sprite("gold").repeat(cost)}</button></div>`;
+         })
+         .join("")}</div></div>`
+     : ""
+ }`;
+}
 function npcPage(key) {
   const info = npcInfo[key],
     p = g.p;
@@ -523,6 +558,7 @@ function travel() {
  <div class="commands">${ok ? primary("Reisen · 10 s", "move", { dest: k }) : ""}${rich("Weltenwandeln " + orbs(1), "move", { dest: k, warp: true }, ok ? "" : "primary", !p.ap)}${btn("Zurück", "dest", { k: c })}</div>`);
   }
   const events = g.quests.map((q) => ({ key: "quest", q }));
+  if (c === "H") events.push({ key: "stall" });
   for (const r of g.rumors || []) events.push({ key: "rumor", r });
   for (const [n, at] of entries(g.npcs || {}))
     if (at === c && n !== "norin") events.push({ key: "npc", n });
@@ -556,6 +592,7 @@ function travel() {
  <p class="flavor">${r.ready ? "Was du weißt, reicht, um der Spur zu folgen." : "Dir fehlt noch ein Stück, um der Spur zu folgen."}</p>
  <div class="commands">${rich("Dem Gerücht folgen · " + price, "unlock", { key: r.key }, "primary", !r.ready)}</div>`;
   } else if (q.key === "guff") story = guffPage();
+  else if (q.key === "stall") story = stall();
   else if (q.key === "market") story = blackMarket();
   else if (q.key === "local") story = `<div class="special">${specials(c, p)}</div>`;
   else if (q.key === "exchange") story = exchange();

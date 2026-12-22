@@ -13,6 +13,7 @@
    "number": "14",
    "img": "https://cards.scryfall.io/normal/front/4/6/46b89ce6-8a73-4e27-8696-e65ea0c16925.jpg?1783945588",
    "pocket": "Platzhalter",
+   "special": false,
    "tags": [
     "Kreatur",
     "Günstige Kreatur"
@@ -31,6 +32,7 @@
    "number": "90",
    "img": "https://cards.scryfall.io/normal/front/a/2/a2e7d1a5-b8ad-48e8-9b54-3663310eca33.jpg?1783945535",
    "pocket": "Platzhalter",
+   "special": false,
    "tags": [
     "Kreatur",
     "Günstige Kreatur"
@@ -49,6 +51,7 @@
    "number": "84",
    "img": "https://cards.scryfall.io/normal/front/c/f/cf2018ec-94e4-4e29-8b4b-ce30fb0d4a99.jpg?1783946034",
    "pocket": "Platzhalter",
+   "special": false,
    "tags": [
     "Kreatur",
     "Günstige Kreatur"
@@ -67,6 +70,7 @@
    "number": "32",
    "img": "https://cards.scryfall.io/normal/front/5/8/58b7a22b-f354-4f42-9354-d149bb9b3645.jpg?1783945803",
    "pocket": "Platzhalter",
+   "special": false,
    "tags": [
     "Kreatur",
     "Günstige Kreatur"
@@ -85,6 +89,7 @@
    "number": "284",
    "img": "https://cards.scryfall.io/normal/front/3/4/34e501e6-38da-44ad-abe2-53ea7f0eb4ae.jpg?1783945208",
    "pocket": "Platzhalter",
+   "special": false,
    "tags": [
     "Kreatur",
     "Günstige Kreatur"
@@ -104,9 +109,31 @@
   "number": "383",
   "img": "https://cards.scryfall.io/normal/front/0/9/0901fadc-48d7-4b1d-a1d9-c1d363733e16.jpg?1783913198",
   "pocket": "Questkarten",
+  "special": true,
   "tags": [
    "Card Draw",
    "Lebensgewinn"
   ]
+ },
+ "gifts": {
+  "Archaeological Dig": {
+   "name": "Archaeological Dig",
+   "name_de": "Archäologische Ausgrabung",
+   "color": "",
+   "kind": "quest",
+   "mana": 0,
+   "type": "Land",
+   "rarity": "uncommon",
+   "foil": false,
+   "set": "INV",
+   "number": "320",
+   "img": "https://cards.scryfall.io/normal/front/3/5/35f55af0-5a46-4900-b3d0-ca796b710e07.jpg?1783945645",
+   "pocket": "Questkarten",
+   "special": true,
+   "tags": [
+    "Land",
+    "Farbfixing"
+   ]
+  }
  }
 }

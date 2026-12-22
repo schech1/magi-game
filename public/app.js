@@ -42,6 +42,7 @@ const pos = {
   S: [17, 20],
   V: [81, 20],
   X: [46, 89],
+  D: [14, 91],
   A: [76, 59],
   H: [50, 50],
 };
@@ -339,13 +340,10 @@ function card(i, actions = "", pocket = false) {
  <small>${[...c.color].map((k) => colors[k]).join(" / ") || "Farblos"} · ${e(c.tags.join(" · "))}</small>${pocket && c.pocket ? `<small>${e(i)} · ${e(c.pocket)}</small>` : ""}${actions}</div>`;
 }
 function specials(c, p) {
-  if (c === "H")
-    return `<div class="talk"><div class="portrait">${sprite("gold")}</div><div><h3>Der Basar-Shop</h3><small>Jede Reise neue Ware. Was gekauft ist, ist für alle weg.</small></div></div>
- ${(g.bazaar || []).length ? `<div class="hand small shop">${g.bazaar.map((i) => `<div class="ware">${mini(i)}${btn("Kaufen · 2 Treasure", "bazaar", { card: i }, "", p.coins < 2)}</div>`).join("")}</div>` : "<p>Ausverkauft. Neue Ware gibt es zur nächsten Reise.</p>"}`;
   if (c === "X") {
     const offered = new Set(g.trades.flatMap((t) => t.ids));
     const spare = p.cards.filter(
-      (i) => g.cards[i].kind === "normal" && !g.cards[i].tags.includes("Land") && !offered.has(i),
+      (i) => g.cards[i].kind === "normal" && !g.cards[i].special && !g.cards[i].tags.includes("Land") && !offered.has(i),
     );
     const deals = {
       ap: ["1 Funke", 2, "ap"],
@@ -588,6 +586,11 @@ const kinds = {
   sign: "Petschaft",
   fixed: "Legendäre Karte",
 };
+const tiers = {
+  "": "Alle Karten",
+  common: "Commons, dazu 1 Uncommon",
+  uncommon: "Uncommons (auch Rares), dazu 1 Common",
+};
 const conditions = {
   "": "Keine, immer sichtbar",
   color: "Mindestens N Karten einer Farbe",
@@ -613,7 +616,7 @@ function editor() {
         ? `<div class="questgroup"><small style="color:${hue[k] || "var(--gold)"}">${e(title)}</small>${list
             .map(
               (x) =>
-                `<button class="questrow ${x.key === edit ? "selected" : ""} ${x.limit === "global" ? "q-legend" : x.limit === "player" ? "q-once" : ""}" data-action="edit" data-body="${e(JSON.stringify({ key: x.key }))}"><span class="fill">${e(x.title)}</span><small>${x.cost} Funken · ${x.take}/${x.show}${x.phase > 1 ? " · ab Runde " + x.phase : ""}${x.price_hints || x.price_coins ? " · Gerücht" : ""}</small></button>`,
+                `<button class="questrow ${x.key === edit ? "selected" : ""} ${x.limit === "global" ? "q-legend" : x.limit === "player" ? "q-once" : ""}" data-action="edit" data-body="${e(JSON.stringify({ key: x.key }))}"><span class="fill">${e(x.title)}</span><small>${x.cost} Funken · ${x.take}/${x.show}${x.rarity ? " · " + (x.rarity === "common" ? "Commons" : "Uncommons") : ""}${x.phase > 1 ? " · ab Runde " + x.phase : ""}${x.price_hints || x.price_coins ? " · Gerücht" : ""}</small></button>`,
             )
             .join("")}</div>`
         : "";
@@ -624,6 +627,7 @@ function editor() {
     `${field("Name der Quest", "title", q.title)}
  ${select("Ort", "qloc", g.places, q.loc)}
  ${select("Belohnung", "kind", kinds, q.kind || "cards")}
+ ${select("Rarität", "rarity", tiers, q.rarity || "")}
  <div class="grid">${[
    ["Funken-Kosten", "cost", 1],
    ["Karten gezeigt", "show", 3],
@@ -776,7 +780,7 @@ document.addEventListener("click", async (ev) => {
   if (a === "place") d = { title: val("placeName"), loc: val("connect") };
   if (a === "quest") {
     d = { key: edit, loc: val("qloc") };
-    for (let k of ["title", "kind", "limit", "tag", "need", "fixed", "cond", "color", "card"])
+    for (let k of ["title", "kind", "limit", "tag", "need", "fixed", "cond", "color", "card", "rarity"])
       d[k] = val(k);
     for (let k of ["cost", "show", "take", "count", "phase", "coins", "hints", "price_hints", "price_coins", "near"])
       d[k] = +val(k);

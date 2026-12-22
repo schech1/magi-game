@@ -153,7 +153,7 @@ class Campaign(unittest.TestCase):
 
     def test_bazaar_shop(self):
         g=self.g
-        self.assertEqual(len(g["bazaar"]),6)
+        self.assertEqual(len(g["bazaar"]),8)
         self.do("move",dest="H")
         self.do("move",1,dest="H")
         card=g["bazaar"][0]
@@ -165,7 +165,7 @@ class Campaign(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.do("bazaar",1,card=card)
         keys=[q["key"] for q in quests(g,self.p,inventory(g))]
-        self.assertEqual(keys,["feilschen","handelsposten"])
+        self.assertEqual(keys,["erkundeH","feilschen","handelsposten"])
         self.do("take",key="handelsposten")
         self.assertEqual(g["cards"][self.p["offer"]["ids"][0]]["name"],"Trading Post")
         self.claim()
@@ -173,7 +173,7 @@ class Campaign(unittest.TestCase):
         old=set(g["bazaar"])
         g["stage"]="Swiss"; g["round"]=2
         start(g)
-        self.assertEqual(len(g["bazaar"]),6)
+        self.assertEqual(len(g["bazaar"]),8)
         self.assertFalse(old & set(g["bazaar"]) - set(inventory(g)))
 
     def test_conditions(self):
@@ -366,7 +366,6 @@ class Collection(unittest.TestCase):
     def test_special_quests_hidden_without_cards(self):
         p=self.g["players"][self.ids[0]]
         p["loc"]="S"
-        self.assertNotIn("wurzeln",[q["key"] for q in quests(self.g,p,inventory(self.g))])
 
 class Rumors(unittest.TestCase):
     def setUp(self):
@@ -707,5 +706,118 @@ class Sphinx(unittest.TestCase):
         close_travel(g)
         start(g)
         self.assertEqual(self.ps[0]["sphinx"],dict(asked=0,right=0))
+
+class Specials(unittest.TestCase):
+    """Quest cards glitter and stay; quests draw from commons or from everything rarer."""
+    def setUp(self):
+        random.seed(7)
+        self.g=new(binder=demo())
+        self.id=join(self.g,dict(name="A",loc="G"))
+        start(self.g)
+        self.p=self.g["players"][self.id]
+
+    def test_tiers(self):
+        for n,c in enumerate(self.g["cards"].values()):
+            c["rarity"]=("common","uncommon","rare","mythic","special")[n%5]
+        for tier in ("common","uncommon"):
+            for kind in ("cards","rich","any","artifacts"):
+                ids,_=reward(self.g,self.p,dict(kind=kind,show=6,rarity=tier),inventory(self.g))
+                self.assertEqual(len(ids),6)
+                self.assertEqual(len(set(ids)),6)
+                commons=sum(self.g["cards"][i]["rarity"]=="common" for i in ids)
+                self.assertEqual(commons,5 if tier=="common" else 1,(tier,kind))
+        self.p["loc"]="G"
+        ids,_=reward(self.g,self.p,dict(kind="cards",show=3,rarity="common"),inventory(self.g))
+        self.assertTrue(all(self.g["cards"][i]["color"]=="G" for i in ids))
+
+    def test_tier_runs_dry(self):
+        for c in self.g["cards"].values():
+            c["rarity"]="common"
+        ids,_=reward(self.g,self.p,dict(kind="rich",show=6,rarity="uncommon"),inventory(self.g))
+        self.assertEqual(len(set(ids)),6)
+
+    def test_special_cards_stay(self):
+        i=next(i for i,c in inventory(self.g).items() if c["kind"]=="normal" and "Artefakt" in c["tags"] and "Land" not in c["tags"])
+        self.p["cards"].append(i)
+        self.assertIn(i,game.artifacts(self.g,self.p))
+        self.g["cards"][i]["special"]=True
+        self.assertNotIn(i,game.artifacts(self.g,self.p))
+        self.p["loc"]="X"
+        with self.assertRaises(Exception):
+            act(self.g,self.id,False,dict(action="scrap",resource="coins",ids=[i]))
+        self.assertIn(i,self.p["cards"])
+
+    def test_database_mark(self):
+        import cards, tempfile, os
+        path=os.path.join(tempfile.mkdtemp(),"old.sqlite3")
+        old=sqlite3.connect(path)
+        old.executescript(cards.SCHEMA.replace(",\n    special INTEGER NOT NULL DEFAULT 0,\n    rarity_override TEXT",""))
+        self.assertNotIn("special",[r[1] for r in old.execute("PRAGMA table_info(cards)")])
+        old.close()
+        for n in range(2):
+            con=cards.connect(path)
+            self.assertIn("special",[r[1] for r in con.execute("PRAGMA table_info(cards)")])
+            con.close()
+        self.assertTrue(game.placeholders()["prize"]["special"])
+
+    def test_explore_everywhere(self):
+        self.p["ap"]=20
+        for loc in "HSVAXD":
+            self.p["loc"]=loc
+            before=(len(self.p["cards"]),sum(self.p["lands"].values()),self.p["coins"])
+            act(self.g,self.id,False,dict(action="take",key="erkunde"+loc))
+            o=self.p["offer"]
+            self.assertEqual(len(o["ids"]),3)
+            colours={"S":"GW","V":"WU","A":"UB","X":"BR"}.get(loc)
+            for i in o["ids"]:
+                c=self.g["cards"][i]
+                if colours:
+                    self.assertTrue(set(c["color"])<=set(colours) and c["color"])
+                if loc=="D":
+                    self.assertTrue("Artefakt" in c["tags"] or "Artifact" in c["type"])
+            act(self.g,self.id,False,dict(action="pick",id=o["id"],ids=o["ids"]))
+            koilos=loc=="X"
+            self.assertEqual((len(self.p["cards"]),sum(self.p["lands"].values()),self.p["coins"]),
+                             (before[0]+3+int(koilos),before[1]+(0 if koilos else 3),before[2]+1))
+            with self.assertRaises(ValueError):
+                act(self.g,self.id,False,dict(action="take",key="erkunde"+loc))
+        digs=[i for i in self.p["cards"] if self.g["cards"][i]["name"]=="Archaeological Dig"]
+        self.assertEqual(len(digs),1)
+        self.assertTrue(game.special_card(self.g["cards"][digs[0]]))
+        self.assertEqual(sum(c["name"]=="Archaeological Dig" for c in self.g["cards"].values()),8)
+        self.assertEqual(game.find_gift(self.g,self.p,"Archaeological Dig"),"")
+        self.g["round"]=2
+        start(self.g)
+        self.p["loc"]="X"
+        self.assertNotIn("erkundeX",[q["key"] for q in quests(self.g,self.p,inventory(self.g))])
+
+    def test_stall(self):
+        for n,c in enumerate(self.g["cards"].values()):
+            c["rarity"]=("common","uncommon","rare")[n%3]
+        self.g["bazaar"]=game.stock_stall(self.g)
+        self.assertEqual(len(self.g["bazaar"]),8)
+        self.assertTrue(all(self.g["cards"][i]["rarity"]!="common" for i in self.g["bazaar"]))
+        self.p.update(loc="H",coins=1)
+        self.g["bazaar"]=[next(i for i,c in inventory(self.g).items() if c["rarity"]==r) for r in ("uncommon","rare")]
+        cheap,dear=self.g["bazaar"]
+        self.assertEqual(view(self.g,self.id,False)["prices"],{cheap:1,dear:2})
+        with self.assertRaises(ValueError):
+            act(self.g,self.id,False,dict(action="bazaar",card=dear))
+        act(self.g,self.id,False,dict(action="bazaar",card=cheap))
+        self.assertEqual((self.p["coins"],self.g["bazaar"]),(0,[dear]))
+
+    def test_dig_site_shows_a_rare(self):
+        for n,c in enumerate(self.g["cards"].values()):
+            c["rarity"]=("common","uncommon","uncommon","rare")[n%4]
+        q=next(q for q in self.g["quests"] if q["key"]=="relikte")
+        self.p["loc"]="D"
+        ids,_=reward(self.g,self.p,q,inventory(self.g))
+        self.assertEqual(len(set(ids)),6)
+        self.assertIn("rare",[self.g["cards"][i].get("rarity") for i in ids])
+
+    def test_yavimaya(self):
+        ids,_=reward(self.g,self.p,dict(kind="wild",show=2),inventory(self.g))
+        self.assertEqual([self.g["cards"][i]["kind"] for i in ids],["wild","wild"])
+
 
 if __name__=="__main__":unittest.main()

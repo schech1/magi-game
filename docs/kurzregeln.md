@@ -1,25 +1,21 @@
-# Nebelpfad am Spieltisch
+# Funkenreise am Spieltisch
 
 ## 01   Beitreten
 
-Öffne http://192.168.1.249:8787 im gleichen LAN. Scanne den Raumcode oder gib die fünf Zeichen ein. Wähle einen Namen und eine Heimat. Bleibe im selben Browser.
+Scanne den QR-Code oder gib den Raumcode ein. Wähle Namen und Heimat. Bleibe im selben Browser.
 
 ## 02   Losziehen
 
-Alle handeln gleichzeitig. Tippe auf einen Ort. Zu Nachbarorten reist du kostenlos in 10 Sekunden, an jeden anderen Ort wandelst du für einen Funken in 2 Sekunden. Die fünf Hauptgebiete liegen auf einem Ring. Beim ersten Besuch eines Orts erhältst du einen Hinweis, höchstens sechs auf einmal.
+Alle spielen gleichzeitig. Tippe auf einen Ort. Zu Nachbarorten reist du kostenlos, an jeden anderen wandelst du für einen Funken. Jeder neue Ort bringt einen Hinweis, höchstens sechs passen ins Notizbuch.
 
 ## 03   Karten sammeln
 
-Wische im Dialog durch die Aufträge. Beginne mit dem Eid im Startgebiet. Er kostet 2 Funken und bringt bis zu fünf Karten. Mit einem Hinweis siehst du vorab für 60 Sekunden die konkreten Karten. Nach verbindlicher Annahme ist das Aufdecken kostenlos.
-
-Je Gebiet erhältst du für die ersten drei Biomquests 3, 2 und 1 Standardland zusätzlich. Mit genug Ländern sinkt die Folge auf 2, 1 und 0. Der Zähler startet in jeder Runde neu.
+Wische im Dialog durch die Quests. Jeden Ort kannst du einmal erkunden: ein Funken, drei Karten, dazu Länder. Liegengelassene Karten bringen einen Hinweis. Gerüchte im Nebel schaltest du mit Hinweisen oder Treasure frei.
 
 ## 04   Lücken schließen
 
-Tippe oben auf die Karten und wähle eine Rolle. Die App zeigt passende Orte. Am Schrein tauschst du Länder, am Basar Karten. Die Wildnis liefert einmalig ein Land und ein Artefakt.
+Ali aus Kairo verkauft im Basar bessere Karten für Treasure. Der Schwarzmarkt sucht gezielt nach Wunsch und Farbe. Am Schrein tauschst du Länder. Die Sphinx stellt drei kostenlose Fragen. Ohne Funken und mit zu wenigen Karten hilft Commodore Guff im Basar.
 
 ## 05   Duell spielen
 
-Kündigt die Spielleitung den Endspurt an, bleiben nur noch wenige Minuten. Melde dich im Menü oben rechts bereit. Die Spielleitung wechselt zum Deckbau und gibt Karten aus. Baut in Runde 1 mit mindestens 30 Karten, in Runde 2 mit 40, danach mit 60. Im Demomodus könnt ihr die Duelle mit vorhandenen Decks testen.
-
-Eine Seite meldet den Sieger oder ein Remis. Die Gegenseite bestätigt mit derselben Auswahl. Ein Sieg zählt 3 Punkte, ein Remis 1. Nach der letzten Runde entscheidet bei Bedarf ein Best-of-One.
+Beim Endspurt bleiben nur noch wenige Minuten. Schlage dein Lager auf, wenn du fertig bist. Baue danach dein Deck: 30 Karten in Runde 1, 40 in Runde 2, danach 60. Eine Seite meldet das Ergebnis, die andere bestätigt. Sieg 3 Punkte, Remis 1.

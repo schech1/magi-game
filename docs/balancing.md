@@ -1,7 +1,26 @@
-# Balancing des ersten Tests
+# Balancing
 
-Standard sind 16, 12 und 16 Funken. Wege zu Nachbarorten kosten nichts, Weltenwandeln einen Funken. Der Sprung von 40 auf 60 Karten verlangt bei 17 bzw. 24 Ländern 13 zusätzliche Nichtländer. Bei 16 Funken reichen fünf volle Angebote unter starken Ley-Linien, die Wege sind frei. Bei schwachen Linien oder unpassenden Farben kann die Menge fehlen.
+Alle Werte sind Startwerte und müssen am Tisch erprobt werden.
 
-Eine starke erste Route sind vier verschiedene Eide für 8 Funken plus Weltenwandeln. Damit erhält man bei vollem Bestand 20 Nichtländer und 12 Standardländer. Ein streng einfarbiger Start im selben Biom ist wegen der begrenzten Länder riskant. Ausweichen und am Schrein tauschen. Testet auch, ob vier Eide zu oft die beste Entscheidung sind.
+| Runde | Deckminimum | Funken | Gilde füllt auf |
+|---|---|---|---|
+| 1 | 30 | 16 | 34 |
+| 2 | 40 | 12 | 44 |
+| ab 3 | 60 | 16 | 64 |
 
-Beim Test je Phase verfügbare, tatsächlich spielbare und ausgehändigte Karten, Zeit für die Ausgabe und fehlende Rollen getrennt erfassen. Die Abenteurergilde ergänzt bis zu vier günstige Kreaturen je Eingriff aus dem verfügbaren regulären Bestand. Bei knappem Vorrat besteht keine Deckgarantie. Es gibt noch keinen physisch abgesonderten Reservepool.
+## Was eine Reise einbringt
+
+Wege sind frei, Funken fließen in Quests und Weltenwandeln. In der ersten Reise bringt „Erkunde …“ in allen fünf Regionen 15 Karten, 15 Standardländer und 5 Treasure für 5 Funken. Auf dem Ring ist jede Region zu Fuß erreichbar. Es bleiben 11 Funken für günstige Quests (1 Funke, 2 Karten), Expeditionen (2 Funken, 3 Karten) und Koilos. „Erkunde …“ gibt es nur einmal pro Spieler und Region, spätere Reisen brauchen also mehr aus den anderen Quests.
+
+Seit „Erkunde …“ an allen elf Orten möglich ist, sind in der ersten Reise 33 Karten, 30 Standardländer, eine Archaeological Dig und 11 Treasure für 11 Funken erreichbar. Damit lohnt sich Erkunden dort mehr als jede andere Quest.
+
+## Worauf beim Test achten
+
+- Bleiben in Runde 1 noch Gründe für andere Quests als Erkunden?
+- Reichen die Länder? Die Gilde zählt sie mit, gibt aber selbst keine aus. Ein volles Kartenkonto kann trotzdem zu wenig Mana haben. Das geplante Länder-Karussell soll das auffangen.
+- Runde 3 verlangt 20 Karten mehr als Runde 2. Tragen sie farblich?
+- Lohnt es sich, Karten liegen zu lassen? Ein Hinweis pro Quest ist der Gegenwert.
+- Ist die Gilde zu bequem? Sie kostet nichts, wenn man vorher alles ausgibt.
+- Die Expeditionen kosten 2 Hinweise zum Freischalten. Mit 2 Hinweisen am Start ist die erste sofort bezahlbar.
+
+Die Werte stehen in `game.py` (`TRAVEL`, `WARP`, `MARKET_COINS`, `MARKET_HINTS`, `MARKET_SHOW`, `DECK_MIN`, `GUILD_SPARE`, `PRIZES`), `world.py` (`CLUE_CAP`, `default_quests`) und `sphinx.py` (`ASK`). Funken, Runden und Endspurt stellt die Spielleitung in der Lobby ein.
