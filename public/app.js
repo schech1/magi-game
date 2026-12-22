@@ -755,7 +755,7 @@ document.addEventListener("click", async (ev) => {
     a === "next" &&
     g.stage === "Reise" &&
     !confirm(
-      "Die Reise endet jetzt für alle. Wer noch eine Belohnung offen hat, bekommt sie automatisch. Weiter zum Deckbau?",
+      "Die Reise endet jetzt für alle. Wer noch eine Belohnung offen hat, bekommt sie automatisch. Weiter zum Zeitstrudel?",
     )
   )
     return;
@@ -824,9 +824,11 @@ document.addEventListener("click", async (ev) => {
 });
 if (room) rpc("state");
 else startMenu();
+let beat = 0;
 setInterval(() => {
-  if (room && !document.hidden) rpc("state", {}, true);
-}, 1800);
+  // The whirl of time needs quicker news than a journey.
+  if (room && !document.hidden && (++beat % 3 === 0 || (g?.stage === "Karussell" && beat % 2))) rpc("state", {}, true);
+}, 600);
 setInterval(timer, 1000);
 if ("serviceWorker" in navigator && isSecureContext)
   navigator.serviceWorker.register("/sw.js");

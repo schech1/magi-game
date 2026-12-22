@@ -164,6 +164,20 @@ const pixels = {
     ".ga..........",
     "yg...........",
   ],
+  pick: [
+    "...kkkkkk....",
+    ".kkmmmmmmkk..",
+    "kmmMkkkkmMmk.",
+    "kMk....kkaMmk",
+    "k......kaakMk",
+    "......kaak.kk",
+    ".....kaak...k",
+    "....kaak.....",
+    "...kaak......",
+    "..kaak.......",
+    ".kaak........",
+    ".kkk.........",
+  ],
 };
 // More colours for the figures in cast.js.
 const tints = {};
@@ -222,6 +236,9 @@ function chime(kind) {
     join: [261, 392, 523],
     next: [293, 440, 587],
     move: [196, 293],
+    dig: [98],
+    recall: [523, 784, 1047, 1568],
+    peace: [392, 494, 587, 784],
     create: [196, 247, 293, 392],
   }[kind] || [392];
   melody.forEach((frequency, i) => {

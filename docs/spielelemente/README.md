@@ -12,6 +12,7 @@
 - [Händler und Schwarzmarkt](haendler.md)
 - [Handel und Petschaften](handel.md)
 - [Rätselsphinx](sphinx.md)
+- [Diamanten: Mangara und Tocasia](diamanten.md)
 - [Arena](arena.md)
 - [Swiss und Finale](swiss.md)
 - [Verlauf einer Kampagne](fortschritt.md)

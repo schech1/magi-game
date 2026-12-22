@@ -36,7 +36,9 @@ if __name__=="__main__":
     assert all(v["p"]["ap"]==15 for v in views)
     print("Eight players claim in parallel, distinct copies, no lost sparks")
     for n in range(3):
-        api(0,"next",stage="Reise")
+        whirl=api(0,"next",stage="Reise")
+        assert whirl["stage"]=="Karussell" and len(whirl["carousel"]["groups"][0]["items"])==9
+        assert api(0,"next",stage="Karussell")["stage"]=="Deckbau"
         state=api(0,"next",stage="Deckbau")
         matches=[m for m in state["games"] if not m["winner"]]
         assert len(matches)==4

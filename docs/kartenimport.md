@@ -24,7 +24,7 @@ Zu jeder Karte werden Scryfall-Daten gespeichert: exakter Druck, Oracle-Text, Ty
 |---|---|
 | normal | Quests, Basar, Händler, Schwarzmarkt, Geschenke der Sphinx |
 | guild | nur bei Commodore Guff |
-| carousel | für das geplante Länder-Karussell reserviert |
+| carousel | nur in Teferis Zeitstrudel |
 | quest | feste Belohnung einer Quest, Preis der Sphinx |
 | wild | Länder und Artefakte in Yavimaya |
 | legend | feste Belohnung, einmal am Tisch |
@@ -44,7 +44,7 @@ Sonderdrucke, die Scryfall als „special“ führt (Time Spiral), bekommen beim
 
 ## Platzhalter
 
-`placeholders.json` enthält eine Gildenkarte pro Farbe, Sphinx's Revelation (Ravnica Remastered, Nr. 383, zwei Stück) und Archaeological Dig (Invasion, Nr. 320, acht Stück). Sobald eine Archaeological Dig im Bestand ist, zählen nur noch die importierten. Importiere sie als Art `quest`, damit sie nicht in normalen Quests auftaucht. Platzhalter der Gilde entfallen, sobald echte Gildenkarten importiert sind. Die Datei entsteht mit `py tools/placeholders.py`. Alle Karten des Projekts sollen den alten Kartenrahmen haben.
+`placeholders.json` enthält eine Gildenkarte pro Farbe, Sphinx's Revelation (Ravnica Remastered, Nr. 383, zwei Stück) und Archaeological Dig (Invasion, Nr. 320, acht Stück). Dazu kommen die fünf Diamanten aus Mirage (je zwei) und elf schwächere Länder für den Zeitstrudel (je zwei, bei Bedarf mehr). Sind Länder der Art `carousel` importiert, werden nur diese verwendet. Diamanten importierst du als Art `quest`. Sobald eine Archaeological Dig im Bestand ist, zählen nur noch die importierten. Importiere sie als Art `quest`, damit sie nicht in normalen Quests auftaucht. Platzhalter der Gilde entfallen, sobald echte Gildenkarten importiert sind. Die Datei entsteht mit `py tools/placeholders.py`. Alle Karten des Projekts sollen den alten Kartenrahmen haben.
 
 ## Import im Browser
 

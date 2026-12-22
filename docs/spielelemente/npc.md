@@ -5,6 +5,8 @@
 - **Die Wetterlicht:** nimmt dich einmal pro Reise kostenlos an jeden Ort mit.
 - **Ali aus Kairo:** verkauft im Basar, siehe [Händler](haendler.md).
 - **Commodore Guff:** leitet die [Abenteurergilde](gilde.md) im Basar.
+- **Mangara und Tocasia:** geben [Diamanten](diamanten.md).
+- **Teferi:** wirkt nach jeder Reise den [Zeitstrudel](laender.md).
 - **Die Sphinx:** wacht im [Visitarium](sphinx.md).
 
 Hast du keinen Hinweis und kannst sonst nichts von ihnen bekommen, geben Händler, Wetterlicht und Guff dir je einmal pro Reise einen Hinweis.

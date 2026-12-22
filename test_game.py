@@ -825,9 +825,9 @@ class Specials(unittest.TestCase):
                 if loc=="D":
                     self.assertTrue("Artefakt" in c["tags"] or "Artifact" in c["type"])
             act(self.g,self.id,False,dict(action="pick",id=o["id"],ids=o["ids"]))
-            koilos=loc=="X"
+            dig=loc=="D"
             self.assertEqual((len(self.p["cards"]),sum(self.p["lands"].values()),self.p["coins"]),
-                             (before[0]+3+int(koilos),before[1]+(0 if koilos else 3),before[2]+1))
+                             (before[0]+3+int(dig),before[1],before[2]+1))
             with self.assertRaises(ValueError):
                 act(self.g,self.id,False,dict(action="take",key="erkunde"+loc))
         digs=[i for i in self.p["cards"] if self.g["cards"][i]["name"]=="Archaeological Dig"]
@@ -867,6 +867,225 @@ class Specials(unittest.TestCase):
     def test_yavimaya(self):
         ids,_=reward(self.g,self.p,dict(kind="wild",show=2),inventory(self.g))
         self.assertEqual([self.g["cards"][i]["kind"] for i in ids],["wild","wild"])
+
+
+class Relics(unittest.TestCase):
+    """Mangara's peace, Tocasia's dig and the places that turn grey."""
+    def setUp(self):
+        game.TRAVEL=game.WARP=0
+        random.seed(3)
+        self.g=new(binder=demo())
+        self.ids=[join(self.g,dict(name=n,loc="G")) for n in "ABC"]
+        start(self.g)
+        self.ps=[self.g["players"][i] for i in self.ids]
+
+    def do(self,action,n=0,**data):
+        return act(self.g,self.ids[n],False,dict(action=action,**data))
+
+    def card(self,p,color):
+        i=next(i for i,c in inventory(self.g).items() if c["kind"]=="normal" and c["color"]==color and "Land" not in c["tags"])
+        game.gain(self.g,p,[i])
+        return i
+
+    def test_mangara(self):
+        g,(a,b,_)=self.g,self.ps
+        red,blue=self.card(a,"R"),self.card(a,"U")
+        self.assertNotIn("mangara",view(g,self.ids[0],False))
+        a.update(ap=20,hints=3)
+        for key in ("erkundeG","streifG","expeditionG"):
+            if key=="expeditionG":
+                a["unlocked"].append(key)
+            self.do("take",key=key)
+            o=a["offer"]
+            self.do("pick",id=o["id"],ids=o["ids"][:o["take"]])
+        v=view(g,self.ids[0],False)["mangara"]
+        self.assertEqual(set(v["wants"]),{"R","W"})
+        self.assertIn(red,v["cards"])
+        with self.assertRaises(ValueError):
+            self.do("peace",card=blue)
+        self.do("peace",card=red)
+        o=a["offer"]
+        self.assertNotIn(red,a["cards"])
+        with self.assertRaises(ValueError):
+            self.do("pick",id=o["id"],ids=[])                # the diamond cannot be left behind
+        self.do("pick",id=o["id"],ids=o["ids"])
+        gem=g["cards"][o["ids"][0]]
+        self.assertEqual((gem["name"],gem["color"],game.special_card(gem)),("Moss Diamond","G",True))
+        # Gone for everybody else, and one planeswalker never gets two of them.
+        b["deeds"]=list(a["deeds"])
+        self.assertNotIn("mangara",view(g,self.ids[1],False))
+        a["deeds"]+=["erkundeR","streifR","expeditionR"]
+        a["loc"]="R"
+        self.assertNotIn("mangara",view(g,self.ids[0],False))
+        q=next(q for q in game.sphinx.about_players(g,self.ids[1]) if q["key"]=="besitzMoss Diamond")
+        self.assertEqual((q["q"],q["right"]),("Wer besitzt „Moosdiamant“?",[self.ids[0]]))
+
+    def test_dig(self):
+        g,(a,b,c)=self.g,self.ps
+        with self.assertRaises(ValueError):
+            self.do("dig",tile=0)
+        self.assertEqual(len(g["dig"]["bag"]),9)
+        for p in self.ps:
+            p.update(loc="D",hints=0)
+        tile=0
+        for n,p in enumerate(self.ps):
+            for _ in range(3):
+                self.do("dig",n,tile=tile)
+                if p["offer"]:
+                    self.do("pick",n,id=p["offer"]["id"],ids=p["offer"]["ids"])
+                with self.assertRaises(ValueError):
+                    self.do("dig",(n+1)%3,tile=tile)         # one tile, one find
+                tile+=1
+            with self.assertRaises(ValueError):
+                self.do("dig",n,tile=20)
+        self.assertEqual(len(g["dug"]),2)                      # everything buried for three players was found
+        self.assertEqual(len(set(g["dug"].values())),2)
+        v=view(g,self.ids[0],False)["dig"]
+        self.assertEqual((v["left"],sum(x is not None for x in v["field"])),(0,9))
+        self.assertNotIn("bag",json.dumps(view(g,self.ids[0],False)["dig"]))
+
+    def test_dig_whole_campaign(self):
+        for count in (1,2,4,8):
+            g=new(binder=demo())
+            ids=[join(g,dict(name=str(i),loc="G")) for i in range(count)]
+            for r in (1,2,3):
+                g["round"]=r
+                start(g)
+                for n,i in enumerate(ids):
+                    for k in range(3):
+                        game.relics.dig(g,i,dict_player(g,i),n*3+k)
+                        g["players"][i]["offer"]=None
+            owners=list(g["dug"].values())
+            self.assertEqual(len(owners),len(set(owners)))
+            # Now and then a diamond stays buried because its finder already owned one.
+            self.assertTrue(min(5,count)-1<=len(owners)<=min(5,count) and owners)
+
+    def test_grey_places(self):
+        g,(a,_,_)=self.g,self.ps
+        a.update(ap=0)
+        self.assertEqual(set(view(g,self.ids[0],False)["alive"]),{"H","V","D","A"})   # the merchant is in the bazaar
+        a["sphinx"]["asked"]=3
+        a["digs"]=3
+        a["flags"].append("arena")
+        a["lands"]["G"]=2
+        self.assertEqual(set(view(g,self.ids[0],False)["alive"]),set("HWUBR"))
+        self.card(a,"R")
+        self.assertIn("X",view(g,self.ids[0],False)["alive"])
+
+    def test_older_room(self):
+        g=self.g
+        del g["places"]["D"],g["paths"]["D"],g["dig"],g["layout"],g["dug"],g["peace"]
+        g["quests"]=[q for q in g["quests"] if q["loc"]!="D"]
+        for q in g["quests"]:
+            if q["key"]=="erkundeH":
+                q["lands"]="WUBRG"
+        for p in self.ps:
+            del p["deeds"],p["digs"]
+        self.assertTrue(upgrade(g))
+        self.assertFalse(upgrade(g))
+        self.assertEqual({q["key"] for q in g["quests"] if q["loc"]=="D"},{"erkundeD","relikte"})
+        self.assertEqual(next(q for q in g["quests"] if q["key"]=="erkundeH")["lands"],"")
+        self.assertIn("D",routes(g,"H"))
+        view(g,self.ids[0],False)
+
+def dict_player(g,i):
+    g["players"][i]["loc"]="D"
+    return g["players"][i]
+
+class Whirl(unittest.TestCase):
+    """Teferi's whirl of time."""
+    def table(self,lands,real=False):
+        random.seed(5)
+        self.now=time.time()
+        g=self.g=new(binder=demo())
+        self.ids=[join(g,dict(name=str(i),loc="G")) for i in range(len(lands))]
+        if real:
+            for i,c in list(g["cards"].items())[:12]:
+                c.update(kind="carousel",name="Land "+i,tags=["Land"])
+        start(g)
+        for i,n in zip(self.ids,lands):
+            g["players"][i]["lands"]["G"]=n
+        close_travel(g)
+        return g
+
+    def later(self,g,seconds):
+        """Move the clock of the running whirl forward."""
+        for x in g["carousel"]["groups"]:
+            x["at"]=[t-seconds for t in x["at"]]
+            x["done"]=x["done"] and x["done"]-seconds
+
+    def lands(self,i):
+        return game.carousel.owned(self.g,self.g["players"][i])
+
+    def test_order_and_choice(self):
+        g=self.table([5,1,3,9])
+        self.assertEqual(g["stage"],"Karussell")
+        group=g["carousel"]["groups"][0]
+        self.assertEqual(group["waves"],[[self.ids[1],self.ids[2]],[self.ids[0],self.ids[3]]])
+        self.assertEqual(len(group["items"]),5)
+        kinds=[x["id"].startswith("land-") for x in group["items"]]
+        self.assertEqual((sum(kinds),len(kinds)-sum(kinds)),(3,2))
+        self.assertFalse(set(x["id"] for x in group["items"]) & set(inventory(g)))
+        first=group["items"][0]["id"]
+        with self.assertRaises(ValueError):
+            act(g,self.ids[1],False,dict(action="recall",card=first))    # still looking
+        self.later(g,6)
+        with self.assertRaises(ValueError):
+            act(g,self.ids[0],False,dict(action="recall",card=first))    # second pair
+        act(g,self.ids[1],False,dict(action="recall",card=first))
+        with self.assertRaises(ValueError):
+            act(g,self.ids[2],False,dict(action="recall",card=first))    # taken
+        with self.assertRaises(ValueError):
+            act(g,self.ids[1],False,dict(action="recall",card=group["items"][1]["id"]))
+        self.assertEqual(self.lands(self.ids[1]),2)
+        act(g,self.ids[2],False,dict(action="recall",card=group["items"][1]["id"]))
+        self.assertLessEqual(group["at"][1],time.time())                 # nobody waits longer than necessary
+
+    def test_time_runs_out(self):
+        g=self.table([5,1,3,9,9])
+        self.assertFalse(tick(g))
+        self.later(g,60)
+        self.assertTrue(tick(g))
+        self.assertEqual([self.lands(i) for i in self.ids],[6,2,4,10,10])
+        self.later(g,5)
+        self.assertTrue(tick(g))
+        weak,better=g["carousel"]["groups"]
+        self.assertEqual((weak["waves"],len(weak["items"])),([[self.ids[1]]],2))
+        self.assertTrue(all(g["cards"][x["id"]]["kind"]=="carousel" for x in weak["items"]))
+        self.assertEqual(len(better["items"]),5)
+        self.assertTrue(all("Land" not in g["cards"][x["id"]]["tags"] for x in better["items"]))
+        self.assertEqual(len(view(g,self.ids[0],False)["carousel"]["groups"]),1)
+        self.assertEqual(len(view(g,None,True)["carousel"]["groups"]),2)
+        for _ in range(2):
+            self.later(g,60)
+            tick(g)
+        self.assertEqual((g["stage"],g["carousel"]),("Deckbau",None))
+        self.assertEqual(self.lands(self.ids[1]),3)
+
+    def test_nobody_behind(self):
+        g=self.table([2,2,2])
+        self.later(g,60)
+        tick(g)
+        self.later(g,5)
+        tick(g)
+        self.assertEqual(g["stage"],"Deckbau")
+
+    def test_game_master_moves_on(self):
+        for count in range(1,9):
+            g=self.table(list(range(count)))
+            act(g,None,True,dict(action="next",stage="Karussell"))
+            self.assertEqual(g["stage"],"Deckbau")
+            self.assertTrue(all(self.lands(i)>n for n,i in enumerate(self.ids)))
+            owned=[x for p in g["players"].values() for x in p["cards"]]
+            self.assertEqual(len(owned),len(set(owned)))
+
+    def test_real_lands_replace_placeholders(self):
+        g=self.table([1,2,3,4],real=True)
+        self.assertFalse(any(c.get("placeholder") for c in g["cards"].values()))
+
+    def test_warning(self):
+        g=self.table([1,30])
+        self.assertEqual([view(g,i,False)["landstock"]["low"] for i in self.ids],[True,False])
 
 
 if __name__=="__main__":unittest.main()

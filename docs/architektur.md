@@ -8,6 +8,8 @@ Die installierte Version nutzt die auf dem LAN-Host vorhandene Python-Standardbi
 | game.py | Phasen, Rechte, Quests, Gerüchte, Schwarzmarkt, Gilde, Handel | act, explore, special, view |
 | world.py | Orte, Ring der Regionen, Rollen, Standardquests und Ziehungen | inventory, reward, ley, routes |
 | cards.py | Kartendatenbank cards.sqlite3: Import, Scryfall-Daten, Rollen, Bilder | import, collection |
+| relics.py | Mangara, Tocasias Ausgrabung, graue Orte | peace, dig, prepare, alive |
+| carousel.py | Teferis Zeitstrudel | begin, pick, tick, show |
 | sphinx.py | Fragen der Rätselsphinx und ihre richtigen Antworten | ask, about_players, about_cards |
 | placeholders.json | Platzhalter der Gilde und Preis der Sphinx | game.placeholders |
 | tournament.py | Paarung, Punkte, Finale und Ergebnis | draw, standings, advance |

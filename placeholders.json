@@ -135,5 +135,313 @@
     "Farbfixing"
    ]
   }
- }
+ },
+ "diamonds": {
+  "W": {
+   "name": "Marble Diamond",
+   "name_de": "Schneediamant",
+   "color": "W",
+   "kind": "quest",
+   "mana": 2,
+   "type": "Artifact",
+   "rarity": "uncommon",
+   "foil": false,
+   "set": "MIR",
+   "number": "310",
+   "img": "https://cards.scryfall.io/normal/front/4/7/4731eb16-3088-4d4d-80a4-7e39d00c1a87.jpg?1783947040",
+   "pocket": "Questkarten",
+   "special": true,
+   "tags": [
+    "Artefakt",
+    "Ramp"
+   ]
+  },
+  "U": {
+   "name": "Sky Diamond",
+   "name_de": "Himmelsdiamant",
+   "color": "U",
+   "kind": "quest",
+   "mana": 2,
+   "type": "Artifact",
+   "rarity": "uncommon",
+   "foil": false,
+   "set": "MIR",
+   "number": "319",
+   "img": "https://cards.scryfall.io/normal/front/8/9/8959aef9-77bb-45a3-939e-324bd59aec89.jpg?1783947037",
+   "pocket": "Questkarten",
+   "special": true,
+   "tags": [
+    "Artefakt",
+    "Ramp"
+   ]
+  },
+  "B": {
+   "name": "Charcoal Diamond",
+   "name_de": "Nachtdiamant",
+   "color": "B",
+   "kind": "quest",
+   "mana": 2,
+   "type": "Artifact",
+   "rarity": "uncommon",
+   "foil": false,
+   "set": "MIR",
+   "number": "296",
+   "img": "https://cards.scryfall.io/normal/front/2/a/2a81b3f1-babc-4bd7-8b87-754c8389ae85.jpg?1783947044",
+   "pocket": "Questkarten",
+   "special": true,
+   "tags": [
+    "Artefakt",
+    "Ramp"
+   ]
+  },
+  "R": {
+   "name": "Fire Diamond",
+   "name_de": "Purpurdiamant",
+   "color": "R",
+   "kind": "quest",
+   "mana": 2,
+   "type": "Artifact",
+   "rarity": "uncommon",
+   "foil": false,
+   "set": "MIR",
+   "number": "302",
+   "img": "https://cards.scryfall.io/normal/front/b/c/bcca5bbe-df01-45ea-a6ac-4e3d1cf237c8.jpg?1783947042",
+   "pocket": "Questkarten",
+   "special": true,
+   "tags": [
+    "Artefakt",
+    "Ramp"
+   ]
+  },
+  "G": {
+   "name": "Moss Diamond",
+   "name_de": "Moosdiamant",
+   "color": "G",
+   "kind": "quest",
+   "mana": 2,
+   "type": "Artifact",
+   "rarity": "uncommon",
+   "foil": false,
+   "set": "MIR",
+   "number": "312",
+   "img": "https://cards.scryfall.io/normal/front/8/7/87cea56a-b64f-452a-8e4b-40363aabb452.jpg?1783947039",
+   "pocket": "Questkarten",
+   "special": true,
+   "tags": [
+    "Artefakt",
+    "Ramp"
+   ]
+  }
+ },
+ "carousel": [
+  {
+   "name": "An-Havva Township",
+   "name_de": "An-Havva",
+   "color": "WRG",
+   "kind": "carousel",
+   "mana": 0,
+   "type": "Land",
+   "rarity": "uncommon",
+   "foil": false,
+   "set": "HML",
+   "number": "111",
+   "img": "https://cards.scryfall.io/normal/front/9/a/9afac347-4316-43e2-848b-e474ed563af6.jpg?1783947273",
+   "pocket": "Platzhalter",
+   "special": false,
+   "tags": [
+    "Land",
+    "Farbfixing"
+   ]
+  },
+  {
+   "name": "Aysen Abbey",
+   "name_de": "Die Abtei von Aysen",
+   "color": "WUG",
+   "kind": "carousel",
+   "mana": 0,
+   "type": "Land",
+   "rarity": "uncommon",
+   "foil": false,
+   "set": "HML",
+   "number": "112",
+   "img": "https://cards.scryfall.io/normal/front/2/a/2a2e669b-61b2-4729-b636-094796fb1d93.jpg?1783947274",
+   "pocket": "Platzhalter",
+   "special": false,
+   "tags": [
+    "Land",
+    "Farbfixing"
+   ]
+  },
+  {
+   "name": "Castle Sengir",
+   "name_de": "Schloß Sengir",
+   "color": "UBR",
+   "kind": "carousel",
+   "mana": 0,
+   "type": "Land",
+   "rarity": "uncommon",
+   "foil": false,
+   "set": "HML",
+   "number": "113",
+   "img": "https://cards.scryfall.io/normal/front/1/6/16bfba30-4075-4bd6-9e4b-3a37641d43ce.jpg?1783947273",
+   "pocket": "Platzhalter",
+   "special": false,
+   "tags": [
+    "Land",
+    "Farbfixing"
+   ]
+  },
+  {
+   "name": "Koskun Keep",
+   "name_de": "Koskunfestung",
+   "color": "BRG",
+   "kind": "carousel",
+   "mana": 0,
+   "type": "Land",
+   "rarity": "uncommon",
+   "foil": false,
+   "set": "HML",
+   "number": "114",
+   "img": "https://cards.scryfall.io/normal/front/3/9/395fe900-ed19-438e-a658-ed7cf85818e5.jpg?1783947273",
+   "pocket": "Platzhalter",
+   "special": false,
+   "tags": [
+    "Land",
+    "Farbfixing"
+   ]
+  },
+  {
+   "name": "Wizards' School",
+   "name_de": "Zauberschule",
+   "color": "WUB",
+   "kind": "carousel",
+   "mana": 0,
+   "type": "Land",
+   "rarity": "uncommon",
+   "foil": false,
+   "set": "HML",
+   "number": "115",
+   "img": "https://cards.scryfall.io/normal/front/c/d/cd736532-8e98-4f4a-b48f-a66c57efcbfd.jpg?1783947272",
+   "pocket": "Platzhalter",
+   "special": false,
+   "tags": [
+    "Land",
+    "Farbfixing"
+   ]
+  },
+  {
+   "name": "Cinder Marsh",
+   "name_de": "Aschenmoor",
+   "color": "BR",
+   "kind": "carousel",
+   "mana": 0,
+   "type": "Land",
+   "rarity": "uncommon",
+   "foil": false,
+   "set": "BRB",
+   "number": "13",
+   "img": "https://cards.scryfall.io/normal/front/2/c/2c85f028-01af-4a82-89dc-0792ce43a4d6.jpg?1783945895",
+   "pocket": "Platzhalter",
+   "special": false,
+   "tags": [
+    "Land",
+    "Farbfixing"
+   ]
+  },
+  {
+   "name": "Mogg Hollows",
+   "name_de": "Mogghöhlen",
+   "color": "RG",
+   "kind": "carousel",
+   "mana": 0,
+   "type": "Land",
+   "rarity": "uncommon",
+   "foil": false,
+   "set": "BRB",
+   "number": "45",
+   "img": "https://cards.scryfall.io/normal/front/7/f/7f37fd84-257d-4339-b1e1-1726dc66aaee.jpg?1783945885",
+   "pocket": "Platzhalter",
+   "special": false,
+   "tags": [
+    "Land",
+    "Farbfixing"
+   ]
+  },
+  {
+   "name": "Rootwater Depths",
+   "name_de": "Untiefen des Wurzelwassers",
+   "color": "UB",
+   "kind": "carousel",
+   "mana": 0,
+   "type": "Land",
+   "rarity": "uncommon",
+   "foil": false,
+   "set": "TMP",
+   "number": "323",
+   "img": "https://cards.scryfall.io/normal/front/4/d/4d4bcbef-66bf-4625-82d5-a01c39d3d78e.jpg?1783946597",
+   "pocket": "Platzhalter",
+   "special": false,
+   "tags": [
+    "Land",
+    "Farbfixing"
+   ]
+  },
+  {
+   "name": "Thalakos Lowlands",
+   "name_de": "Tiefland von Thalakos",
+   "color": "WU",
+   "kind": "carousel",
+   "mana": 0,
+   "type": "Land",
+   "rarity": "uncommon",
+   "foil": false,
+   "set": "BRB",
+   "number": "88",
+   "img": "https://cards.scryfall.io/normal/front/0/0/00536ba7-1865-4895-8314-da8949d261c9.jpg?1783945874",
+   "pocket": "Platzhalter",
+   "special": false,
+   "tags": [
+    "Land",
+    "Farbfixing"
+   ]
+  },
+  {
+   "name": "Vec Townships",
+   "name_de": "Vec-Siedlung",
+   "color": "WG",
+   "kind": "carousel",
+   "mana": 0,
+   "type": "Land",
+   "rarity": "uncommon",
+   "foil": false,
+   "set": "BRB",
+   "number": "93",
+   "img": "https://cards.scryfall.io/normal/front/8/b/8b4fbb5f-3fa8-41e2-8035-4f0f3ae078e4.jpg?1783945872",
+   "pocket": "Platzhalter",
+   "special": false,
+   "tags": [
+    "Land",
+    "Farbfixing"
+   ]
+  },
+  {
+   "name": "School of the Unseen",
+   "name_de": "Schule der Unsichtbaren",
+   "color": "",
+   "kind": "carousel",
+   "mana": 0,
+   "type": "Land",
+   "rarity": "uncommon",
+   "foil": false,
+   "set": "ALL",
+   "number": "141",
+   "img": "https://cards.scryfall.io/normal/front/1/4/1438606d-556d-4b96-9662-fcac051af045.jpg?1783947156",
+   "pocket": "Platzhalter",
+   "special": false,
+   "tags": [
+    "Land",
+    "Farbfixing"
+   ]
+  }
+ ]
 }

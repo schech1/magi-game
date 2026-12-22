@@ -22,7 +22,7 @@ Manche Quests sind verborgen. Fehlt euch nur noch wenig zum Preis, taucht vor Or
 
 ## 04   Länder
 
-Jeden Ort könnt ihr einmal im Spiel erkunden: 1 Funken für drei Karten, drei Standardländer und 1 Treasure. In den Höhlen von Koilos findet ihr statt der Länder eine Archaeological Dig.
+Jeden Ort könnt ihr einmal im Spiel erkunden: 1 Funken für drei Karten und 1 Treasure. In den fünf Farbregionen kommen drei Standardländer dazu, an Tocasia's Dig Site eine Archaeological Dig.
 
 Quests in einer Farbregion bringen je Reise zusätzlich 3, dann 2, dann 1 Standardland der Region. Am Schrein einer Region tauscht ihr eigene Standardländer kostenlos gegen das Land der Region.
 
@@ -34,13 +34,17 @@ Die Sphinx im Visitarium stellt pro Reise drei kostenlose Fragen. 1 richtige Ant
 
 Commodore Guff leitet die Abenteurergilde im Basar. Einmal pro Reise füllt er eure Bibliothek auf, wenn ihr keine Funken mehr habt und unter Deckminimum + 4 Karten liegt. Dafür gebt ihr alle Treasure und Hinweise, sonst ein zufälliges Artefakt, sonst nichts.
 
+Habt ihr in einer Farbregion alle drei Quests je einmal abgeschlossen, erscheint Mangara. Für eine Karte aus einer Nachbarregion gibt er euch den Diamanten der Region, jeden nur einmal. Tocasia lässt euch an ihrer Dig Site pro Reise dreimal kostenlos graben: Tippt ein Feld an, bis es aufbricht. Auch dort liegen fünf Diamanten.
+
 Getauscht wird gemeinsam im Basar. Tragen beide ein Petschaft, geht es auch aus der Ferne. In der Arena sind freiwillige Duelle möglich, sie zählen nicht für die Rangliste.
 
-## 06   Endspurt und Deckbau
+## 06   Endspurt, Zeitstrudel und Deckbau
 
 Eine Reise hat kein Zeitlimit, bis die Spielleitung den Endspurt startet. Dann heißt es „Das Jahr neigt sich dem Ende zu“ und die Uhr läuft. Wer mit übrigen Funken früh lagert, beginnt die nächste Reise mit einem Funken mehr und das erste Duell mit einer Karte mehr auf der Hand.
 
-Danach gibt die Spielleitung die Karten aus. Euer Deck braucht in Runde 1 mindestens 30, in Runde 2 mindestens 40, danach 60 Karten, Länder eingeschlossen.
+Danach wirkt Teferi einen Zeitstrudel. Jeder wählt eine Erinnerung, meist ein Land. Wer die wenigsten Länder hat, wählt zuerst. Wer dann immer noch die wenigsten hat, bekommt ein weiteres schwächeres Land, die anderen eine bessere Karte.
+
+Anschließend gibt die Spielleitung die Karten aus. Euer Deck braucht in Runde 1 mindestens 30, in Runde 2 mindestens 40, danach 60 Karten, Länder eingeschlossen.
 
 ## 07   Duelle und Finale
 

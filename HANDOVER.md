@@ -21,7 +21,12 @@ Stand 22. Dezember 2026. Gearbeitet wird auf `master` in [schech1/magi-game](htt
 - Rarität: `rarity` an der Quest ist `common` (Commons plus eine Uncommon), `uncommon` (alles Seltenere plus eine Common) oder leer (`world.reward`). Eigene Raritäten: Spalte `rarity_override`, gesetzt mit `py cards.py rarity`.
 - Besondere Karten: Spalte `special` in cards.sqlite3, gesetzt mit `py cards.py special`. Sie glitzern und sind vor Gilde und Koilos geschützt (`game.special_card`). Welche Karten es sind, nennt der Nutzer noch.
 - Die speziellen Quests erarbeitet der Nutzer noch.
-- Erkunden gibt es an allen elf Orten, einmal pro Spieler im ganzen Spiel. Die Felder `area` (Farben der Karten), `lands` (Farben der drei Standardländer), `gift` (Archaeological Dig in Koilos, `game.find_gift`) und `rare` (garantierte Rares) stehen an der Quest, nicht im Editor.
+- Erkunden gibt es an allen elf Orten, einmal pro Spieler im ganzen Spiel. Die Felder `area` (Farben der Karten), `lands` (Farben von drei Standardländern, derzeit nirgends gesetzt), `gift` (Archaeological Dig an der Dig Site, `game.find_gift`) und `rare` (garantierte Rares) stehen an der Quest, nicht im Editor.
+- Diamanten (`relics.py`): `g["peace"]` und `g["dug"]` merken, wer welchen von Mangara bzw. aus der Ausgrabung hat. `p["deeds"]` sammelt abgeschlossene Quests. Die sechs Hiebe zählt nur der Client.
+- Ohne Funken liefert `relics.alive` die Orte mit freien Aktionen, die übrigen werden grau (`.ash`).
+- Zeitstrudel (`carousel.py`): eigene Phase `Karussell` zwischen Reise und Deckbau, läuft über `game.tick`. In dieser Phase fragt der Client alle 1,2 Sekunden nach.
+- `game.modernize` bringt ältere Räume einmalig auf den neuen Stand (`LAYOUT`).
+- Porträts: `tools/portrait_kit.py` mit Mangara, Tocasia und Teferi.
 - Alis Stand im Basar (`game.stock_stall`, `stall_price`): acht Uncommons oder Seltenere pro Reise für 1 oder 2 Treasure. Porträt aus `tools/ali_portrait.py`, Dig Site aus `tools/dig_map.py`.
 - Gerüchte: `price_hints`, `price_coins` und `near` an der Quest. `game.reveal` zeigt pro Besuch höchstens ein neues Gerücht, `game.unlock` bezahlt. Je Spieler in `rumors` und `unlocked`, beides bleibt.
 - Schwarzmarkt (`game.market`, `game.blackmarket`): nur im Basar mit mindestens 1 Treasure und 1 Hinweis. Wünsche in `wishes` (scene.js), Farbe auf dem Pentagramm, zwei Karten zur Wahl.
@@ -61,6 +66,8 @@ Stand 22. Dezember 2026. Gearbeitet wird auf `master` in [schech1/magi-game](htt
 | [game.py](game.py) | Phasen, Funken, Quests, Inventar, Handel und rollenabhängige Sicht in `view` |
 | [world.py](world.py) | Demobinder, Wege und Ring, Kartenrollen, Ziehung, Verfügbarkeit und Ley-Linien |
 | [cards.py](cards.py) | Kartendatenbank `cards.sqlite3` aus dem ManaBox-Export, Rollen, Farbidentität, Bilder ([Kartenimport](docs/kartenimport.md)) |
+| [relics.py](relics.py) | Mangara, Tocasias Ausgrabung, graue Orte |
+| [carousel.py](carousel.py) | Teferis Zeitstrudel (Phase `Karussell`) |
 | [sphinx.py](sphinx.py) | Fragen der Rätselsphinx |
 | [tournament.py](tournament.py) | Swiss, Freilose, Gegnerpunkte, Entscheidungsspiele und Rangliste |
 | [public/app.js](public/app.js) | Abfragen alle 1,8 Sekunden, lokale Sitzung, Aktionen, Spezialorte, Turnier, Verwaltung und Editor |
@@ -93,8 +100,8 @@ Unter Windows heißt der Aufruf `py`. `playtest.cjs` ist veraltet. Was geprüft 
 
 1. **Gildenpool:** Der Nutzer kauft Karten und schickt einen ManaBox-Export. Import mit `--kind guild`, danach entfallen die Platzhalter.
 2. **Einkaufsliste des Nutzers, daran erinnern:** 8 Archaeological Dig (fest geplant), vielleicht 8 Ornithopter und 8 Onulet für Tocasia's Dig Site.
-3. **Diamanten-Quest:** Der Nutzer hat alle fünf Diamanten aus Mirage je zweimal. Sie werden besondere Karten, der Ablauf ist noch nicht entschieden.
-4. **Länder-Karussell:** Alle sehen dieselben Länder und wählen nacheinander, wer am wenigsten Länder hat zuerst. Die Karten folgen ebenfalls als Export, Art `carousel`.
+3. **Diamanten und Karussell-Länder:** laufen mit Platzhaltern. Exporte folgen, Arten `quest` und `carousel`.
+4. **Standardländer:** 3/2/1 je Region und Reise ist dem Nutzer womöglich zu viel. Entscheidung offen.
 5. **Questreihen:** genau eine pro Farbe. Der Inhalt kommt vom Nutzer, vorher nicht bauen.
 6. **Kartenausgabe absichern:** Eine getauschte Karte kann zur Ausgabe erscheinen, obwohl die alte Rückgabe noch offen ist. Eine Sperre auf dem Server fehlt.
 7. **Spielbarkeit prüfen:** besonders die Zahl der Länder und Runde 3, siehe [Balancing](docs/balancing.md).

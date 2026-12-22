@@ -49,11 +49,11 @@ def default_quests():
         add(key="erkunde"+c, loc=c, title="Erkunde "+PLACES[c], kind="cards", cost=1, show=3, take=3, limit="player", coins=1, rarity="common")
         add(key="streif"+c, loc=c, title=cheap, kind="cards", cost=1, show=4, take=2, rarity="common")
         add(key="expedition"+c, loc=c, title=rich, kind="rich", cost=2, show=6, take=3, price_hints=2, rarity="uncommon")
-    # Exploring works everywhere. Between the regions you find what the neighbours left behind.
-    for c, kind, area, lands in (("H", "any", "", COLORS), ("S", "cards", "GW", "GW"), ("V", "cards", "WU", "WU"),
-                                 ("A", "cards", "UB", "UB"), ("X", "cards", "BR", ""), ("D", "artifacts", "", COLORS)):
+    # Exploring works everywhere. Between the regions you find what the neighbours left behind, but no basic lands.
+    for c, kind, area in (("H", "any", ""), ("S", "cards", "GW"), ("V", "cards", "WU"),
+                          ("A", "cards", "UB"), ("X", "cards", "BR"), ("D", "artifacts", "")):
         add(key="erkunde"+c, loc=c, title="Erkunde "+PLACES[c], kind=kind, cost=1, show=3, take=3, limit="player", coins=1,
-            rarity="common", area=area, lands=lands, gift="Archaeological Dig" if c=="X" else "")
+            rarity="common", area=area, gift="Archaeological Dig" if c=="D" else "")
     add(key="schein", loc="U", title="Der Bibliotheksschein", kind="sign", cost=1, show=4, take=1, limit="player")
     add(key="keeper", loc="R", title="Der letzte Hüter", kind="fixed", cost=4, show=1, take=1, limit="global", phase=2)
     add(key="wurzeln", loc="S", title="Yavimayas Wurzeln", kind="wild", cost=2, show=2, take=2, limit="player")
@@ -122,6 +122,8 @@ def inventory(g):
         taken.update(p["cards"])
         if p.get("offer"):
             taken.update(p["offer"]["ids"])
+    for group in (g.get("carousel") or {}).get("groups",[]):
+        taken.update(x["id"] for x in group["items"])
     return {i:c for i,c in g["cards"].items() if i not in taken}
 
 def ley(g, pool):

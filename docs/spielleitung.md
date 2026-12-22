@@ -4,7 +4,7 @@
 
 Neue Abenteuer verwenden automatisch die Kartendatenbank, siehe [Kartenimport](kartenimport.md). Lege Standardländer nach Typ getrennt bereit. Verwende denselben Binder nur in einem laufenden Abenteuer, Räume wissen nichts voneinander.
 
-Solange der Gildenpool nicht importiert ist, gibt Commodore Guff Platzhalter aus, eine Karte pro Farbe. Lege dafür Ersatzkarten bereit. Halte auch die zwei Exemplare von Sphinx's Revelation und die acht Archaeological Dig bereit.
+Solange der Gildenpool nicht importiert ist, gibt Commodore Guff Platzhalter aus, eine Karte pro Farbe. Lege dafür Ersatzkarten bereit. Halte auch die zwei Exemplare von Sphinx's Revelation und die acht Archaeological Dig bereit, dazu die fünf Diamanten je zweimal und die Länder für den Zeitstrudel.
 
 ## Lobby
 
@@ -17,6 +17,8 @@ Beim Beitritt wählt jeder eine von acht Figuren, sie ist reine Optik. Die Leitu
 Orte, an denen man noch nie war, liegen im Nebel. Mit den verbrauchten Funken aller Spieler wird es Abend, im Endspurt Nacht.
 
 Eine Reise läuft ohne Zeitlimit. „Endspurt“ im Menü startet die Uhr mit der eingestellten Dauer. Danach gibt „+5 min“ mehr Zeit. „Pause“ hält alles an. Du kannst die Reise auch direkt beenden. Offene, bezahlte Angebote füllt das Spiel dann automatisch auf.
+
+Danach läuft Teferis Zeitstrudel von selbst, etwa eine Minute lang. „Zeitstrudel überspringen“ verteilt alle offenen Erinnerungen zufällig. Dann beginnt der Deckbau.
 
 ## Karten ausgeben
 

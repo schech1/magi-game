@@ -5,15 +5,19 @@ import json
 
 TRAVEL=10  # seconds a planeswalker walks to a neighbouring place
 WARP=2     # seconds of a planeswalk to any place, costs one spark
-from world import (COLORS, BIOMES, PLACES, PATHS, ROLES, TAGS, NPCS, QUEST_DEFAULTS, BASICS, CONDITIONS, CLUE_CAP, require, code,
+from world import (COLORS, RING, BIOMES, PLACES, PATHS, ROLES, TAGS, NPCS, QUEST_DEFAULTS, BASICS, CONDITIONS, CLUE_CAP, require, code,
                    inventory, demo, reward, in_tier, ley, routes, default_quests)
 from tournament import standings, match, draw, advance, result
 from cards import collection
 import sphinx
+import relics
+import carousel
 from pathlib import Path
 
 # Figures a player can choose; purely cosmetic. Drawn in public/cast.js.
 LOOKS=("hero","knight","mage","elf","goblin","necro","dwarf","leonin")
+
+LAYOUT=2   # version of places and default quests a room was created with
 
 def new(title="",binder=None):
     """A fresh campaign. Uses the card database when there is one, otherwise the demo binder."""
@@ -21,7 +25,7 @@ def new(title="",binder=None):
     g=dict(players={},stage="Lobby",round=1,total=3,minutes=5,ap=[16,12,16],
                 tie=True,places=PLACES.copy(),paths=PATHS.copy(),cards=pool or demo(),demo=not pool,
                 quests=default_quests(),taken=[],shop=[],returns={},games=[],log=[],trades=[],
-                clock=0,paused=0,deadline=0,rev=0,winner=None,title=title.strip()[:48] or "Schatten über Dominaria")
+                clock=0,paused=0,deadline=0,rev=0,winner=None,layout=LAYOUT,title=title.strip()[:48] or "Schatten über Dominaria")
     legends={"keeper":"Keeper of Kookus","handelsposten":"Trading Post"}
     for q in g["quests"]:
         if q["key"] in legends:
@@ -40,6 +44,9 @@ def upgrade(g):
     g.setdefault("bazaar",[])
     g.setdefault("firsts",{})
     g.setdefault("feats",[])
+    g.setdefault("peace",{})     # region: who received Mangara's diamond there
+    g.setdefault("dug",{})       # colour: who dug up that diamond
+    g.setdefault("carousel",None)
     for q in g["quests"]:
         for k,v in QUEST_DEFAULTS.items():
             q.setdefault(k,v)
@@ -55,7 +62,30 @@ def upgrade(g):
         p.setdefault("known",list(dict.fromkeys(p.get("visited",[])+[p["loc"]])))
         if isinstance(p.get("riddle"),list):
             p["riddle"]=None    # question from an older version
+        p.setdefault("deeds",list(p["done"]))
+        p.setdefault("digs",0)
+    if g.get("layout",0)<LAYOUT:
+        modernize(g)
+        fresh=True
+    if "dig" not in g:
+        relics.prepare(g)
+        fresh=True
     return fresh
+
+def modernize(g):
+    """Older rooms get Tocasia's Dig Site. Basic lands are only found in the five regions."""
+    if "D" not in g["places"]:
+        g["places"]["D"]=PLACES["D"]
+        g["paths"]["D"]=PATHS["D"]
+        for k in "HX":
+            if k in g["paths"] and "D" not in g["paths"][k]:
+                g["paths"][k]+="D"
+        have={q["key"] for q in g["quests"]}
+        g["quests"]+=[q for q in default_quests() if q["loc"]=="D" and q["key"] not in have]
+    for q in g["quests"]:
+        if q["key"] in ["erkunde"+k for k in "HSVAXD"]:
+            q.update(lands="",gift="Archaeological Dig" if q["loc"]=="D" else "")
+    g["layout"]=LAYOUT
 
 def wander(g,force=False):
     """NPCs move now and then. Norin avoids planeswalkers, the Weatherlight flies anywhere."""
@@ -116,7 +146,7 @@ def join(g,d):
     key=code(5)
     g["players"][key]=dict(name=n,look=look,loc=d["loc"],home=d["loc"],known=[d["loc"]],cards=[],sent=[],history=[],lands={k:0 for k in COLORS},
                           coins=1,hints=2,ap=0,done=[],counts={},offer=None,ready=False,visited=[],flags=[],out=False,deck=[],
-                          unlocked=[],rumors=[],sphinx=dict(asked=0,right=0),heard=[])
+                          unlocked=[],rumors=[],sphinx=dict(asked=0,right=0),heard=[],deeds=[],digs=0)
     return key
 
 def clue(p,n=1):
@@ -376,7 +406,7 @@ def answer(g,p,value,pool):
 
 GIFTS=8
 def find_gift(g,p,title):
-    """The card everybody finds once at a place, e.g. Archaeological Dig in Koilos."""
+    """The card everybody finds once at a place, e.g. Archaeological Dig at the dig site."""
     if any(g["cards"].get(i,{}).get("name")==title for i in p["history"]):
         return ""
     if not any(c["name"]==title for c in g["cards"].values()):
@@ -465,11 +495,12 @@ def gain(g,p,ids):
 def finish(g,p,chosen):
     o=p["offer"]
     require(o and o["paid"] and len(chosen)<=o["take"] and len(set(chosen))==len(chosen)
+            and (o["q"].get("kind")!="relic" or chosen)
             and all(i in o["ids"] for i in chosen),"Bitte höchstens die angezeigte Anzahl wählen.")
     gain(g,p,chosen)
     left=o["take"]-len(chosen)
     msg=""
-    if o["q"].get("kind") in ("market","guild","sphinx"):
+    if o["q"].get("kind") in ("market","guild","sphinx","relic"):
         pass                # black market, guild and Sphinx give nothing back for what you leave
     elif left and o["q"].get("kind")=="artifacts":
         p["coins"]+=left    # artefacts left in Koilos are melted down into Treasure
@@ -540,6 +571,8 @@ def explore(g,p,d,pool):
         g["taken"].append(k)
         log(g,p["name"]+" hat „"+q["title"]+"“ vollendet.")
         feat(g,next(i for i,t in g["players"].items() if t is p),q["title"],loc)
+    if k not in p["deeds"]:
+        p["deeds"].append(k)
     p["coins"]+=q.get("coins",0)
     o.update(paid=True,expires=0)
     if clue(p,q.get("hints",0)):
@@ -548,13 +581,14 @@ def explore(g,p,d,pool):
 def start(g):
     stats=standings(g)
     # A journey has no clock until the game master announces the end of the year.
-    g.update(stage="Reise",deadline=0,paused=0,shop=[],trades=[],bazaar=[])
+    g.update(stage="Reise",carousel=None,deadline=0,paused=0,shop=[],trades=[],bazaar=[])
     g["bazaar"]=stock_stall(g)
     for i,p in g["players"].items():
         reveal(g,p,p["loc"])   # the place a journey starts from counts as a visit
         p.update(counts={},flags=[],visited=[p["loc"]],ready=False,last=[],riddle=None,sphinx=dict(asked=0,right=0),heard=[],
                  ap=g["ap"][tier(g)]+min(2,stats[i]["streak"])+int(p.get("rested",False)),rested=False)
         p["dawn"]=p["ap"]
+    relics.prepare(g)
     log(g,"Die Reise beginnt · Runde "+str(g["round"]))
 
 def close_travel(g):
@@ -563,11 +597,13 @@ def close_travel(g):
         if o and o["paid"]:
             finish(g,p,o["ids"][:o["take"]])
         p.update(offer=None,riddle=None)
-    g.update(stage="Deckbau",shop=[],trades=[],bazaar=[],deadline=0,paused=0)
-    log(g,"Zeit für die Kartenausgabe.")
+    g.update(shop=[],trades=[],bazaar=[],deadline=0,paused=0)
+    carousel.begin(g)
 
 def tick(g):
     now=time.time()
+    if g["stage"]=="Karussell":
+        return carousel.tick(g)
     if g["paused"] or g["stage"]!="Reise":
         return False
     moved=wander(g)
@@ -674,6 +710,10 @@ def special(g,me,p,d,pool):
         return join_guild(g,p,pool)
     elif action=="counsel":
         return counsel(g,p,d["npc"])
+    elif action=="peace":
+        return relics.peace(g,me,p,d["card"])
+    elif action=="dig":
+        return relics.dig(g,me,p,d["tile"])
     elif action=="shrine":
         require(loc in COLORS and p["lands"][d["from"]]>0,"Kein passendes Land.")
         p["lands"][d["from"]]-=1
@@ -862,6 +902,8 @@ def act(g,me,admin,d):
             start(g)
         elif stage=="Reise":
             close_travel(g)
+        elif stage=="Karussell":
+            carousel.skip(g)
         elif stage=="Deckbau":
             g["stage"]="Swiss"
             draw(g,[i for i,t in g["players"].items() if not t["out"]])
@@ -900,6 +942,9 @@ def act(g,me,admin,d):
         gain(g,t,random.sample(available,amount))
         log(g,"Abenteurergilde · "+t["name"]+" erhält "+str(amount)+" Karten.")
         return
+    if a=="recall":
+        require(p and not p["out"],"Du bist nicht Teil dieser Erinnerung.")
+        return carousel.pick(g,me,d["card"])
     if p and a not in ("give","remove","returned","send","correct","extend"):
         require(p.get("arrive",0)<=time.time(),"Du bist noch unterwegs.")
     if a in ("give","remove","returned","send","correct","extend"):
@@ -967,6 +1012,11 @@ def view(g,me,admin):
              known=g["players"][me].get("known",[]) if me else sorted({k for t in g["players"].values() for k in t.get("known",[])}))
     for i in v["trophies"]:
         expose(i)
+    if g["stage"]=="Karussell":
+        v["carousel"]=carousel.show(g,me)
+        for group in v["carousel"]["groups"]:
+            for x in group["items"]:
+                expose(x["id"])
     if admin:
         v.update(returns=g["returns"],custom=g["quests"],free=len(pool),paths=g["paths"])
         for i in g["returns"]:
@@ -993,6 +1043,14 @@ def view(g,me,admin):
         if p["offer"]:
             for i in p["offer"]["ids"]:
                 expose(i)
+        lands=carousel.owned(g,p)
+        v["landstock"]=dict(n=lands,low=lands<carousel.LOW[tier(g)],need=carousel.LOW[tier(g)])
+        if g["stage"]=="Reise":
+            v["alive"]=relics.alive(g,me,p)
+            if relics.mangara(g,me,p,p["loc"]):
+                v["mangara"]=dict(wants=RING[p["loc"]],cards=relics.tokens(g,p,p["loc"]))
+            if p["loc"]=="D":
+                v["dig"]=dict(field=g["dig"]["field"],left=max(0,relics.DIGS-p["digs"]))
         if p["loc"]=="H":
             if p["coins"]>=MARKET_COINS and p["hints"]>=MARKET_HINTS:
                 v["market"]=market(g,inventory(g))

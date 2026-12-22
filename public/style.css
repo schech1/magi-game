@@ -2794,3 +2794,306 @@ button:disabled .orb {
   scale: 0.72;
   transform-origin: 100% 100%;
 }
+
+/* ── Orte ohne Aktionen, wenn keine Funken mehr da sind ──────────── */
+.ash {
+  position: absolute;
+  width: 25%;
+  height: 21%;
+  transform: translate(-50%, -80%);
+  -webkit-backdrop-filter: grayscale(1) brightness(0.62);
+  backdrop-filter: grayscale(1) brightness(0.62);
+  -webkit-mask: radial-gradient(closest-side, #000 62%, #0000);
+  mask: radial-gradient(closest-side, #000 62%, #0000);
+  pointer-events: none;
+}
+.node.spent .gem {
+  filter: grayscale(1) brightness(0.55);
+  animation: none;
+}
+
+/* ── Tocasias Ausgrabung ─────────────────────────────────────────── */
+.digsite {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 3px;
+  margin: 10px 0 6px;
+  padding: 8px;
+  border-radius: 10px;
+  background: #3a2418;
+  box-shadow: inset 0 0 18px #000a;
+}
+.tile {
+  --crack: #5e3a1e;
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 3px;
+  overflow: hidden;
+  touch-action: manipulation;
+  background:
+    radial-gradient(circle at 24% 30%, #f8e4b0 0 2px, #0000 2.5px),
+    radial-gradient(circle at 70% 62%, #a97a48 0 2px, #0000 2.5px),
+    radial-gradient(circle at 44% 82%, #a97a48 0 1.5px, #0000 2px),
+    linear-gradient(#dcb671, #c4965a);
+  box-shadow: inset 0 2px #f4dca2, inset 0 -3px #94683c;
+}
+.tile.v1 { background-size: 26px 22px, 30px 30px, 22px 26px, auto; }
+.tile.v2 { background-position: 12px 8px, 4px 14px, 0 0, 0 0; }
+.tile.v3 { filter: brightness(0.94); }
+button.tile:not(:disabled):hover { filter: brightness(1.08); }
+.digsite.closed .tile:not(.open) { filter: saturate(0.5) brightness(0.7); opacity: 1; }
+.tile:not(.open):after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--crack);
+  clip-path: polygon(50% 50%, 50% 50%, 50% 50%);
+}
+.tile[data-blows="1"]:after { clip-path: polygon(48% 34%, 54% 48%, 66% 54%, 53% 55%, 47% 66%, 46% 52%, 36% 46%, 47% 46%); }
+.tile[data-blows="2"]:after { clip-path: polygon(46% 20%, 55% 45%, 78% 52%, 55% 57%, 50% 78%, 44% 55%, 24% 44%, 45% 44%); }
+.tile[data-blows="3"]:after { clip-path: polygon(44% 8%, 53% 36%, 74% 24%, 60% 47%, 90% 54%, 58% 60%, 54% 88%, 43% 60%, 16% 66%, 38% 48%, 18% 32%, 43% 40%); }
+.tile[data-blows="4"]:after { clip-path: polygon(42% 0, 54% 30%, 84% 12%, 66% 44%, 100% 52%, 66% 62%, 74% 88%, 53% 68%, 46% 100%, 40% 66%, 6% 76%, 32% 50%, 8% 26%, 40% 34%); }
+.tile[data-blows="5"]:after { clip-path: polygon(36% 0, 54% 20%, 90% 4%, 78% 38%, 100% 46%, 80% 62%, 88% 96%, 58% 78%, 44% 100%, 34% 76%, 2% 88%, 20% 52%, 0 22%, 32% 26%); }
+.tile.open {
+  background: radial-gradient(#2a180f, #150b08);
+  box-shadow: inset 0 3px 6px #000, inset 0 0 0 1.5px color-mix(in srgb, var(--tone) 60%, #0000);
+}
+.tile.open svg {
+  width: 52%;
+  height: 52%;
+}
+.tile.diamond {
+  background: radial-gradient(#4fd6e688, #150b08 75%);
+}
+.tile.diamond svg {
+  filter: drop-shadow(0 0 6px #aef6ff);
+}
+.hackpick,
+.grit {
+  position: fixed;
+  z-index: 60;
+  pointer-events: none;
+}
+.hackpick {
+  width: 46px;
+  margin: -34px 0 0 -10px;
+  transform-origin: 10% 95%;
+}
+.hackpick svg {
+  width: 100%;
+  height: auto;
+}
+.grit {
+  width: 5px;
+  height: 5px;
+}
+
+/* ── Teferis Zeitstrudel ─────────────────────────────────────────── */
+.whirls {
+  display: grid;
+  gap: 16px;
+  justify-items: center;
+  padding: 62px 12px 40px;
+}
+.whirl {
+  width: min(100%, 620px);
+  text-align: center;
+}
+.whirls.twin {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+}
+.order {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.wave {
+  display: flex;
+  gap: 8px;
+  padding: 4px 8px;
+  border-radius: 10px;
+  background: #ffffff0d;
+}
+.wave > span {
+  display: grid;
+  justify-items: center;
+  opacity: 0.6;
+}
+.wave > .now {
+  opacity: 1;
+  color: #ffe08a;
+}
+.wave > .done {
+  opacity: 0.3;
+}
+.wave > .me small {
+  text-decoration: underline;
+}
+.call.now {
+  color: #ffe08a;
+}
+.call [data-count] {
+  display: inline-block;
+  min-width: 2.4em;
+  text-align: left;
+}
+.sand {
+  height: 6px;
+  border-radius: 3px;
+  overflow: hidden;
+  background: #ffffff1c;
+}
+.sand i {
+  display: block;
+  height: 100%;
+  width: 100%;
+  background: linear-gradient(90deg, #ff9f55, #ffe08a);
+  transition: width 0.25s linear;
+}
+.vortex {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  max-width: max(300px, calc(100vh - 330px));
+  margin: 12px auto;
+  container-type: inline-size;
+}
+.swirl {
+  position: absolute;
+  inset: 5%;
+  border-radius: 50%;
+  background: repeating-conic-gradient(#74e0ec55 0 12deg, #1c4e9433 26deg, #0000 48deg, #74e0ec55 60deg);
+  -webkit-mask: radial-gradient(closest-side, #0000 30%, #000 55%, #0000);
+  mask: radial-gradient(closest-side, #0000 30%, #000 55%, #0000);
+  animation: whirl 26s linear infinite;
+  animation-delay: var(--from);
+}
+.swirl.two {
+  inset: 16%;
+  opacity: 0.8;
+  animation-direction: reverse;
+  animation-duration: 40s;
+}
+.teferi {
+  position: absolute;
+  inset: 31%;
+  border-radius: 50%;
+  overflow: hidden;
+  box-shadow: 0 0 0 3px #0a0e30, 0 0 0 5px #74e0ec, 0 0 40px #2c94c4;
+}
+.teferi img {
+  height: 100%;
+  width: 100%;
+  object-fit: cover;
+  object-position: 51% 0;
+  image-rendering: pixelated;
+}
+.orbit,
+.upright {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.orbit {
+  animation: orbit var(--spin) linear infinite;
+  animation-delay: var(--from);
+}
+.upright {
+  inset: auto;
+  width: 19%;
+  left: 40.5%;
+  top: -1%;
+  animation: upright var(--spin) linear infinite;
+  animation-delay: var(--from);
+}
+@keyframes orbit {
+  from { transform: rotate(var(--a)); }
+  to { transform: rotate(calc(var(--a) + 360deg)); }
+}
+@keyframes upright {
+  from { transform: rotate(calc(var(--a) * -1)); }
+  to { transform: rotate(calc(var(--a) * -1 - 360deg)); }
+}
+@keyframes whirl {
+  to { transform: rotate(360deg); }
+}
+.upright .mtg {
+  width: 100%;
+  font-size: 2.6cqw;
+}
+.recall {
+  display: block;
+  width: 100%;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  pointer-events: auto;
+  transition: scale 0.15s;
+}
+.recall.on {
+  scale: 1.22;
+  filter: drop-shadow(0 0 10px #aef6ff);
+}
+.gone .mtg {
+  filter: grayscale(0.7) brightness(0.4);
+}
+.gone > span {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+.skipwhirl {
+  grid-column: 1 / -1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .swirl { animation: none; }
+  .orbit { animation: none; transform: rotate(var(--a)); }
+  .upright { animation: none; transform: rotate(calc(var(--a) * -1)); }
+}
+
+/* ── Wenig Länder: ein leiser Hinweis ────────────────────────────── */
+#bag.landless svg {
+  animation: flicker 3.2s steps(4) infinite;
+}
+@keyframes flicker {
+  0%, 60%, 100% { filter: none; }
+  70% { filter: sepia(1) brightness(0.55); }
+  80% { filter: none; }
+  86% { filter: sepia(1) brightness(0.7); }
+}
+.landnote {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #d9c08c;
+}
+.landnote svg {
+  width: 18px;
+  flex: none;
+}
+.digsite .tile {
+  width: 100%;
+  height: auto;
+  margin: 0;
+}
+.tile.open svg {
+  position: absolute;
+  inset: 24%;
+}
+.whirl {
+  overflow: clip;
+}
+#bag svg {
+  flex: none;
+  min-width: 18px;
+}

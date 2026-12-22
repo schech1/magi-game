@@ -18,6 +18,10 @@ let encounter = 0,
   lookPick = Object.keys(looks)[Math.floor(Math.random() * 8)],
   homePick = "G",
   sheetView = "",
+  blows = {},
+  memory = "",
+  whirlState = "",
+  tribute = "",
   ticker = [];
 // Light and mood of every place; the five colours come from hue.
 const tones = { H: "#ffcf7a", S: "#7fdcae", V: "#f0c56a", A: "#f0907a", X: "#ff9f55", D: "#e8c884" };
@@ -60,7 +64,7 @@ const lore = {
   ],
   D: [
     "Hier lehrte Tocasia die Brüder Urza und Mishra, die Vergangenheit auszugraben. Unter dem Sand liegt noch mehr.",
-    "Artefakte der Thran",
+    "Artefakte der Thran · Graben ohne Funken",
   ],
 };
 const npcInfo = {
@@ -215,6 +219,12 @@ function map(here) {
     // Roads to the neighbours are free; everything else is a planeswalk.
     route = `<svg class="roads" viewBox="0 0 100 100">${lines}</svg>`;
   }
+  // Without sparks, places that have nothing left to offer lose their colour.
+  const spent = (k) => here && g.p && !g.p.ap && g.alive && !g.alive.includes(k);
+  const ash = entries(g.places)
+    .filter(([k]) => spent(k) && xy[k])
+    .map(([k]) => `<i class="ash" style="left:${xy[k][0]}%;top:${xy[k][1]}%"></i>`)
+    .join("");
   const places = entries(g.places)
     .map(([k, title]) => {
       const current = k === here,
@@ -223,7 +233,7 @@ function map(here) {
       const [x, y] = xy[k];
       const side = x > 70 ? "east" : x < 26 ? "west" : "";
       const body = `${!current ? sprite("gem", hue[k] || "#b88742") : ""}<span class="placename ${side}">${e(title)}</span>`;
-      return `<button class="node ${current ? "current" : ""} ${focus ? "focus" : ""} ${reachable ? "" : "far"} ${g.ley[k] < 3 ? "weak" : ""}" style="left:${x}%;top:${y}%" data-action="dest" data-body="${e(JSON.stringify({ k }))}" aria-label="${e(title)}" ${!here || g.p?.offer || road(g.me) ? "disabled" : ""}>${body}</button>`;
+      return `<button class="node ${current ? "current" : ""} ${focus ? "focus" : ""} ${reachable ? "" : "far"} ${spent(k) ? "spent" : ""} ${g.ley[k] < 3 ? "weak" : ""}" style="left:${x}%;top:${y}%" data-action="dest" data-body="${e(JSON.stringify({ k }))}" aria-label="${e(title)}" ${!here || g.p?.offer || road(g.me) ? "disabled" : ""}>${body}</button>`;
     })
     .join("");
   let folk = "";
@@ -253,18 +263,22 @@ function map(here) {
     const [x, y] = xy[here];
     token = `<div class="walker ${road(g.me) ? "moving" : ""}" style="left:${x}%;top:${y}%"><i class="ring"></i>${g.me ? walker(g.me) : sprite("hero")}<span class="you">Du</span></div>`;
   }
-  return `<div class="atlas"><i class="daylight"></i><i class="daylight sun"></i><i class="life"></i>${route}${places}${folk}${token}</div>`;
+  return `<div class="atlas"><i class="daylight"></i><i class="daylight sun"></i><i class="life"></i>${ash}${route}${places}${folk}${token}</div>`;
 }
 function stock(p) {
   return p.cards.length + Object.values(p.lands).reduce((a, b) => a + b, 0);
+}
+// A quiet hint, not an alarm: it only shows once half of the sparks are gone.
+function landless() {
+  return g.landstock?.low && (g.stage !== "Reise" || g.p.ap <= (g.p.dawn || 0) / 2) && !["Swiss", "Finale", "Ende"].includes(g.stage);
 }
 function hud() {
   const p = g.p;
   if (tv && g.stage === "Reise") return "";
   return `<header class="hud">
- ${p && g.stage === "Reise" ? `<span id="stat-ap" title="Funken" aria-label="${p.ap} Funken"><i class="orb big"></i> ${p.ap}</span><span id="stat-coins" title="Treasure" aria-label="${p.coins} Treasure">${sprite("gold")} ${p.coins}</span><span id="stat-hints" title="Hinweise · höchstens ${g.cap || 6}" aria-label="${p.hints} Hinweise" class="${p.hints >= (g.cap || 6) ? "full" : ""}">${sprite("clue")} ${p.hints}</span>` : `<span>${e(g.title)} · Runde ${g.round}/${g.total}</span>`}
+ ${p && g.stage === "Reise" ? `<span id="stat-ap" title="Funken" aria-label="${p.ap} Funken"><i class="orb big"></i> ${p.ap}</span><span id="stat-coins" title="Treasure" aria-label="${p.coins} Treasure">${sprite("gold")} ${p.coins}</span><span id="stat-hints" title="Hinweise · höchstens ${g.cap || 6}" aria-label="${p.hints} Hinweise" class="${p.hints >= (g.cap || 6) ? "full" : ""}">${sprite("clue")} ${p.hints}</span>` : `<span>${g.stage === "Karussell" ? "" : e(g.title) + " · "}Runde ${g.round}/${g.total}</span>`}
  <span class="fill"></span><span id="timer"></span>
- ${p && g.sealed ? `<button id="seal" data-action="seals" data-body="{}" aria-label="Petschaft: Tauschpartner" title="Petschaft">${sprite("seal")}</button>` : ""}${p ? `<button id="bag" data-action="tab" data-body='{"tab":"Inventar"}' aria-label="Inventar" title="Inventar">${sprite("cards")} ${stock(p)}</button>` : ""}
+ ${p && g.sealed ? `<button id="seal" data-action="seals" data-body="{}" aria-label="Petschaft: Tauschpartner" title="Petschaft">${sprite("seal")}</button>` : ""}${p ? `<button id="bag" data-action="tab" data-body='{"tab":"Inventar"}' aria-label="Inventar" title="${landless() ? "Inventar · wenig Länder" : "Inventar"}" class="${landless() ? "landless" : ""}">${sprite("cards")} ${stock(p)}</button>` : ""}
  ${tv ? "" : iconButton("menu", "Menü", "menu", {}, g.trades?.length ? "marked" : "")}
  </header>`;
 }
@@ -289,6 +303,7 @@ function stageName() {
     {
       Lobby: "Lagerfeuer",
       Reise: "Reise",
+      Karussell: "Zeitstrudel",
       Deckbau: "Deckbau",
       Swiss: "Turnier",
       Finale: "Finale",
@@ -298,7 +313,8 @@ function stageName() {
 }
 function phaseButton() {
   const text = {
-    Reise: "Reise beenden · Deckbau",
+    Reise: "Reise beenden · Zeitstrudel",
+    Karussell: "Zeitstrudel überspringen",
     Deckbau: "Turnier auslosen",
     Swiss: g.round === g.total ? "Sieger ermitteln" : "Nächste Reise",
     Finale: "Sieger ermitteln",
@@ -392,12 +408,12 @@ function reward(o) {
 }
 function claimLabel(left, o = g.p.offer) {
   const kind = o?.q?.kind;
-  if (left <= 0 || ["market", "guild", "sphinx"].includes(kind)) return "Belohnung annehmen";
+  if (left <= 0 || ["market", "guild", "sphinx", "relic"].includes(kind)) return "Belohnung annehmen";
   if (kind === "artifacts") return `Annehmen · +${left} Treasure`;
   return g.p.hints < (g.cap || 6) ? "Annehmen · +1 Hinweis" : "Belohnung annehmen";
 }
 function leftNote(o) {
-  if (["market", "guild", "sphinx"].includes(o.q.kind)) return "";
+  if (["market", "guild", "sphinx", "relic"].includes(o.q.kind)) return "";
   if (o.q.kind === "artifacts") return "<small>Jede ausgelassene Karte bringt 1 Treasure.</small>";
   return "<small>Lässt du etwas liegen, bekommst du 1 Hinweis.</small>";
 }
@@ -516,6 +532,154 @@ function stall() {
      : ""
  }`;
 }
+// Mangara of Corondor, the diplomat, rewards those who served a region in every way.
+const gems = { W: "Schneediamant", U: "Himmelsdiamant", B: "Nachtdiamant", R: "Purpurdiamant", G: "Moosdiamant" };
+function mangaraPage() {
+  const c = g.p.loc,
+    { wants, cards } = g.mangara;
+  if (!cards.includes(tribute)) tribute = "";
+  const sides = [...wants].map((k) => `<b style="color:${hue[k]}">${loc(k)}</b>`).join(" oder ");
+  return `<img class="guff" src="/mangara.webp" width="768" height="512" alt="Mangara von Corondor mit weißem Bart und Bernsteinstab, fünf Diamanten schweben über der Hand">
+ <h3>Mangara von Corondor</h3><small>Diplomat · fünf Diamanten, für jede Region nur einer</small>
+ <p class="flavor">„Du hast dieser Region auf jede Weise gedient. Doch Frieden braucht zwei Seiten. Bring mir ein Zeichen der Nachbarn, und ich gebe dir, was ich hüte.“</p>
+ <p class="deal">Du gibst: eine Karte aus ${sides}<br>Du bekommst: <b>${gems[c]}</b> ${sprite("gem", hue[c])}</p>
+ ${
+   cards.length
+     ? `<p class="pickline tributeline">Wähle dein Friedenszeichen · <b>${tribute ? 1 : 0} / 1</b></p><div class="hand small sacrifices">${cards.map((i) => `<button class="choose tribute ${i === tribute ? "on" : ""}" data-action="tribute" data-body="${e(JSON.stringify({ card: i }))}" aria-pressed="${i === tribute}">${mini(i)}</button>`).join("")}</div>
+ <div class="commands">${primary("Frieden schließen", "peace", {}, !tribute)}</div>`
+     : `<p>Du hast noch keine passende Karte. Mangara wartet, aber vielleicht kommt dir jemand zuvor.</p>`
+ }`;
+}
+// Tocasia's dig: every tile takes a few blows, the finds are shared by the whole table.
+const BLOWS = 6;
+const digIcon = { coin: "gold", hint: "clue", card: "cards", diamond: "gem" };
+function digPage() {
+  const { field, left } = g.dig;
+  const line = left
+    ? left === 3
+      ? "Vorsichtig! Was tausend Jahre im Sand lag, verträgt keine Eile. Nun ja, ein bisschen Eile."
+      : "Schöner Schlag. Such dir das nächste Feld aus."
+    : "Genug für heute. Der Sand läuft uns nicht weg.";
+  return `<img class="guff" src="/tocasia.webp" width="768" height="512" alt="Tocasia mit Schutzbrille und Spitzhacke vor ihrem Zelt hält einen leuchtenden Kraftstein">
+ <h3>Tocasia</h3><small>Ausgrabung · kostet keine Funken</small>
+ <p class="flavor">„${line}“</p>
+ <p class="deal">${left ? `Noch <b>${left} ${left === 1 ? "Grabung" : "Grabungen"}</b> auf dieser Reise. Tippe ein Feld ${BLOWS}-mal an.` : "Auf der nächsten Reise wird neu gegraben."}</p>
+ <div class="digsite ${left ? "" : "closed"}">${field
+   .map((f, n) => {
+     if (f)
+       return `<span class="tile open ${f[1]}" style="--tone:${tone(g.players[f[0]]?.home)}" title="${who(f[0])}">${digIcon[f[1]] ? sprite(digIcon[f[1]], "#e8fbff") : ""}</span>`;
+     return `<button type="button" class="tile v${n % 4}" data-blows="${blows[n] || 0}" data-action="dig" data-body='{"tile":${n}}' aria-label="Feld ${n + 1} ausgraben" ${left ? "" : "disabled"}></button>`;
+   })
+   .join("")}</div>`;
+}
+// One blow with the pickaxe. Returns true while the tile still holds.
+function hack(n, el) {
+  blows[n] = (blows[n] || 0) + 1;
+  el.dataset.blows = blows[n];
+  navigator.vibrate?.(blows[n] < BLOWS ? 12 : 40);
+  if (motion()) {
+    const r = el.getBoundingClientRect(),
+      x = r.left + r.width / 2,
+      y = r.top + r.height / 2;
+    el.animate([{ translate: "0 0" }, { translate: "-2px 2px" }, { translate: "2px 0" }, { translate: "0 0" }], { duration: 140 });
+    const tool = document.createElement("i");
+    tool.className = "hackpick";
+    tool.innerHTML = sprite("pick");
+    tool.style.cssText = `left:${x}px;top:${y}px`;
+    document.body.appendChild(tool);
+    tool.animate([{ rotate: "50deg" }, { rotate: "-12deg", offset: 0.4 }, { rotate: "10deg" }], { duration: 190 }).finished.then(() => tool.remove());
+    for (let j = 0; j < 7; j++) {
+      const s = document.createElement("i");
+      s.className = "grit";
+      s.style.cssText = `left:${x}px;top:${y}px;background:${["#e8c884", "#a97a48", "#f8e4b0"][j % 3]}`;
+      document.body.appendChild(s);
+      const dx = (Math.random() - 0.5) * 70,
+        dy = -20 - Math.random() * 34;
+      s.animate([{ translate: "0 0" }, { translate: `${dx * 0.7}px ${dy}px`, offset: 0.4 }, { translate: `${dx}px 26px`, opacity: 0 }], { duration: 420, easing: "ease-out" }).finished.then(() => s.remove());
+    }
+  }
+  if (blows[n] < BLOWS) return true;
+  delete blows[n];
+  return false;
+}
+// ── Teferi's whirl of time ──────────────────────────────────────
+const whirlText = {
+  mixed: ["Teferi wirkt einen Zeitstrudel", "Erinnerungen an vergangene Reisen tauchen auf. Eine davon gehört dir."],
+  lands: ["Ein zweiter Strudel", "Du hast wenig Land gesehen. Teferi zeigt dir noch einen fast vergessenen Ort."],
+  cards: ["Während andere weiterträumen", "Du kennst schon viele Länder. Dir zeigt der Strudel, wem du dort begegnet bist."],
+};
+const serverNow = () => (Date.now() + clockDiff) / 1000;
+function turnOf(x, id) {
+  const wave = x.waves.findIndex((w) => w.includes(id)),
+    picked = x.items.find((i) => i.by === id),
+    wait = wave < 0 ? 0 : x.at[wave] - serverNow();
+  return { wave, picked, wait, left: wait + g.carousel.time };
+}
+function whirl() {
+  return `<main class="whirls ${g.carousel.groups.length > 1 ? "twin" : ""}">${g.carousel.groups
+    .map((x) => {
+      const [title, own] = whirlText[x.kind],
+        mine = turnOf(x, g.me),
+        playing = mine.wave >= 0,
+        myTurn = playing && !mine.picked && mine.wait <= 0;
+      const line = playing ? own : { mixed: "Jeder Planeswalker erinnert sich an einen Ort. Wer wenig Länder hat, wählt zuerst.", lands: "Wer am wenigsten Länder hat, erinnert sich an einen fast vergessenen Ort.", cards: "Wer schon viele Länder kennt, erinnert sich an Weggefährten." }[x.kind];
+      if (playing && !x.items.some((i) => i.id === memory && !i.by)) memory = "";
+      const order = x.waves
+        .map(
+          (w) =>
+            `<span class="wave">${w
+              .map((id) => {
+                const t = turnOf(x, id);
+                return `<span class="${t.picked ? "done" : t.wait <= 0 ? "now" : ""} ${id === g.me ? "me" : ""}">${figure(id, true)}<small>${who(id)}</small></span>`;
+              })
+              .join("")}</span>`,
+        )
+        .join('<i aria-hidden="true">›</i>');
+      const n = x.items.length;
+      const spin = 80;
+      const cards = x.items
+        .map(({ id, by }, j) => {
+          const label = g.cards[id]?.name_de || g.cards[id]?.name || landName(id);
+          return `<div class="orbit" style="--a:${(j / n) * 360}deg"><div class="upright">${
+            by
+              ? `<div class="gone" style="--tone:${tone(g.players[by].home)}">${mini(id, "", true)}<span>${figure(by, true)}</span></div>`
+              : `<button type="button" class="recall ${memory === id ? "on" : ""}" data-action="memory" data-body="${e(JSON.stringify({ card: id }))}" aria-label="${e(label)}" aria-pressed="${memory === id}">${mini(id, "", true)}</button>`
+          }</div></div>`;
+        })
+        .join("");
+      const chosenCard = memory && x.items.some((i) => i.id === memory) ? memory : "";
+      const label = (id) => e(g.cards[id]?.name_de || g.cards[id]?.name || landName(id));
+      const state = !playing
+        ? ""
+        : mine.picked
+          ? `<p class="call">Deine Erinnerung: <b>${label(mine.picked.id)}</b></p>`
+          : myTurn
+            ? `<p class="call now">Du bist dran! <b data-count></b></p><div class="sand"><i></i></div>`
+            : `<p class="call">${mine.wave ? "Wer weniger Länder hat, wählt zuerst." : "Schau dich um."} Du bist dran in <b data-count></b></p>`;
+      return `<section class="frame whirl kind-${x.kind}"><small class="kicker">${g.carousel.step === 1 ? "Der Zeitstrudel" : "Der zweite Strudel"}</small><h2>${title}</h2><p class="flavor">${line}</p>
+ <div class="order">${order}</div>
+ ${state}
+ <div class="vortex" style="--spin:${spin}s;--from:-${((performance.now() / 1000) % spin).toFixed(2)}s"><i class="swirl"></i><i class="swirl two"></i><div class="teferi"><img src="/teferi.webp" alt="Teferi webt mit beiden Händen einen Strudel aus Licht"></div>${cards}</div>
+ ${playing && !mine.picked ? `<div class="commands">${primary(chosenCard ? `${label(chosenCard)} wählen` : "Tippe eine Erinnerung an", "recall", {}, !myTurn || !chosenCard)}${chosenCard ? btn("Ansehen", "zoom", { card: chosenCard }) : ""}</div>` : ""}</section>`;
+    })
+    .join("")}${g.admin ? `<div class="commands centered skipwhirl">${phaseButton()}</div>` : ""}</main>`;
+}
+// Count down between two answers of the server and redraw when somebody's turn begins.
+setInterval(() => {
+  if (g?.stage !== "Karussell" || !g.carousel) return;
+  const state = g.carousel.groups.map((x) => x.at.map((t) => t <= serverNow())).join();
+  if (state !== whirlState) {
+    whirlState = state;
+    render();
+  }
+  document.querySelectorAll(".whirl").forEach((el, n) => {
+    const t = turnOf(g.carousel.groups[n], g.me),
+      count = el.querySelector("[data-count]"),
+      sand = el.querySelector(".sand i");
+    if (count) count.textContent = Math.max(0, Math.ceil(t.wait > 0 ? t.wait : t.left)) + " s";
+    if (sand) sand.style.width = Math.max(0, Math.min(100, (t.left / g.carousel.time) * 100)) + "%";
+  });
+}, 250);
 function npcPage(key) {
   const info = npcInfo[key],
     p = g.p;
@@ -593,6 +757,8 @@ function travel() {
  <div class="commands">${ok ? primary("Reisen · 10 s", "move", { dest: k }) : ""}${rich("Weltenwandeln " + orbs(1), "move", { dest: k, warp: true }, ok ? "" : "primary", !p.ap)}${btn("Zurück", "dest", { k: c })}</div>`);
   }
   const events = g.quests.map((q) => ({ key: "quest", q }));
+  if (g.dig) events.push({ key: "dig" });
+  if (g.mangara) events.unshift({ key: "mangara" });
   if (c === "H") events.push({ key: "stall" });
   for (const r of g.rumors || []) events.push({ key: "rumor", r });
   for (const [n, at] of entries(g.npcs || {}))
@@ -628,6 +794,8 @@ function travel() {
  <div class="commands">${rich("Dem Gerücht folgen · " + price, "unlock", { key: r.key }, "primary", !r.ready)}</div>`;
   } else if (q.key === "guff") story = guffPage();
   else if (q.key === "stall") story = stall();
+  else if (q.key === "mangara") story = mangaraPage();
+  else if (q.key === "dig") story = digPage();
   else if (q.key === "market") story = blackMarket();
   else if (q.key === "local") story = `<div class="special">${specials(c, p)}</div>`;
   else if (q.key === "exchange") story = exchange();
@@ -697,6 +865,7 @@ function render() {
     }[tab]();
     page = `<main class="book"><div class="row between">${back}${actions}</div>${content}</main>`;
   } else if (lobbying) page = `<main class="center">${lobby()}</main>`;
+  else if (stage === "Karussell" && g.carousel) page = whirl();
   else if (!traveling)
     page = `<main class="book">${round()}${g.admin && !g.winner ? phaseButton() : ""}</main>`;
   else if (p && !p.out)
@@ -992,6 +1161,19 @@ function uiAction(a, d) {
     return true;
   }
   chime(a);
+  if (a === "dig") return hack(d.tile, document.querySelector(`[data-action="dig"][data-body='{"tile":${d.tile}}']`));
+  if (a === "tribute") {
+    tribute = tribute === d.card ? "" : d.card;
+    render();
+    return true;
+  }
+  if (a === "peace") d.card = tribute;
+  if (a === "memory") {
+    memory = memory === d.card ? "" : d.card;
+    render();
+    return true;
+  }
+  if (a === "recall") d.card = memory;
   if (a === "zoom") {
     zoomed = d.card;
     render();
@@ -1068,6 +1250,7 @@ function afterUpdate(action, v) {
     menuOpen = false;
     encounter = 0;
   }
+  if (g?.round !== v.round || g?.stage !== v.stage) blows = {};
   if (action === "move" || action === "board") {
     beforeMove = lastStep;
     encounter = 0;
@@ -1170,6 +1353,7 @@ function pool() {
   return `<section class="frame satchel"><div class="albumtop"><div class="dial" style="--share:${share}" role="img" aria-label="${n} von ${goal} Karten"><b>${n}</b><small>/ ${goal}</small></div><div class="fill"><h2>Inventar</h2>
  <p>${n} von ${goal} Karten für das Deck dieser Runde gesammelt.</p></div></div>
  ${landRow}
+ ${landless() ? `<p class="landnote">${sprite("gem", "#c9a25a")}<span>Nur ${g.landstock.n} Länder. Für ein Deck dieser Größe solltest du mindestens ${g.landstock.need} haben.</span></p>` : ""}
  <div class="stats-panel">${stats}</div>
  <select aria-label="Kartenrolle" id="roleFilter">${options(filters, filter)}</select>
  ${cards.length ? "" : "<p>Noch keine Karten. Nimm eine Quest an!</p>"}

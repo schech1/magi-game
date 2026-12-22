@@ -10,12 +10,12 @@ Alle spielen gleichzeitig. Tippe auf einen Ort. Zu Nachbarorten reist du kostenl
 
 ## 03   Karten sammeln
 
-Wische im Dialog durch die Quests. Jeden Ort kannst du einmal erkunden: ein Funken, drei Karten, dazu Länder. Liegengelassene Karten bringen einen Hinweis. Gerüchte im Nebel schaltest du mit Hinweisen oder Treasure frei.
+Wische im Dialog durch die Quests. Jeden Ort kannst du einmal erkunden: ein Funken, drei Karten, in Farbregionen dazu Länder. Liegengelassene Karten bringen einen Hinweis. Gerüchte im Nebel schaltest du mit Hinweisen oder Treasure frei.
 
 ## 04   Lücken schließen
 
-Ali aus Kairo verkauft im Basar bessere Karten für Treasure. Der Schwarzmarkt sucht gezielt nach Wunsch und Farbe. Am Schrein tauschst du Länder. Die Sphinx stellt drei kostenlose Fragen. Ohne Funken und mit zu wenigen Karten hilft Commodore Guff im Basar.
+Ali aus Kairo verkauft im Basar bessere Karten für Treasure. Der Schwarzmarkt sucht gezielt nach Wunsch und Farbe. Am Schrein tauschst du Länder. Die Sphinx stellt drei kostenlose Fragen, bei Tocasia gräbst du dreimal umsonst. Ohne Funken und mit zu wenigen Karten hilft Commodore Guff im Basar.
 
 ## 05   Duell spielen
 
-Beim Endspurt bleiben nur noch wenige Minuten. Schlage dein Lager auf, wenn du fertig bist. Baue danach dein Deck: 30 Karten in Runde 1, 40 in Runde 2, danach 60. Eine Seite meldet das Ergebnis, die andere bestätigt. Sieg 3 Punkte, Remis 1.
+Beim Endspurt bleiben nur noch wenige Minuten. Schlage dein Lager auf, wenn du fertig bist. Im Zeitstrudel wählst du ein Land. Baue danach dein Deck: 30 Karten in Runde 1, 40 in Runde 2, danach 60. Eine Seite meldet das Ergebnis, die andere bestätigt. Sieg 3 Punkte, Remis 1.
