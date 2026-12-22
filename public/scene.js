@@ -1548,6 +1548,11 @@ function uiAction(a, d) {
     return true;
   }
   if (a === "recall") d.card = memory;
+  if (a === "handto") {
+    handTo = d.id;
+    render();
+    return true;
+  }
   if (a === "zoom") {
     zoomed = d.card;
     render();
@@ -1730,7 +1735,7 @@ function pool() {
         : `<div class="sleeve">${mini(c.id, "", true)}</div>`,
     )
     .join("");
-  return `<section class="frame satchel"><div class="albumtop"><div class="dial" style="--share:${share}" role="img" aria-label="${n} von ${goal} Karten"><b>${n}</b><small>/ ${goal}</small></div><div class="fill"><h2>Inventar</h2>
+  return `${guestDesk()}<section class="frame satchel"><div class="albumtop"><div class="dial" style="--share:${share}" role="img" aria-label="${n} von ${goal} Karten"><b>${n}</b><small>/ ${goal}</small></div><div class="fill"><h2>Inventar</h2>
  <p>${n} von ${goal} Karten für das Deck dieser Runde gesammelt.</p></div></div>
  ${landRow}
  ${landless() ? `<p class="landnote">${sprite("gem", "#c9a25a")}<span>Nur ${g.landstock.n} Länder. Für ein Deck dieser Größe solltest du mindestens ${g.landstock.need} haben.</span></p>` : ""}

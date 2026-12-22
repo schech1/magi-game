@@ -22,9 +22,13 @@ Danach läuft Teferis Zeitstrudel von selbst, etwa eine Minute lang. „Zeitstru
 
 ## Karten ausgeben
 
-1. Im Tab Leitung zuerst Rückgaben entgegennehmen und bestätigen.
-2. Danach die nach Lagerfach sortierte Ausgabe abarbeiten und jede Karte als ausgegeben markieren. Die Foil-Fragen der Sphinx hängen daran.
-3. Wurde eine ausgegebene Karte getauscht, erst die Rückgabe bestätigen, dann neu ausgeben. Das Spiel erzwingt diese Reihenfolge noch nicht.
+Im Tab Leitung steht oben die Kartenübergabe. Wähle den Spieler, der gerade bei dir am Tisch ist. Ihr seht beide dieselben Kartenbilder und bestätigt beide. Erst dann gilt eine Karte als ausgegeben oder zurückgegeben. Wer zuerst tippt, ist egal, und solange die andere Seite fehlt, geht „Rückgängig“.
+
+1. Zuerst Rückgaben: Du tippst „Erhalten“, der Spieler „Zurückgegeben“.
+2. Dann die nach Lagerfach sortierte Ausgabe: Du tippst „Übergeben“, der Spieler „Erhalten“. Die Foil-Fragen der Sphinx hängen daran.
+3. „Karten einfordern“ holt eine Karte zurück. Sie verschwindet sofort aus dem Inventar. War sie schon ausgegeben, bestätigt ihr danach die Rückgabe. Am Spielende forderst du so alle Karten ein.
+
+Eine getauschte Karte lässt sich erst neu ausgeben, wenn der frühere Besitzer sie zurückgegeben hat. Spieler bestätigen nach der Reise auf der Startseite, während der Reise im Inventar. Spielst du selbst mit, genügt für deine eigenen Karten eine Bestätigung. Kann ein Spieler nicht bestätigen, etwa mit leerem Akku, schließt du die Übergabe unter „Spieler kann nicht bestätigen?“ allein ab. Das steht dann im Verlauf.
 
 In der Spielerliste korrigierst du Funken, Treasure und Hinweise und weist freie Karten per ID zu. Im Deckbau kannst du außerdem als Nothilfe bis zu vier günstige Kreaturen einer Farbe aus dem normalen Pool ergänzen. Das ist unabhängig von Commodore Guff.
 

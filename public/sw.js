@@ -1,4 +1,4 @@
-const version = "funkenreise-v26";
+const version = "funkenreise-v27";
 self.addEventListener("install", (ev) =>
   ev.waitUntil(
     caches
@@ -8,6 +8,7 @@ self.addEventListener("install", (ev) =>
           "/",
           "/app.js",
           "/scene.js",
+          "/desk.js",
           "/title.webp",
           "/world.webp",
           "/guff.webp",
