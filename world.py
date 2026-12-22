@@ -7,17 +7,19 @@ from pathlib import Path
 COLORS = "WUBRG"
 BIOMES = dict(zip(COLORS, ["Ebene", "Insel", "Sumpf", "Gebirge", "Wald"]))
 NAMES = ["Benalia", "Tolarianische Akademie", "Urborg", "Shiv", "Llanowar",
-         "Bazaar of Baghdad", "Yavimaya", "Visitarium", "Arena von Estark", "Caves of Koilos", "Tocasia's Dig Site"]
-PLACES = dict(zip(COLORS+"HSVAXD", NAMES))
+         "Bazaar of Baghdad", "Yavimaya", "Visitarium", "Arena von Estark", "Caves of Koilos", "Tocasia's Dig Site", "Reflecting Pool"]
+PLACES = dict(zip(COLORS+"HSVAXDP", NAMES))
 ROLES = ["Günstige Kreatur","Spotremoval","Card Draw","Massremoval","Ramp","Counterspell","Große Kreatur","Elf","Farbfixing",
          "Artefakt/Verzauberung entfernen","Bounce","Discard","Friedhof zurückholen","Lebensgewinn"]
 SIGNS = ["Azorius","Orzhov","Dimir","Rakdos"]
-PATHS = dict(H=COLORS+"SVAXD", S="HGW", V="HWU", A="HUB", X="HBRD", D="HXR")
+PATHS = dict(H=COLORS+"SVAXDP", S="HGW", V="HWU", A="HUB", X="HBRD", D="HXR", P="HAXRB")
 # The five regions lie on a ring in WUBRG order; walking only reaches the two neighbours.
 RING = {c: COLORS[i-1]+COLORS[(i+1)%5] for i, c in enumerate(COLORS)}
 CLUE_CAP = 6   # a planeswalker's notebook holds at most this many clues
 TAGS = dict(W=[0,1,3,6,0], U=[0,2,5,6,5], B=[0,1,2,3,1], R=[0,1,2,6,0], G=[0,4,6,7,7])
 REL = {"W":"Licht","U":"Nebel","B":"Asche","R":"Funken","G":"Dornen"}
+
+BASIC_CHANCE = 40
 
 # Quest names per biome: exploring, a cheap errand and a richer expedition.
 ERRANDS = {
@@ -29,9 +31,11 @@ ERRANDS = {
 }
 QUEST_DEFAULTS = dict(tag="", need="", count=0, coins=0, hints=0, fixed="", phase=1, limit="repeat",
                       cond="", color="", card="",
-                      # Outside the five regions: colours the cards come from, colours of the three basic lands,
-                      # a card everybody finds once, and rare cards that are certain to be shown.
-                      area="", lands="", gift="", rare=0,
+                      # Outside the five regions: colours the cards come from, a card everybody finds once,
+                      # and rare cards that are certain to be shown.
+                      area="", gift="", rare=0,
+                      # Chance in percent that one of the cards is a basic land of the region.
+                      basics=0,
                       # "common": commons plus one rarer card, "uncommon": rarer cards plus one common, "": any card.
                       rarity="",
                       # Unlocking: clues and treasure are spent once, the quest then stays open for that player.
@@ -47,8 +51,8 @@ def default_quests():
     for c in COLORS:
         cheap, rich = ERRANDS[c]
         add(key="erkunde"+c, loc=c, title="Erkunde "+PLACES[c], kind="cards", cost=1, show=3, take=3, limit="player", coins=1, rarity="common")
-        add(key="streif"+c, loc=c, title=cheap, kind="cards", cost=1, show=4, take=2, rarity="common")
-        add(key="expedition"+c, loc=c, title=rich, kind="rich", cost=2, show=6, take=3, price_hints=2, rarity="uncommon")
+        add(key="streif"+c, loc=c, title=cheap, kind="cards", cost=1, show=4, take=2, rarity="common", basics=BASIC_CHANCE)
+        add(key="expedition"+c, loc=c, title=rich, kind="rich", cost=2, show=6, take=3, price_hints=2, rarity="uncommon", basics=BASIC_CHANCE)
     # Exploring works everywhere. Between the regions you find what the neighbours left behind, but no basic lands.
     for c, kind, area in (("H", "any", ""), ("S", "cards", "GW"), ("V", "cards", "WU"),
                           ("A", "cards", "UB"), ("X", "cards", "BR"), ("D", "artifacts", "")):
@@ -139,6 +143,15 @@ def in_tier(c,tier):
     r=c.get("rarity")
     return not tier or not r or (r=="common")==(tier=="common")
 
+def distinct(cards,ids,n):
+    """Up to n random ids with different names. Second copies only fill the gaps."""
+    ids=random.sample(ids,len(ids))
+    first,rest,names=[],[],set()
+    for i in ids:
+        (rest if cards[i]["name"] in names else first).append(i)
+        names.add(cards[i]["name"])
+    return (first+rest)[:n]
+
 def reward(g,p,quest,pool):
     """Sample distinct copies. Only normal inventory is eligible for fallbacks."""
     c=p["loc"]
@@ -148,6 +161,10 @@ def reward(g,p,quest,pool):
     normal={i:v for i,v in everything.items() if in_tier(v,quest.get("rarity"))}
     ids=[]
     fallback=False
+    def fresh(hits):
+        """Leave out second copies of cards that are already shown, if there is anything else."""
+        names={everything[i]["name"] for i in ids}
+        return [i for i in hits if everything[i]["name"] not in names] or hits
     def take(match,backup=None):
         nonlocal fallback
         hits=[i for i,v in normal.items() if match(v)]
@@ -160,7 +177,7 @@ def reward(g,p,quest,pool):
         if not hits:
             hits=list(normal)
         if hits:
-            key=random.choice(hits)
+            key=random.choice(fresh(hits))
             ids.append(key)
             normal.pop(key,None)
     def fill(match):
@@ -170,7 +187,7 @@ def reward(g,p,quest,pool):
         if quest.get("rarity") and show>1 and len(ids)<show:
             other=[i for i,v in everything.items() if i not in ids and not in_tier(v,quest["rarity"]) and match(v)]
             if other:
-                ids.append(random.choice(other))
+                ids.append(random.choice(fresh(other)))
         if len(ids)<show and len(normal)<show-len(ids):
             normal.update({i:v for i,v in everything.items() if i not in ids})
         while len(ids)<show and normal:

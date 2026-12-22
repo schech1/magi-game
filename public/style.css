@@ -2316,19 +2316,6 @@ button.company:focus-visible {
   width: 18px;
   height: auto;
 }
-.peekcard {
-  padding: 0;
-  border: 0;
-  background: none;
-  cursor: zoom-in;
-}
-.peekcard .mtg {
-  transition: transform 0.15s;
-}
-.peekcard:hover .mtg,
-.peekcard:focus-visible .mtg {
-  transform: translateY(-4px);
-}
 .reward .pickline {
   margin: 0 0 12px;
   font-size: 1.15em;
@@ -2613,33 +2600,39 @@ button:disabled .orb {
 }
 .pentagram {
   position: relative;
-  width: min(240px, 70vw);
+  width: min(330px, 84vw);
   aspect-ratio: 1;
-  margin: 8px auto 4px;
+  margin: 6px auto 4px;
+  background: url(/pentagram.webp) center / contain no-repeat;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 8px 14px #000c);
+  animation: ember 3.2s steps(6) infinite alternate;
 }
-.pentagram svg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  fill: none;
-  stroke: #b48cff88;
-  stroke-width: 0.8;
-  filter: drop-shadow(0 0 3px #b48cff66);
+@keyframes ember {
+  to {
+    filter: drop-shadow(0 8px 14px #000c) brightness(1.22);
+  }
 }
 .pentagram .mana {
   position: absolute;
   transform: translate(-50%, -50%);
-  width: 46px;
-  height: 46px;
+  width: 17%;
+  height: 17%;
   min-width: 0;
+  min-height: 0;
   padding: 0;
+  display: grid;
+  place-items: center;
+  border: 0;
   border-radius: 50%;
-  border: 2px solid var(--tone);
-  background: radial-gradient(circle at 35% 30%, #fff8, var(--tone) 45%, #0008);
-  color: #0c0816;
-  font-weight: bold;
-  box-shadow: 0 0 10px var(--tone);
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--tone) 55%, transparent), transparent);
+}
+.pentagram .mana svg {
+  width: 52%;
+  filter: drop-shadow(0 0 5px var(--tone));
+}
+.pentagram .mana:is(:hover, :focus-visible):not(:disabled) svg {
+  transform: scale(1.25);
 }
 .pentagram .mana:disabled {
   filter: grayscale(1) brightness(0.45);
@@ -3096,4 +3089,134 @@ button.tile:not(:disabled):hover { filter: brightness(1.08); }
 #bag svg {
   flex: none;
   min-width: 18px;
+}
+
+/* ── Bezahlen ───────────────────────────────────────────────────── */
+.payment {
+  z-index: 12;
+}
+.payment .frame {
+  width: min(100%, 380px);
+  padding: 22px 20px;
+  text-align: center;
+}
+.payment h2 {
+  margin: 4px 0 12px;
+}
+.payment .altar {
+  display: grid;
+  place-items: center;
+}
+.payment .altar .portrait {
+  width: 96px;
+}
+.payment .altar .mtg {
+  width: 128px;
+}
+.payment .price {
+  display: flex;
+  justify-content: center;
+  gap: 26px;
+  margin: 16px 0 4px;
+}
+.payment .price div {
+  display: grid;
+  grid-template-columns: auto auto;
+  align-items: center;
+  gap: 0 8px;
+}
+.payment .price svg,
+.payment .price .orb {
+  width: 34px;
+  height: 34px;
+}
+.payment .price b {
+  font-size: 2.1em;
+  line-height: 1;
+  color: var(--gold);
+}
+.payment .price span {
+  grid-column: span 2;
+  color: var(--dim);
+}
+.payment .afterwards {
+  margin: 6px 0;
+}
+.payment.paid .commands,
+.payment.paid .afterwards {
+  visibility: hidden;
+}
+.toll {
+  position: fixed;
+  z-index: 32;
+  width: 26px;
+  height: 26px;
+  margin: -13px 0 0 -13px;
+  pointer-events: none;
+  filter: drop-shadow(0 0 7px #ffd36b);
+}
+.toll svg,
+.toll .orb {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.toll.hints {
+  filter: drop-shadow(0 0 7px #bfe0ff);
+}
+
+/* ── Ohne Funken: Quests erkalten ───────────────────────────────── */
+.talk.cold {
+  filter: grayscale(1) brightness(0.72);
+}
+.lacking {
+  color: var(--dim);
+}
+
+/* ── Der Schrein am Reflecting Pool ─────────────────────────────── */
+.basins {
+  display: grid;
+  gap: 6px;
+  margin: 10px 0;
+}
+.basin {
+  display: grid;
+  grid-template-columns: 24px 1fr 44px 62px 44px;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 8px;
+  border-left: 3px solid var(--tone);
+  background: color-mix(in srgb, var(--tone) 9%, transparent);
+}
+.basin > svg {
+  width: 22px;
+}
+.basin label {
+  display: grid;
+  line-height: 1.1;
+}
+.basin .step {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  font-size: 1.5em;
+  text-align: center;
+}
+.basin input {
+  width: 100%;
+  min-width: 0;
+  text-align: center;
+  margin: 0;
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+.basin input::-webkit-inner-spin-button {
+  display: none;
+}
+
+/* Neighbours in the fog keep their name, so nobody has to guess where a road leads. */
+.node.veiled .placename {
+  display: block;
+  font-size: 0.78em;
+  opacity: 0.86;
 }

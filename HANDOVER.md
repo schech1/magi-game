@@ -15,21 +15,24 @@ Stand 22. Dezember 2026. Gearbeitet wird auf `master` in [schech1/magi-game](htt
 - Neuer Titel **Funkenreise · Ein Planeswalker-Abenteuer**. Orte aus Dominaria: Benalia, Tolarianische Akademie, Urborg, Shiv, Llanowar, Bazaar of Baghdad (Mitte), Yavimaya, Visitarium (Sphinx), Arena von Estark, Caves of Koilos (Artefakte), Tocasia's Dig Site (Artefakte, neben Koilos).
 - Quests sind Daten in `g["quests"]` (`world.default_quests`). Je Farbregion: „Erkunde X“ (1 Funke, drei Karten der Region, einmal pro Spieler), eine günstige Quest (1 Funke, 2 aus 4) und eine Expedition (2 Funken, 3 aus 6, 2 Hinweise zum Freischalten). Dazu Bibliotheksschein in Tolaria (1 Funke, Petschaft), Yavimayas Wurzeln und Der letzte Hüter ab Runde 2. Diese drei und Der Handelsposten erscheinen erst, wenn passende Karten im Bestand sind, derzeit fehlen sie. Die Spielleitung bearbeitet, löscht und ergänzt alles im Tab „Quests & Orte“. Questtexte erklären die Belohnung bewusst nicht. Gezeigt/Behalten muss später an den echten Kartenpool angepasst werden.
 - Belohnungen werden nie automatisch vergeben. Der Spieler wählt und bestätigt mit „Belohnung annehmen“. Die Karten fliegen ins Inventar oben rechts.
-- Standardländer: Jede Quest in einer Farbregion bringt pro Reise zusätzlich 3, dann 2, dann 1 Standardland (`game.bonus`). Mehrere gleiche Länder liegen als Stapel mit Zahl.
+- Standardländer (`game.bonus`): 3 beim Erkunden einer Farbregion, 1 für die erste weitere Quest je Region und Reise. Dazu mit `BASIC_CHANCE` ein Standardland unter den Karten (Feld `basics`). Mehrere gleiche Länder liegen als Stapel mit Zahl.
+- Schrein: nur am Reflecting Pool (`P`, gemalt mit `tools/pool_map.py`). `shrine` bekommt die gewünschte Verteilung `lands`, die Summe muss gleich bleiben.
+- Spähen vor einer Quest gibt es nicht mehr. Alles, was kostet, läuft im Client über `bill`, `askPrice` und `spend` (scene.js).
 - Bazaar of Baghdad: Shop mit 6 Karten für je 2 Treasure, für alle gleich, neu bei jedem Reisestart (`g["bazaar"]`). Dazu „Feilschen im Basar“ (2 Funken, beliebige Karten, wiederholbar) und „Der Handelsposten“ (legendär, Trading Post).
 - Caves of Koilos: „Tief in den Höhlen von Koilos“ (1 Funke, Artefakte) und die Verwertung von Karten.
 - Rarität: `rarity` an der Quest ist `common` (Commons plus eine Uncommon), `uncommon` (alles Seltenere plus eine Common) oder leer (`world.reward`). Eigene Raritäten: Spalte `rarity_override`, gesetzt mit `py cards.py rarity`.
 - Besondere Karten: Spalte `special` in cards.sqlite3, gesetzt mit `py cards.py special`. Sie glitzern und sind vor Gilde und Koilos geschützt (`game.special_card`). Welche Karten es sind, nennt der Nutzer noch.
 - Die speziellen Quests erarbeitet der Nutzer noch.
-- Erkunden gibt es an allen elf Orten, einmal pro Spieler im ganzen Spiel. Die Felder `area` (Farben der Karten), `lands` (Farben von drei Standardländern, derzeit nirgends gesetzt), `gift` (Archaeological Dig an der Dig Site, `game.find_gift`) und `rare` (garantierte Rares) stehen an der Quest, nicht im Editor.
+- Erkunden gibt es an elf Orten (nicht am Reflecting Pool), einmal pro Spieler im ganzen Spiel. Die Felder `area` (Farben der Karten), `gift` (Archaeological Dig an der Dig Site, `game.find_gift`) und `rare` (garantierte Rares) stehen an der Quest, nicht im Editor.
 - Diamanten (`relics.py`): `g["peace"]` und `g["dug"]` merken, wer welchen von Mangara bzw. aus der Ausgrabung hat. `p["deeds"]` sammelt abgeschlossene Quests. Die sechs Hiebe zählt nur der Client.
 - Ohne Funken liefert `relics.alive` die Orte mit freien Aktionen, die übrigen werden grau (`.ash`).
 - Zeitstrudel (`carousel.py`): eigene Phase `Karussell` zwischen Reise und Deckbau, läuft über `game.tick`. In dieser Phase fragt der Client alle 1,2 Sekunden nach.
 - `game.modernize` bringt ältere Räume einmalig auf den neuen Stand (`LAYOUT`).
+- Der Nebel (`mist` in atmosphere.js) deckt die ganze Karte, bekannte Orte sind Löcher darin. Weltenwandeln zeigt `portal`.
 - Porträts: `tools/portrait_kit.py` mit Mangara, Tocasia und Teferi.
 - Alis Stand im Basar (`game.stock_stall`, `stall_price`): acht Uncommons oder Seltenere pro Reise für 1 oder 2 Treasure. Porträt aus `tools/ali_portrait.py`, Dig Site aus `tools/dig_map.py`.
 - Gerüchte: `price_hints`, `price_coins` und `near` an der Quest. `game.reveal` zeigt pro Besuch höchstens ein neues Gerücht, `game.unlock` bezahlt. Je Spieler in `rumors` und `unlocked`, beides bleibt.
-- Schwarzmarkt (`game.market`, `game.blackmarket`): nur im Basar mit mindestens 1 Treasure und 1 Hinweis. Wünsche in `wishes` (scene.js), Farbe auf dem Pentagramm, zwei Karten zur Wahl.
+- Schwarzmarkt (`game.market`, `game.blackmarket`): nur im Basar mit mindestens 1 Treasure und 1 Hinweis. Wünsche in `wishes` (scene.js), Farbe auf dem Pentagramm (`tools/pentagram.py`), zwei verschiedene Karten zur Wahl.
 - Abenteurergilde (`game.guild`, `join_guild`, `guild_cards`): Commodore Guff im Basar, einmal pro Reise, ohne Funken und unter `DECK_MIN` + `GUILD_SPARE`. Karten nur aus der Art `guild`, bis dahin Platzhalter. Porträt aus `tools/guff_portrait.py`.
 - NPC-Rat (`game.advisers`, `counsel`): ein Hinweis pro Figur und Reise, nur ohne eigene Hinweise und wenn sie sonst nichts haben.
 - Rätselsphinx ([sphinx.py](sphinx.py), `game.riddle`, `answer`): drei freie Fragen, gestaffelter Lohn, dann die Meisterfrage. Sphinx's Revelation gibt es zweimal (`PRIZES`), der Nutzer besitzt genau zwei Exemplare. Foil-Fragen erst ab Runde 2 und für ausgegebene Karten (`sent`). Fragen nach bereisten Ländern greifen bei der Art `carousel`.
@@ -39,7 +42,7 @@ Stand 22. Dezember 2026. Gearbeitet wird auf `master` in [schech1/magi-game](htt
 - Die Farbregionen liegen auf einem Ring (`world.RING`, WUBRG). Reisen zu Nachbarn ist kostenlos und dauert 10 Sekunden (`game.TRAVEL`). Weltenwandeln (`move` mit `warp`) erreicht jeden Ort in 2 Sekunden (`game.WARP`) und kostet einen Funken. In der Zeit läuft die Figur sichtbar über die Karte, auch bei den anderen Spielern, und der Server lehnt andere Aktionen mit „Du bist noch unterwegs.“ ab.
 - Reisen haben kein festes Zeitlimit. Die Spielleitung startet mit `omen` den Endspurt (Dauer `g["minutes"]`), alle sehen „Das Jahr neigt sich dem Ende zu“. Die eigene Figur hat einen pulsierenden Ring und ein „Du“-Schild.
 - Mitspieler leuchten auf der Karte in der Farbe, von der sie die meisten Karten haben (`game.tint`). Der eigene Ring pulsiert dezent alle 3,2 s.
-- Beim Reisen läuft die eigene Figur im Dialog von Ort zu Ort. Die Lupe auf Karten ist ein Augen-Symbol; beim Spähen vergrößert ein Antippen der Karte.
+- Beim Reisen läuft die eigene Figur im Dialog von Ort zu Ort. Die Lupe auf Karten ist ein Augen-Symbol.
 - Belohnung: Man darf weniger Karten wählen als erlaubt. Liegengelassenes bringt einen Hinweis pro Quest, in Koilos ein Treasure pro Karte (`game.finish`). Hinweise sind auf sechs begrenzt (`world.CLUE_CAP`, `game.clue`). Jeder neu entdeckte Ort bringt einen Hinweis. Auswahl und Annehmen stehen oben, ein Pfeil unten rechts zeigt weiteren Inhalt an.
 - Frühes Lager: Wer mit Funken übrig das Lager aufschlägt, ist `rested`: +1 Funke zu Beginn der nächsten Reise, und die Paarungsanzeige meldet „startet mit einer Karte mehr auf der Hand“ (am Tisch umzusetzen).
 - Caves of Koilos auf der Weltkarte: Felsbogen mit zerbrochenem Thran-Tor, phyrexianischem Glühen, Dünen und Stacheln, nach den Artworks von Caves of Koilos (APC, DMU), Thran Portal und Portal to Phyrexia. Neu malbar mit `tools/koilos_map.py` (braucht Pillow) aus der alten `world.webp`.
@@ -74,7 +77,7 @@ Stand 22. Dezember 2026. Gearbeitet wird auf `master` in [schech1/magi-game](htt
 | [public/scene.js](public/scene.js) | Titel, Lobby, Karte, Begegnungen, Inventar, Wischen und Menü |
 | [public/art.js](public/art.js) und [style.css](public/style.css) | Sprites, Klänge, Glühwürmchen, Layout und Schriftarten. Die Karte und der Titel sind lokale WebP-Dateien. |
 | [public/cast.js](public/cast.js) | Wählbare Figuren und Porträts der Questgeber |
-| [public/atmosphere.js](public/atmosphere.js) und [atmosphere.css](public/atmosphere.css) | Tageslicht, Nebel, Ortsbilder, Weltenriss, Lagerfeuer, Observer-Kamera, Turnier und Siegerehrung |
+| [public/atmosphere.js](public/atmosphere.js) und [atmosphere.css](public/atmosphere.css) | Tageslicht, Nebel, Ortsbilder, Portal, Lagerfeuer, Observer-Kamera, Turnier und Siegerehrung |
 | [public/life.js](public/life.js) und [modern.css](public/modern.css) | Bewegung auf der Karte und moderne Designschicht über style.css |
 
 Der tatsächliche Stack ist Python mit SQLite und direkt ausgeliefertem JavaScript. Node wird für die Browserprüfung gebraucht. Pro Raum wird ein JSON-Spielstand gespeichert. Nur eine Serverinstanz pro Datenbank betreiben. Bei neuen Browserdateien die Offline-Liste und Versionskennung in [sw.js](public/sw.js) mitpflegen.
@@ -101,7 +104,7 @@ Unter Windows heißt der Aufruf `py`. `playtest.cjs` ist veraltet. Was geprüft 
 1. **Gildenpool:** Der Nutzer kauft Karten und schickt einen ManaBox-Export. Import mit `--kind guild`, danach entfallen die Platzhalter.
 2. **Einkaufsliste des Nutzers, daran erinnern:** 8 Archaeological Dig (fest geplant), vielleicht 8 Ornithopter und 8 Onulet für Tocasia's Dig Site.
 3. **Diamanten und Karussell-Länder:** laufen mit Platzhaltern. Exporte folgen, Arten `quest` und `carousel`.
-4. **Standardländer:** 3/2/1 je Region und Reise ist dem Nutzer womöglich zu viel. Entscheidung offen.
+4. **Bestand:** Dünne Rollen stehen in der [Rollenmatrix](docs/rollenmatrix.md), der Nutzer füllt sie auf. Weitere Artefakte für die Ausgrabung folgen.
 5. **Questreihen:** genau eine pro Farbe. Der Inhalt kommt vom Nutzer, vorher nicht bauen.
 6. **Kartenausgabe absichern:** Eine getauschte Karte kann zur Ausgabe erscheinen, obwohl die alte Rückgabe noch offen ist. Eine Sperre auf dem Server fehlt.
 7. **Spielbarkeit prüfen:** besonders die Zahl der Länder und Runde 3, siehe [Balancing](docs/balancing.md).

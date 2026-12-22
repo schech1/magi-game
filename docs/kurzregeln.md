@@ -14,7 +14,7 @@ Wische im Dialog durch die Quests. Jeden Ort kannst du einmal erkunden: ein Funk
 
 ## 04   Lücken schließen
 
-Ali aus Kairo verkauft im Basar bessere Karten für Treasure. Der Schwarzmarkt sucht gezielt nach Wunsch und Farbe. Am Schrein tauschst du Länder. Die Sphinx stellt drei kostenlose Fragen, bei Tocasia gräbst du dreimal umsonst. Ohne Funken und mit zu wenigen Karten hilft Commodore Guff im Basar.
+Ali aus Kairo verkauft im Basar bessere Karten für Treasure. Der Schwarzmarkt sucht gezielt nach Wunsch und Farbe. Am Reflecting Pool tauschst du Standardländer. Die Sphinx stellt drei kostenlose Fragen, bei Tocasia gräbst du dreimal umsonst. Ohne Funken und mit zu wenigen Karten hilft Commodore Guff im Basar.
 
 ## 05   Duell spielen
 

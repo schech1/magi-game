@@ -14,7 +14,7 @@ Beim Beitritt wählt jeder eine von acht Figuren, sie ist reine Optik. Die Leitu
 
 ## Während der Reise
 
-Orte, an denen man noch nie war, liegen im Nebel. Mit den verbrauchten Funken aller Spieler wird es Abend, im Endspurt Nacht.
+Orte, an denen man noch nie war, liegen unter dichtem Nebel. Mit den verbrauchten Funken aller Spieler wird es Abend, im Endspurt Nacht.
 
 Eine Reise läuft ohne Zeitlimit. „Endspurt“ im Menü startet die Uhr mit der eingestellten Dauer. Danach gibt „+5 min“ mehr Zeit. „Pause“ hält alles an. Du kannst die Reise auch direkt beenden. Offene, bezahlte Angebote füllt das Spiel dann automatisch auf.
 

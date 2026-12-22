@@ -6,7 +6,7 @@ import json
 TRAVEL=10  # seconds a planeswalker walks to a neighbouring place
 WARP=2     # seconds of a planeswalk to any place, costs one spark
 from world import (COLORS, RING, BIOMES, PLACES, PATHS, ROLES, TAGS, NPCS, QUEST_DEFAULTS, BASICS, CONDITIONS, CLUE_CAP, require, code,
-                   inventory, demo, reward, in_tier, ley, routes, default_quests)
+                   inventory, demo, reward, distinct, in_tier, ley, routes, default_quests)
 from tournament import standings, match, draw, advance, result
 from cards import collection
 import sphinx
@@ -17,7 +17,7 @@ from pathlib import Path
 # Figures a player can choose; purely cosmetic. Drawn in public/cast.js.
 LOOKS=("hero","knight","mage","elf","goblin","necro","dwarf","leonin")
 
-LAYOUT=2   # version of places and default quests a room was created with
+LAYOUT=3   # version of places and default quests a room was created with
 
 def new(title="",binder=None):
     """A fresh campaign. Uses the card database when there is one, otherwise the demo binder."""
@@ -73,18 +73,27 @@ def upgrade(g):
     return fresh
 
 def modernize(g):
-    """Older rooms get Tocasia's Dig Site. Basic lands are only found in the five regions."""
-    if "D" not in g["places"]:
-        g["places"]["D"]=PLACES["D"]
-        g["paths"]["D"]=PATHS["D"]
-        for k in "HX":
-            if k in g["paths"] and "D" not in g["paths"][k]:
-                g["paths"][k]+="D"
-        have={q["key"] for q in g["quests"]}
-        g["quests"]+=[q for q in default_quests() if q["loc"]=="D" and q["key"] not in have]
+    """Older rooms get the new places and the current rules of the built-in quests."""
+    have={q["key"] for q in g["quests"]}
+    for k in "DP":
+        if k in g["places"]:
+            continue
+        g["places"][k]=PLACES[k]
+        g["paths"][k]=PATHS[k]
+        for other in PATHS[k]:
+            if other in g["paths"] and k not in g["paths"][other]:
+                g["paths"][other]+=k
+        g["quests"]+=[q for q in default_quests() if q["loc"]==k and q["key"] not in have]
+    rules={q["key"]:q for q in default_quests()}
     for q in g["quests"]:
-        if q["key"] in ["erkunde"+k for k in "HSVAXD"]:
-            q.update(lands="",gift="Archaeological Dig" if q["loc"]=="D" else "")
+        q.pop("lands",None)
+        if q["key"] in rules:
+            q.update({k:rules[q["key"]][k] for k in ("gift","basics")})
+    for p in g["players"].values():
+        if p.get("offer") and not p["offer"].pop("paid",True):
+            p["offer"]=None     # a preview from the time when quests could be scouted
+    if g["stage"]=="Reise":
+        g["bazaar"]=[i for i in g["bazaar"] if in_tier(g["cards"][i],"uncommon")]
     g["layout"]=LAYOUT
 
 def wander(g,force=False):
@@ -212,9 +221,11 @@ def blackmarket(g,p,d,pool):
     require(hits,"So etwas hat der Schwarzmarkt gerade nicht.")
     p["coins"]-=MARKET_COINS
     p["hints"]-=MARKET_HINTS
-    ids=random.sample(hits,min(MARKET_SHOW,len(hits)))
+    ids=distinct(g["cards"],hits,MARKET_SHOW)
+    if len({g["cards"][i]["name"] for i in ids})==1:
+        ids=ids[:1]     # two copies of the same card are no choice
     q=dict(key="schwarzmarkt",title="Schwarzmarkt",kind="market",cost=0,take=1,show=len(ids))
-    p["offer"]=dict(id=code(6),ids=ids,q=q,paid=True,take=1,expires=0,sub=False,bonus=0)
+    p["offer"]=dict(id=code(6),ids=ids,q=q,take=1,sub=False,bonus=0)
 
 # Commodore Guff's adventurers' guild: the safety net for a library that is too small.
 DECK_MIN=[30,40,60]
@@ -303,7 +314,7 @@ def join_guild(g,p,pool):
         msg="Commodore Guff seufzt und schiebt dir einen Stapel Karten hin."
     p["flags"].append("guild")
     q=dict(key="gilde",title="Abenteurergilde",kind="guild",cost=0,take=len(ids),show=len(ids))
-    p["offer"]=dict(id=code(6),ids=ids,q=q,paid=True,take=len(ids),expires=0,sub=False,bonus=0)
+    p["offer"]=dict(id=code(6),ids=ids,q=q,take=len(ids),sub=False,bonus=0)
     return msg
 
 def advisers(g,p):
@@ -337,11 +348,11 @@ def gift(g,p,pool,n,rarities):
     mine=colours(g,p)
     fit=[i for i in wanted if set(g["cards"][i]["color"])<=mine]
     source=fit if len(fit)>=n else wanted
-    return random.sample(source,min(n,len(source)))
+    return distinct(g["cards"],source,n)
 
 def present(p,ids,title):
     q=dict(key="sphinx",title=title,kind="sphinx",cost=0,take=1,show=len(ids))
-    p["offer"]=dict(id=code(6),ids=ids,q=q,paid=True,take=1,expires=0,sub=False,bonus=0)
+    p["offer"]=dict(id=code(6),ids=ids,q=q,take=1,sub=False,bonus=0)
 
 PRIZE="Sphinx's Revelation"
 PRIZES=2
@@ -422,17 +433,17 @@ def stall_price(c):
 
 def stock_stall(g):
     free=[i for i,v in inventory(g).items() if v["kind"]=="normal"]
-    better=[i for i in free if in_tier(g["cards"][i],"uncommon")]
-    rest=[i for i in free if i not in set(better)]
-    ids=random.sample(better,min(STALL,len(better)))
-    return ids+random.sample(rest,min(STALL-len(ids),len(rest)))
+    return distinct(g["cards"],[i for i in free if in_tier(g["cards"][i],"uncommon")],STALL)
 
 def tier(g):
     return min(g["round"]-1,2)
 
-def bonus(g,p):
-    """Basic lands for any quest in a biome: 3 for the first of a journey, then 2, then 1."""
-    return max(0,3-p["counts"].get(p["loc"],0)) if p["loc"] in COLORS else 0
+def bonus(g,p,q):
+    """Basic lands on top of a quest in one of the five regions: 3 for exploring it, 1 for the first other quest of a journey."""
+    loc=p["loc"]
+    if loc not in COLORS or q.get("kind")=="lands":
+        return 0
+    return 3 if q["key"]=="erkunde"+loc else int(not p["counts"].get(loc))
 
 def fulfilled(g,me,p,q):
     """Entry conditions the game master set for a quest."""
@@ -494,7 +505,7 @@ def gain(g,p,ids):
 
 def finish(g,p,chosen):
     o=p["offer"]
-    require(o and o["paid"] and len(chosen)<=o["take"] and len(set(chosen))==len(chosen)
+    require(o and len(chosen)<=o["take"] and len(set(chosen))==len(chosen)
             and (o["q"].get("kind")!="relic" or chosen)
             and all(i in o["ids"] for i in chosen),"Bitte höchstens die angezeigte Anzahl wählen.")
     gain(g,p,chosen)
@@ -516,46 +527,26 @@ def explore(g,p,d,pool):
     if action=="pick":
         require(o and o["id"]==d["id"],"Angebot abgelaufen.")
         return finish(g,p,d["ids"])
-    if action=="release":
-        require(o and not o["paid"],"Wähle zuerst deine Belohnung.")
-        p["offer"]=None
-        return
-    require(not o or not o["paid"],"Nimm zuerst deine Belohnung an.")
-    if not o:
-        require(not d.get("id"),"Die Vorschau ist abgelaufen.")
-        q=next((q for q in quests(g,p,pool) if q["key"]==d["key"]),None)
-        require(q,"Diese Quest ist nicht mehr verfügbar.")
-        require(p["ap"]>=q["cost"],"Nicht genug Funken.")
-        ids,sub=reward(g,p,q,pool)
-        require(ids,"Hier gibt es nichts mehr zu holen.")
-        if q.get("tag") and sub:
-            require(d.get("fallback"),"Die gewünschte Rolle ist vergriffen. Stattdessen andere Karten nehmen?")
-        o=dict(id=code(6),ids=ids,q=q,paid=False,take=min(q["take"],len(ids)),expires=time.time()+60,sub=sub,bonus=0)
-        p["offer"]=o
-    else:
-        require(d.get("id")==o["id"],"Vorschau prüfen.")
-    q=o["q"]
-    if action=="peek":
-        require(p["hints"]>0 and not o.get("seen"),"Kein Hinweis übrig.")
-        p["hints"]-=1
-        o["seen"]=True
-        return
+    require(not o,"Nimm zuerst deine Belohnung an.")
+    q=next((q for q in quests(g,p,pool) if q["key"]==d["key"]),None)
+    require(q,"Diese Quest ist nicht mehr verfügbar.")
     require(p["ap"]>=q["cost"],"Nicht genug Funken.")
-    p["ap"]-=q["cost"]
+    ids,sub=reward(g,p,q,pool)
+    require(ids,"Hier gibt es nichts mehr zu holen.")
+    if q.get("tag") and sub:
+        require(d.get("fallback"),"Die gewünschte Rolle ist vergriffen. Stattdessen andere Karten nehmen?")
     loc=p["loc"]
     k=q["key"]
-    if loc in COLORS and q.get("kind")!="lands":
-        extra=bonus(g,p)
+    if loc in COLORS and len(ids)>2 and random.randrange(100)<q.get("basics",0):
+        ids[random.randrange(1,len(ids)-1)]="land-"+loc+"-0"
+    p["ap"]-=q["cost"]
+    o=p["offer"]=dict(id=code(6),ids=ids,q=q,take=min(q["take"],len(ids)),sub=sub,bonus=0)
+    extra=bonus(g,p,q)
+    if extra:
         p["lands"][loc]+=extra
+        o.update(bonus=extra,lands={loc:extra})
+    if k!="erkunde"+loc:
         p["counts"][loc]=p["counts"].get(loc,0)+1
-        o["bonus"]=extra
-        o["lands"]={loc:extra} if extra else {}
-    elif q.get("lands"):
-        found=[random.choice(q["lands"]) for _ in range(3)]
-        for c in found:
-            p["lands"][c]+=1
-        o["bonus"]=3
-        o["lands"]={c:found.count(c) for c in COLORS if c in found}
     if q.get("gift"):
         extra=find_gift(g,p,q["gift"])
         if extra:
@@ -574,7 +565,6 @@ def explore(g,p,d,pool):
     if k not in p["deeds"]:
         p["deeds"].append(k)
     p["coins"]+=q.get("coins",0)
-    o.update(paid=True,expires=0)
     if clue(p,q.get("hints",0)):
         return reveal(g,p,loc)
 
@@ -594,7 +584,7 @@ def start(g):
 def close_travel(g):
     for p in g["players"].values():
         o=p["offer"]
-        if o and o["paid"]:
+        if o:
             finish(g,p,o["ids"][:o["take"]])
         p.update(offer=None,riddle=None)
     g.update(shop=[],trades=[],bazaar=[],deadline=0,paused=0)
@@ -610,13 +600,7 @@ def tick(g):
     if g["deadline"] and now>=g["deadline"]:
         close_travel(g)
         return True
-    changed=False
-    for p in g["players"].values():
-        o=p["offer"]
-        if o and not o["paid"] and o["expires"]<=now:
-            p["offer"]=None
-            changed=True
-    return changed or moved
+    return moved
 
 
 def busy(g):
@@ -711,13 +695,16 @@ def special(g,me,p,d,pool):
     elif action=="counsel":
         return counsel(g,p,d["npc"])
     elif action=="peace":
-        return relics.peace(g,me,p,d["card"])
+        return relics.peace(g,me,p,d["cards"])
     elif action=="dig":
         return relics.dig(g,me,p,d["tile"])
     elif action=="shrine":
-        require(loc in COLORS and p["lands"][d["from"]]>0,"Kein passendes Land.")
-        p["lands"][d["from"]]-=1
-        p["lands"][loc]+=1
+        wanted=d["lands"]
+        require(loc=="P","Länder tauschst du am Reflecting Pool.")
+        require(set(wanted)==set(COLORS) and all(type(n)==int and n>=0 for n in wanted.values())
+                and sum(wanted.values())==sum(p["lands"].values()),"Die Zahl der Länder muss gleich bleiben.")
+        p["lands"]={c:wanted[c] for c in COLORS}
+        return "Das Wasser glättet sich. Deine Länder haben sich verwandelt."
     elif action=="bazaar":
         i=d["card"]
         require(loc=="H" and i in g["bazaar"],"Diese Karte ist schon verkauft.")
@@ -834,7 +821,7 @@ def configure(g,d):
         if cond!="role":
             q["need"]=""
         before=next((x for x in g["quests"] if x["key"]==d["key"]),{})
-        q.update({k:before.get(k,QUEST_DEFAULTS[k]) for k in ("area","lands","gift","rare")} if before.get("loc")==d["loc"] else {})
+        q.update({k:before.get(k,QUEST_DEFAULTS[k]) for k in ("area","gift","rare","basics")} if before.get("loc")==d["loc"] else {})
         if q["kind"]=="fixed":
             require(q["fixed"] in g["cards"] and special_card(g["cards"][q["fixed"]]),"Wähle eine Legende oder Questkarte.")
             require(not any(x.get("fixed")==q["fixed"] for x in g["quests"] if x["key"]!=d["key"]),"Diese Legende ist schon an eine Quest gebunden.")
@@ -889,9 +876,6 @@ def act(g,me,admin,d):
             delta=time.time()-g["paused"]
             if g["deadline"]:
                 g["deadline"]+=delta
-            for t in g["players"].values():
-                if t["offer"]:
-                    t["offer"]["expires"]+=delta
             g["paused"]=0
         return
     require(not g["paused"],"Die Partie pausiert.")
@@ -975,7 +959,7 @@ def act(g,me,admin,d):
         log(g,"Spielleitung · "+t["name"]+" · "+a+" "+str(i))
         return
     require(p and g["stage"]=="Reise" and not p["out"],"Keine laufende Reise.")
-    if a in ("take","peek","pick","release"):
+    if a in ("take","pick"):
         p["ready"]=False
         return explore(g,p,d,inventory(g))
     require(not p["offer"],"Bitte erst das offene Angebot abschließen.")
@@ -1026,7 +1010,7 @@ def view(g,me,admin):
     if me:
         p=g["players"][me]
         v["p"]={k:value for k,value in p.items() if k not in ["riddle","history","heard"]}
-        v.update(bonus=bonus(g,p),routes=routes(g,p["loc"]),riddle={k:p["riddle"][k] for k in ("q","options","master")} if p.get("riddle") and p["loc"]=="V" else None,
+        v.update(routes=routes(g,p["loc"]),riddle={k:p["riddle"][k] for k in ("q","options","master")} if p.get("riddle") and p["loc"]=="V" else None,
                  master=master_open(p),
                  quests=[{k:x for k,x in q.items() if k not in ("fixed","need")} for q in quests(g,p,pool)],
                  rumors=[dict(key=q["key"],title=q["title"],price_hints=q["price_hints"],price_coins=q["price_coins"],
@@ -1048,7 +1032,8 @@ def view(g,me,admin):
         if g["stage"]=="Reise":
             v["alive"]=relics.alive(g,me,p)
             if relics.mangara(g,me,p,p["loc"]):
-                v["mangara"]=dict(wants=RING[p["loc"]],cards=relics.tokens(g,p,p["loc"]))
+                found=relics.tokens(g,p,p["loc"])
+                v["mangara"]=dict(wants=RING[p["loc"]],cards=found,ready=relics.sealed(found))
             if p["loc"]=="D":
                 v["dig"]=dict(field=g["dig"]["field"],left=max(0,relics.DIGS-p["digs"]))
         if p["loc"]=="H":

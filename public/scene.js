@@ -21,10 +21,13 @@ let encounter = 0,
   blows = {},
   memory = "",
   whirlState = "",
-  tribute = "",
+  tribute = {},
+  wish = { key: "", lands: {} },
+  asking = null,
+  paying = false,
   ticker = [];
 // Light and mood of every place; the five colours come from hue.
-const tones = { H: "#ffcf7a", S: "#7fdcae", V: "#f0c56a", A: "#f0907a", X: "#ff9f55", D: "#e8c884" };
+const tones = { H: "#ffcf7a", S: "#7fdcae", V: "#f0c56a", A: "#f0907a", X: "#ff9f55", D: "#e8c884", P: "#8ad8e8" };
 const tone = (k) => hue[k] || tones[k] || "#ffda8b";
 const phone = matchMedia("(hover: none) and (pointer: coarse)").matches;
 const lore = {
@@ -65,6 +68,10 @@ const lore = {
   D: [
     "Hier lehrte Tocasia die Brüder Urza und Mishra, die Vergangenheit auszugraben. Unter dem Sand liegt noch mehr.",
     "Artefakte der Thran · Graben ohne Funken",
+  ],
+  P: [
+    "Fünf Steine stehen um ein stilles Becken. Wer hineinsieht, erblickt nicht sich selbst, sondern jedes Land, das er je betreten hat.",
+    "Schrein · Standardländer tauschen, kostenlos",
   ],
 };
 const npcInfo = {
@@ -180,7 +187,7 @@ function coords() {
         [34, 33],
         [61, 30],
         [34, 63],
-        [54, 67],
+        [68, 90],
         [10, 56],
       ][j++];
   return xy;
@@ -233,7 +240,7 @@ function map(here) {
       const [x, y] = xy[k];
       const side = x > 70 ? "east" : x < 26 ? "west" : "";
       const body = `${!current ? sprite("gem", hue[k] || "#b88742") : ""}<span class="placename ${side}">${e(title)}</span>`;
-      return `<button class="node ${current ? "current" : ""} ${focus ? "focus" : ""} ${reachable ? "" : "far"} ${spent(k) ? "spent" : ""} ${g.ley[k] < 3 ? "weak" : ""}" style="left:${x}%;top:${y}%" data-action="dest" data-body="${e(JSON.stringify({ k }))}" aria-label="${e(title)}" ${!here || g.p?.offer || road(g.me) ? "disabled" : ""}>${body}</button>`;
+      return `<button class="node ${current ? "current" : ""} ${focus ? "focus" : ""} ${reachable ? "" : "far"} ${spent(k) ? "spent" : ""} ${here && reachable && g.known && !g.known.includes(k) ? "veiled" : ""} ${g.ley[k] < 3 ? "weak" : ""}" style="left:${x}%;top:${y}%" data-action="dest" data-body="${e(JSON.stringify({ k }))}" aria-label="${e(title)}" ${!here || g.p?.offer || road(g.me) ? "disabled" : ""}>${body}</button>`;
     })
     .join("");
   let folk = "";
@@ -369,13 +376,6 @@ function mini(i, extra = "", bare = false) {
 function stack(id, n, extra = "") {
   return `<div class="stack" ${extra}>${Array.from({ length: Math.min(n, 3) }, (_, j) => `<div class="layer" style="--j:${j}">${mini(id + j)}</div>`).join("")}<b class="count">${n}</b></div>`;
 }
-function preview(o) {
-  return `<section class="frame dialog peek ${tall ? "tall" : ""}" id="location" style="--tone:${tone(g.p.loc)}">${grip}<div class="dialogtop"><div class="place">${sprite("clue")} Du spähst voraus</div><small id="expiry"></small></div>
- <h3>${e(o.q.title)}</h3>
- <p class="pickline">${o.take < o.ids.length ? `Du darfst <b>${o.take} von ${o.ids.length}</b> behalten.` : `Du bekommst alle ${o.ids.length}.`} Tippe eine Karte an, um sie groß zu sehen.</p>
- <div class="hand small">${o.ids.map((i) => `<button class="peekcard" data-action="zoom" data-body="${e(JSON.stringify({ card: i }))}" aria-label="Karte vergrößern">${mini(i, "", true)}</button>`).join("")}</div>
- <div class="commands">${rich("Annehmen " + orbs(o.q.cost), "take", { id: o.id }, "primary")}${btn("Ablehnen", "release")}</div></section>`;
-}
 function reward(o) {
   if (chosen.offer !== o.id)
     chosen = {
@@ -394,7 +394,7 @@ function reward(o) {
   return `<div class="curtain glory ${fresh && motion() ? "fresh" : ""}"><section class="reward">
  <div class="rays" aria-hidden="true"></div>
  <small class="kicker">${e(o.q.title)}</small><h2>Belohnung!</h2>
- <p class="pickline">${all ? "" : `Wähle bis zu ${o.take === 1 ? "eine Karte" : o.take + " Karten"} · <b>${n} / ${o.take}</b>${leftNote(o)}`}</p>
+ <p class="pickline">${all ? "" : `${o.take === 1 ? "Wähle eine Karte" : `Wähle bis zu ${o.take} Karten`} · <b>${n} / ${o.take}</b>${leftNote(o)}`}</p>
  <div class="commands centered top">${primary(claimLabel(o.take - n), "pick", { id: o.id })}</div>
  <div class="hand">${landsOnly ? stack(o.ids[0].slice(0, 7), o.ids.length, 'style="--i:0" data-chosen') : o.ids
    .map((i, j) =>
@@ -445,15 +445,14 @@ function blackMarket() {
   const ring = ["W", "U", "B", "R", "G"];
   const at = (i) => {
     const a = -Math.PI / 2 + (i * 2 * Math.PI) / 5;
-    return [50 + 40 * Math.cos(a), 50 + 40 * Math.sin(a)];
+    return [50 + 32.6 * Math.cos(a), 50 + 32.6 * Math.sin(a)];
   };
-  const star = [0, 2, 4, 1, 3, 0].map((i) => at(i).join(",")).join(" ");
   const names = { W: "Weiß", U: "Blau", B: "Schwarz", R: "Rot", G: "Grün" };
-  return `${head}<p class="flavor">„${e(wishes[marketRole])}“ – in welcher Farbe?</p>
- <div class="pentagram"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="40"/><polyline points="${star}"/></svg>${ring
+  return `${head}<p class="flavor">„${e(wishes[marketRole])}“ – in welcher Farbe? Lege deinen Finger auf den Stein.</p>
+ <div class="pentagram">${ring
    .map((c, i) => {
      const [x, y] = at(i);
-     return `<button class="mana" style="left:${x}%;top:${y}%;--tone:${hue[c]}" data-action="market" data-body="${e(JSON.stringify({ role: marketRole, color: c }))}" ${m[marketRole].includes(c) ? "" : "disabled"} aria-label="${names[c]}">${c}</button>`;
+     return `<button class="mana" style="left:${x}%;top:${y}%;--tone:${hue[c]}" data-action="market" data-body="${e(JSON.stringify({ role: marketRole, color: c }))}" ${m[marketRole].includes(c) ? "" : "disabled"} aria-label="${names[c]}" title="${names[c]}">${sprite("gem", hue[c])}</button>`;
    })
    .join("")}</div>
  <div class="commands">${btn("Zurück", "mrole", { role: "" })}</div>`;
@@ -537,18 +536,157 @@ const gems = { W: "Schneediamant", U: "Himmelsdiamant", B: "Nachtdiamant", R: "P
 function mangaraPage() {
   const c = g.p.loc,
     { wants, cards } = g.mangara;
-  if (!cards.includes(tribute)) tribute = "";
-  const sides = [...wants].map((k) => `<b style="color:${hue[k]}">${loc(k)}</b>`).join(" oder ");
+  for (const k in tribute) if (!cards[k]?.includes(tribute[k])) delete tribute[k];
+  const sides = [...wants].map((k) => `<b style="color:${hue[k]}">${loc(k)}</b>`).join(" und ");
+  const missing = [...wants].filter((k) => !cards[k].length);
   return `<img class="guff" src="/mangara.webp" width="768" height="512" alt="Mangara von Corondor mit weißem Bart und Bernsteinstab, fünf Diamanten schweben über der Hand">
- <h3>Mangara von Corondor</h3><small>Diplomat · fünf Diamanten, für jede Region nur einer</small>
- <p class="flavor">„Du hast dieser Region auf jede Weise gedient. Doch Frieden braucht zwei Seiten. Bring mir ein Zeichen der Nachbarn, und ich gebe dir, was ich hüte.“</p>
- <p class="deal">Du gibst: eine Karte aus ${sides}<br>Du bekommst: <b>${gems[c]}</b> ${sprite("gem", hue[c])}</p>
- ${
-   cards.length
-     ? `<p class="pickline tributeline">Wähle dein Friedenszeichen · <b>${tribute ? 1 : 0} / 1</b></p><div class="hand small sacrifices">${cards.map((i) => `<button class="choose tribute ${i === tribute ? "on" : ""}" data-action="tribute" data-body="${e(JSON.stringify({ card: i }))}" aria-pressed="${i === tribute}">${mini(i)}</button>`).join("")}</div>
- <div class="commands">${primary("Frieden schließen", "peace", {}, !tribute)}</div>`
-     : `<p>Du hast noch keine passende Karte. Mangara wartet, aber vielleicht kommt dir jemand zuvor.</p>`
- }`;
+ <h3>Mangara von Corondor</h3><small>Diplomat · fünf Diamanten, jeden nur einmal</small>
+ <p class="flavor">„Du hast dieser Region auf jede Weise gedient. Doch Frieden braucht alle Seiten. Bring mir ein Zeichen von beiden Nachbarn, und ich gebe dir, was ich hüte.“</p>
+ <p class="deal">Du gibst: je eine Karte aus ${sides}<br>Du bekommst: <b>${gems[c]}</b> ${sprite("gem", hue[c])}</p>
+ ${[...wants]
+   .map((k) =>
+     cards[k].length
+       ? `<p class="pickline">Zeichen aus <b style="color:${hue[k]}">${loc(k)}</b></p><div class="hand small sacrifices">${cards[k].map((i) => `<button class="choose tribute ${i === tribute[k] ? "on" : ""}" data-action="tribute" data-body="${e(JSON.stringify({ card: i, side: k }))}" aria-pressed="${i === tribute[k]}">${mini(i)}</button>`).join("")}</div>`
+       : `<p class="pickline">Dir fehlt noch eine Karte aus <b style="color:${hue[k]}">${loc(k)}</b>.</p>`,
+   )
+   .join("")}
+ ${missing.length ? "<p>Mangara wartet, aber vielleicht kommt dir jemand zuvor.</p>" : `<div class="commands">${primary("Frieden schließen", "peace", {}, Object.keys(tribute).length !== 2)}</div>`}`;
+}
+// The shrine at the Reflecting Pool turns basic lands into others, as many as you like.
+function shrine(p) {
+  const key = JSON.stringify(p.lands),
+    total = Object.values(p.lands).reduce((a, b) => a + b, 0);
+  if (wish.key !== key) wish = { key, lands: { ...p.lands } };
+  const head = `<div class="talk"><div class="portrait">${sprite("gem", "#8ad8e8")}</div><div><h3>Der Schrein am Reflecting Pool</h3><small>Tausche Standardländer, so viele du willst. Es kostet nichts.</small></div></div>`;
+  if (!total) return `${head}<p>Du hast noch keine Standardländer.</p>`;
+  return `${head}<div class="basins">${entries(lands)
+    .map(
+      ([k, name]) =>
+        `<div class="basin" style="--tone:${hue[k]}">${sprite("gem", hue[k])}<label for="wish${k}">${name}<small>du hast ${p.lands[k]}</small></label>${btn("−", "pour", { k, n: -1 }, "step")}<input id="wish${k}" data-wish="${k}" type="number" inputmode="numeric" min="0" max="${total}" value="${wish.lands[k]}" aria-label="${name}">${btn("+", "pour", { k, n: 1 }, "step")}</div>`,
+    )
+    .join("")}</div><p class="pickline" id="wishleft"></p><div class="commands">${primary("Länder verwandeln", "shrine")}${btn("Zurücksetzen", "pour", {})}</div>`;
+}
+// Keep the sum right without redrawing the page, so typing is not interrupted.
+function balance() {
+  const left = $("wishleft");
+  if (!left || !g.p) return;
+  const sum = (x) => Object.values(x).reduce((a, b) => a + b, 0);
+  const free = sum(g.p.lands) - sum(wish.lands);
+  left.innerHTML = free ? `Noch <b>${free}</b> ${free === 1 ? "Land" : "Länder"} zu verteilen` : "Alle Länder sind verteilt.";
+  for (const el of document.querySelectorAll("[data-wish]")) {
+    const n = wish.lands[el.dataset.wish];
+    if (document.activeElement !== el || +el.value !== n) el.value = n;
+  }
+  for (const b of document.querySelectorAll('[data-action="pour"].step')) {
+    const { k, n } = JSON.parse(b.dataset.body);
+    b.disabled = n > 0 ? free < 1 : wish.lands[k] < 1;
+  }
+  const go = document.querySelector('[data-action="shrine"]');
+  if (go) go.disabled = free !== 0 || JSON.stringify(wish.lands) === JSON.stringify(g.p.lands);
+}
+function pour(k, n) {
+  const sum = (x) => Object.values(x).reduce((a, b) => a + b, 0);
+  const free = sum(g.p.lands) - sum(wish.lands);
+  wish.lands[k] = Math.max(0, Math.min(wish.lands[k] + free, Math.round(n) || 0));
+  balance();
+}
+document.addEventListener("input", (ev) => {
+  const k = ev.target.dataset?.wish;
+  if (k && ev.target.value !== "") pour(k, +ev.target.value);
+});
+document.addEventListener("focusout", (ev) => ev.target.dataset?.wish && balance());
+
+// ── Paying ──────────────────────────────────────────────────────
+// What an action costs: sparks, treasure and clues. Nothing for everything that is free.
+function bill(a, d) {
+  const p = g?.p;
+  if (!p || g.stage !== "Reise") return null;
+  const name = (i) => g.cards[i]?.name_de || g.cards[i]?.name || "Eine verdeckte Karte";
+  if (a === "take") {
+    const q = g.quests.find((x) => x.key === d.key);
+    return q?.cost ? { title: q.title, verb: "Quest annehmen", ap: q.cost, icon: bust(givers[p.loc] || "hero", tone(p.loc)) } : null;
+  }
+  if (a === "move" && d.warp) return { title: "Weltenwandeln nach " + g.places[d.dest], verb: "Portal öffnen", ap: 1, icon: sprite("gem", tone(d.dest)) };
+  if (a === "unlock") {
+    const r = g.rumors?.find((x) => x.key === d.key);
+    return r && { title: r.title, verb: "Dem Gerücht folgen", hints: r.price_hints, coins: r.price_coins, icon: sprite("clue") };
+  }
+  if (a === "riddle" && g.master && (p.sphinx?.asked || 0) >= 3) return { title: "Die Meisterfrage der Sphinx", verb: "Frage hören", ap: 1, icon: sprite("clue") };
+  if (a === "bazaar") return { title: name(d.card), verb: "Kaufen", coins: g.prices?.[d.card] || 1, card: d.card };
+  if (a === "buy") return { title: name(d.card), verb: "Kaufen", coins: 2, card: d.card };
+  if (a === "inspect") return { title: "Verdeckte Karte ansehen", verb: "Aufdecken", hints: 1, card: d.card };
+  if (a === "market") return { title: `${d.role} in ${colors[d.color]}`, verb: "Handel eingehen", coins: 1, hints: 1, icon: bust("necro", "#8a6bbf") };
+  if (a === "guild" && g.guild?.price === "donation") return { title: "Spende an die Abenteurergilde", verb: "Spenden", coins: p.coins, hints: p.hints, icon: sprite("cards") };
+  if (a === "accept") {
+    const t = g.trades.find((x) => x.id === d.id);
+    return t?.price && t.ids.length < 2 ? { title: name(t.ids[0]), verb: "Kaufen", coins: t.price, card: t.ids[0] } : null;
+  }
+  return null;
+}
+const purse = { ap: ["Funke", "Funken", () => '<i class="orb big"></i>'], coins: ["Treasure", "Treasure", () => sprite("gold")], hints: ["Hinweis", "Hinweise", () => sprite("clue")] };
+function askPrice() {
+  const c = bill(asking.a, asking.d);
+  if (!c) {
+    asking = null;
+    return "";
+  }
+  const due = Object.keys(purse).filter((k) => c[k]);
+  const short = due.some((k) => g.p[k] < c[k]);
+  return `<div class="curtain payment"><section class="frame" role="dialog" aria-modal="true" aria-label="Bezahlen"><small class="kicker">Bist du sicher?</small><h2>${e(c.title)}</h2>
+ <div class="altar">${c.card ? mini(c.card) : `<div class="portrait">${c.icon}</div>`}</div>
+ <div class="price">${due.map((k) => `<div>${purse[k][2]()}<b>${c[k]}</b><span>${purse[k][c[k] === 1 ? 0 : 1]}</span></div>`).join("")}</div>
+ <p class="afterwards">${short ? "Das reicht leider nicht." : `Danach hast du noch ${due.map((k) => `${g.p[k] - c[k]} ${purse[k][g.p[k] - c[k] === 1 ? 0 : 1]}`).join(" und ")}.`}</p>
+ <div class="commands centered">${primary(c.verb, "pay", {}, short)}${btn("Doch nicht", "unpay")}</div></section></div>`;
+}
+// Sparks, coins and clues leave the counters above and drop into the quest one after the other.
+async function spend(c) {
+  const goal = document.querySelector(".payment .altar > *");
+  if (!c || !goal || !motion()) return;
+  document.querySelector(".payment")?.classList.add("paid");
+  const to = goal.getBoundingClientRect(),
+    x = to.left + to.width / 2,
+    y = to.top + to.height / 2;
+  const flights = [];
+  let n = 0;
+  for (const [k, stat] of [["ap", "stat-ap"], ["coins", "stat-coins"], ["hints", "stat-hints"]])
+    for (let j = 0; j < Math.min(c[k] || 0, 6); j++) {
+      const from = $(stat)?.getBoundingClientRect() || { left: innerWidth / 2, top: 0, width: 0, height: 0 };
+      const sx = from.left + from.width / 2,
+        sy = from.top + from.height / 2,
+        delay = 130 * n++;
+      const el = document.createElement("i");
+      el.className = "toll " + k;
+      el.innerHTML = purse[k][2]();
+      el.style.cssText = `left:${sx}px;top:${sy}px`;
+      document.body.appendChild(el);
+      const bend = (n % 2 ? 1 : -1) * 46;
+      const flight = el.animate(
+        [
+          { translate: "0 0", scale: 0.6, rotate: "0deg", opacity: 0 },
+          { translate: `${bend * 0.4}px 26px`, scale: 1.5, rotate: "90deg", opacity: 1, offset: 0.2 },
+          { translate: `${(x - sx) * 0.5 + bend}px ${(y - sy) * 0.45}px`, scale: 1.7, rotate: "300deg", opacity: 1, offset: 0.6 },
+          { translate: `${x - sx}px ${y - sy}px`, scale: 0.5, rotate: "720deg", opacity: 1 },
+        ],
+        { duration: 620, delay, easing: "ease-in", fill: "both" },
+      );
+      flights.push(
+        flight.finished.then(() => {
+          el.remove();
+          chime(k === "coins" ? "coin" : k === "ap" ? "spark" : "page");
+          goal.animate([{ scale: 1, filter: "brightness(1)" }, { scale: 1.12, filter: "brightness(2.1)" }, { scale: 1, filter: "brightness(1)" }], { duration: 200 });
+          for (let s = 0; s < 6; s++) {
+            const bit = document.createElement("i");
+            bit.className = "grit";
+            bit.style.cssText = `left:${x}px;top:${y}px;background:${{ ap: "#ffb347", coins: "#ffe08a", hints: "#cfe6ff" }[k]}`;
+            document.body.appendChild(bit);
+            const a = (s / 6) * Math.PI * 2 + n;
+            bit.animate([{ translate: "0 0" }, { translate: `${Math.cos(a) * 54}px ${Math.sin(a) * 54}px`, opacity: 0 }], { duration: 380, easing: "ease-out" }).finished.then(() => bit.remove());
+          }
+        }),
+      );
+    }
+  await Promise.all(flights);
+  await new Promise((done) => setTimeout(done, 140));
 }
 // Tocasia's dig: every tile takes a few blows, the finds are shared by the whole table.
 const BLOWS = 6;
@@ -690,7 +828,7 @@ function npcPage(key) {
         ? `<div class="hand small shop">${g.shop
             .map(
               (i) =>
-                `<div class="ware">${mini(i)}<div class="row">${g.cards[i] ? "" : btn("Spähen", "inspect", { card: i }, "", !p.hints)}${btn("2 Treasure", "buy", { card: i }, "", p.coins < 2)}</div></div>`,
+                `<div class="ware">${mini(i)}<div class="row">${g.cards[i] ? "" : btn("Aufdecken · 1 Hinweis", "inspect", { card: i }, "", !p.hints)}${btn("2 Treasure", "buy", { card: i }, "", p.coins < 2)}</div></div>`,
             )
             .join("")}</div>`
         : "<p>Der Karren ist leer.</p>"
@@ -727,7 +865,6 @@ function travel() {
     k = dest || c;
   const frame = (body, cls = "") =>
     `<article class="frame dialog ${cls} ${tall ? "tall" : ""}" id="location" style="--tone:${tone(k)}">${grip}${body}</article>`;
-  if (p.offer && !p.offer.paid) return preview(p.offer);
   const rest = road(g.me);
   if (rest) {
     const from = g.players[g.me].src,
@@ -780,7 +917,7 @@ function travel() {
   if (q.key === "finish")
     story = p.ready
       ? `<h3>Dein Lager steht.</h3><p>Du wartest am Feuer, bis alle Planeswalker zurück sind.</p>${g.players[g.me]?.rested ? `<p class="restnote">${sprite("ap")}<span>Früh gerastet: In der nächsten Reise hast du <b>1 Funken mehr</b>, und in deinem ersten Duell startest du mit <b>einer Karte mehr</b>.</span></p>` : ""}<div class="commands">${primary("Weiterreisen", "ready")}${g.admin ? phaseButton() : ""}</div>`
-      : `<h3>Deine Funken sind verglüht.</h3><p>Reisen, handeln und Schreine gehen weiter. Wenn du fertig bist, schlag dein Lager auf.</p>${g.guild?.state === "help" ? `<p class="deal">Deine Bibliothek ist noch zu klein. Commodore Guff von der Abenteurergilde hilft dir im ${e(g.places.H)}.</p>` : ""}<div class="commands">${primary("Lager aufschlagen", "ready")}${g.admin ? phaseButton() : ""}</div>`;
+      : `<h3>Deine Funken sind verglüht.</h3><p>Reisen, Handeln und der Schrein am Reflecting Pool kosten nichts. Wenn du fertig bist, schlag dein Lager auf.</p>${g.guild?.state === "help" ? `<p class="deal">Deine Bibliothek ist noch zu klein. Commodore Guff von der Abenteurergilde hilft dir im ${e(g.places.H)}.</p>` : ""}<div class="commands">${primary("Lager aufschlagen", "ready")}${g.admin ? phaseButton() : ""}</div>`;
   else if (q.key === "rumor") {
     const r = q.r;
     const price = [
@@ -813,8 +950,8 @@ function travel() {
           : t.limit === "phase"
             ? "Einmal pro Reise"
             : "Wiederholbar";
-    story = `<div class="talk ${tier}"><div class="portrait">${t.kind === "sign" ? sprite("seal") : t.kind === "fixed" ? sprite("gem", "#ffd36b") : bust(givers[c] || "hero", tone(c))}${tier === "q-legend" ? '<i class="glint"></i><i class="glint"></i><i class="glint"></i>' : ""}</div><div><h3>${e(t.title)}</h3><small>${note}</small></div></div>
- <div class="commands">${rich("Annehmen " + orbs(t.cost), "take", { key: t.key }, "primary", p.ap < t.cost)}${btn("Spähen · 1 Hinweis", "peek", { key: t.key }, "", p.ap < t.cost || !p.hints)}</div>`;
+    story = `<div class="talk ${tier} ${p.ap < t.cost ? "cold" : ""}"><div class="portrait">${t.kind === "sign" ? sprite("seal") : t.kind === "fixed" ? sprite("gem", "#ffd36b") : bust(givers[c] || "hero", tone(c))}${tier === "q-legend" ? '<i class="glint"></i><i class="glint"></i><i class="glint"></i>' : ""}</div><div><h3>${e(t.title)}</h3><small>${note}</small></div></div>
+ <div class="commands">${rich("Annehmen " + orbs(t.cost), "take", { key: t.key }, "primary", p.ap < t.cost)}${p.ap < t.cost ? `<small class="lacking">${p.ap ? "Dafür reichen deine Funken nicht." : "Du hast keine Funken mehr."}</small>` : ""}</div>`;
   }
   return frame(
     `<div class="dialogtop">${label}${page}</div>${["guff", "stall", "mangara", "dig"].includes(q.key) ? "" : vista(c)}${company(c)}${story}`,
@@ -891,13 +1028,13 @@ function render() {
     (offline ? " offline" : "") +
     (traveling && home ? " playing" : "") +
     (lobbying && home ? " camping" : "");
-  const glory = p?.offer?.paid && traveling ? reward(p.offer) : "";
+  const glory = p?.offer && traveling ? reward(p.offer) : "";
   const dealing = p && dealWith && g.players[dealWith] ? deal(dealWith) : sealsOpen && p ? seals() : "";
   const big = zoomed && picture(zoomed)
     ? `<div class="curtain zoomview" data-action="zoom" data-body='{"card":""}'><div class="tilt ${foil(g.cards[zoomed])}"><img src="${e(picture(zoomed))}" draggable="false" alt="${e(g.cards[zoomed]?.name || landName(zoomed))}"><i class="glare"></i></div><small>${e(g.cards[zoomed]?.type || "Standardland")} · Tippen zum Schließen</small></div>`
     : "";
   $("app").innerHTML =
-    `${lobbying ? "" : hud()}${page}${glory}${dealing}${big}${menuOpen && !tv ? gameMenu() : ""}${g.paused && !menuOpen ? `<div class="curtain"><div class="frame"><h2>Die Zeit ruht</h2>${g.admin ? primary("Fortsetzen", "pause") : ""}</div></div>` : ""}`;
+    `${lobbying ? "" : hud()}${page}${glory}${dealing}${asking && p ? askPrice() : ""}${big}${menuOpen && !tv ? gameMenu() : ""}${g.paused && !menuOpen ? `<div class="curtain"><div class="frame"><h2>Die Zeit ruht</h2>${g.admin ? primary("Fortsetzen", "pause") : ""}</div></div>` : ""}`;
   for (const el of document.querySelectorAll("details"))
     if (opened.includes(el.querySelector("summary").textContent))
       el.open = true;
@@ -905,6 +1042,7 @@ function render() {
   const view = [place, dest, encounter, p?.offer?.id, scrapFor, marketRole].join();
   if ($("location") && view === sheetView) $("location").scrollTop = scrolled;
   sheetView = view;
+  balance();
   enliven();
   openVista();
   daylight();
@@ -1162,12 +1300,29 @@ function uiAction(a, d) {
   }
   chime(a);
   if (a === "dig") return hack(d.tile, document.querySelector(`[data-action="dig"][data-body='{"tile":${d.tile}}']`));
-  if (a === "tribute") {
-    tribute = tribute === d.card ? "" : d.card;
+  if (a === "unpay") {
+    asking = null;
     render();
     return true;
   }
-  if (a === "peace") d.card = tribute;
+  if (a === "pour") {
+    if (d.k) pour(d.k, wish.lands[d.k] + d.n);
+    else {
+      wish.key = "";
+      render();
+    }
+    return true;
+  }
+  if (a === "tribute") {
+    // The same gold card cannot speak for both neighbours.
+    const off = tribute[d.side] === d.card;
+    for (const k in tribute) if (tribute[k] === d.card) delete tribute[k];
+    if (off) delete tribute[d.side];
+    else tribute[d.side] = d.card;
+    render();
+    return true;
+  }
+  if (a === "peace") d.cards = { ...tribute };
   if (a === "memory") {
     memory = memory === d.card ? "" : d.card;
     render();
@@ -1247,6 +1402,7 @@ function uiAction(a, d) {
 }
 function afterUpdate(action, v) {
   if (g?.stage !== v.stage) {
+    asking = null;
     menuOpen = false;
     encounter = 0;
   }
@@ -1262,7 +1418,7 @@ function afterUpdate(action, v) {
   }
   if (action === "trade" || action === "accept") sealsOpen = false;
   if (action === "market" || action === "move" || action === "board") marketRole = "";
-  if (action === "take" && v.p?.offer?.paid) chime("reveal");
+  if (action === "take" && v.p?.offer) chime("reveal");
   if (action === "ready") {
     menuOpen = false;
     encounter = 0;
@@ -1285,7 +1441,9 @@ document.addEventListener("keydown", (ev) => {
       startMenu();
       return;
     }
+    if (paying) return;
     if (zoomed) zoomed = "";
+    else if (asking) asking = null;
     else if (menuOpen) menuOpen = false;
     else if (dest) dest = "";
     else if (
@@ -1348,8 +1506,6 @@ function pool() {
         : `<div class="sleeve">${mini(c.id, "", true)}</div>`,
     )
     .join("");
-  // A few empty sleeves show that the album is still waiting for cards.
-  const empty = filter ? 0 : Math.min(6, Math.max(0, goal - n));
   return `<section class="frame satchel"><div class="albumtop"><div class="dial" style="--share:${share}" role="img" aria-label="${n} von ${goal} Karten"><b>${n}</b><small>/ ${goal}</small></div><div class="fill"><h2>Inventar</h2>
  <p>${n} von ${goal} Karten für das Deck dieser Runde gesammelt.</p></div></div>
  ${landRow}
@@ -1357,7 +1513,7 @@ function pool() {
  <div class="stats-panel">${stats}</div>
  <select aria-label="Kartenrolle" id="roleFilter">${options(filters, filter)}</select>
  ${cards.length ? "" : "<p>Noch keine Karten. Nimm eine Quest an!</p>"}
- <div class="album">${list}${'<div class="sleeve empty" aria-hidden="true"></div>'.repeat(empty)}</div></section>`;
+ <div class="album">${list}</div></section>`;
 }
 // Observer Mode as a game board: a large map, everyone's progress and the latest news.
 function board() {

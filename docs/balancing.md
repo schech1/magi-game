@@ -12,16 +12,16 @@ Alle Werte sind Startwerte und müssen am Tisch erprobt werden.
 
 Wege sind frei, Funken fließen in Quests und Weltenwandeln. In der ersten Reise bringt „Erkunde …“ in allen fünf Regionen 15 Karten, 15 Standardländer und 5 Treasure für 5 Funken. Auf dem Ring ist jede Region zu Fuß erreichbar. Es bleiben 11 Funken für günstige Quests (1 Funke, 2 Karten), Expeditionen (2 Funken, 3 Karten) und Koilos. „Erkunde …“ gibt es nur einmal pro Spieler und Region, spätere Reisen brauchen also mehr aus den anderen Quests.
 
-„Erkunde …“ an allen elf Orten bringt 33 Karten, 15 Standardländer, eine Archaeological Dig und 11 Treasure für 11 Funken. Damit lohnt sich Erkunden dort mehr als jede andere Quest.
+„Erkunde …“ an elf Orten bringt 33 Karten, 15 Standardländer, eine Archaeological Dig und 11 Treasure für 11 Funken. Damit lohnt sich Erkunden dort mehr als jede andere Quest.
 
 ## Worauf beim Test achten
 
 - Bleiben in Runde 1 noch Gründe für andere Quests als Erkunden?
 - Reichen die Länder? Die Gilde zählt sie mit, gibt aber selbst keine aus. Ein volles Kartenkonto kann trotzdem zu wenig Mana haben. Der Zeitstrudel bringt jedem ein Land pro Runde, den Schwächsten zwei.
-- Sind 3, 2 und 1 Standardland je Region und Reise zu viele, wenn der Schrein tauscht?
+- Reichen 3 Standardländer beim Erkunden, 1 für die erste weitere Quest je Region und Reise und 40 % Chance auf eines in der Auswahl?
 - Runde 3 verlangt 20 Karten mehr als Runde 2. Tragen sie farblich?
 - Lohnt es sich, Karten liegen zu lassen? Ein Hinweis pro Quest ist der Gegenwert.
 - Ist die Gilde zu bequem? Sie kostet nichts, wenn man vorher alles ausgibt.
 - Die Expeditionen kosten 2 Hinweise zum Freischalten. Mit 2 Hinweisen am Start ist die erste sofort bezahlbar.
 
-Die Werte stehen in `game.py` (`TRAVEL`, `WARP`, `MARKET_COINS`, `MARKET_HINTS`, `MARKET_SHOW`, `DECK_MIN`, `GUILD_SPARE`, `PRIZES`), `relics.py` (`FIELD`, `DIGS`), `carousel.py` (`LOOK`, `LEAD`, `TIME`, `LOW`), `world.py` (`CLUE_CAP`, `default_quests`) und `sphinx.py` (`ASK`). Funken, Runden und Endspurt stellt die Spielleitung in der Lobby ein.
+Die Werte stehen in `game.py` (`TRAVEL`, `WARP`, `MARKET_COINS`, `MARKET_HINTS`, `MARKET_SHOW`, `DECK_MIN`, `GUILD_SPARE`, `PRIZES`), `world.py` (`BASIC_CHANCE`), `relics.py` (`FIELD`, `DIGS`), `carousel.py` (`LOOK`, `LEAD`, `TIME`, `LOW`), `world.py` (`CLUE_CAP`, `default_quests`) und `sphinx.py` (`ASK`). Funken, Runden und Endspurt stellt die Spielleitung in der Lobby ein.

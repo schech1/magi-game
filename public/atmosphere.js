@@ -1,4 +1,4 @@
-// Light of the day, mist, places as panoramas, rifts, the campfire, the camera of the
+// Light of the day, mist, places as panoramas, portals, the campfire, the camera of the
 // Observer Mode and the award ceremony. Everything here is decoration; the rules live on the server.
 const lerp = (a, b, f) => a + (b - a) * f;
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
@@ -57,28 +57,103 @@ function nightLights(c, t) {
     if (i % 9 === 0) glow(c, w.x, w.y, 12, "255,176,80", 0.42 * n);
   });
 }
-// Places you have never been to lie in mist; it lifts when you arrive.
+// Whatever you have not visited lies under a thick bank of fog; it opens when you arrive.
+const FOG = 192;
+let fogTiles = null,
+  fogBank = null;
+function weave() {
+  // Two tileable sheets of fog, by day and by night, in five dithered shades.
+  const wave = [];
+  let seed = 7;
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (const [cells, weight] of [[3, 0.62], [7, 0.28], [13, 0.1]])
+    wave.push([cells, weight, Array.from({ length: cells * cells }, rnd)]);
+  const at = (x, y) =>
+    wave.reduce((sum, [n, weight, grid]) => {
+      const u = (x / FOG) * n,
+        v = (y / FOG) * n,
+        i = Math.floor(u),
+        j = Math.floor(v),
+        s = (k) => k * k * (3 - 2 * k),
+        p = (a, b) => grid[(b % n) * n + (a % n)];
+      return sum + weight * lerp(lerp(p(i, j), p(i + 1, j), s(u - i)), lerp(p(i, j + 1), p(i + 1, j + 1), s(u - i)), s(v - j));
+    }, 0);
+  const grid = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+  return [
+    [[74, 86, 116], [96, 109, 140], [122, 136, 166], [152, 165, 192], [184, 195, 216]],
+    [[22, 26, 54], [31, 37, 70], [42, 50, 88], [56, 66, 108], [74, 86, 132]],
+  ].map((shades) => {
+    const c = document.createElement("canvas");
+    c.width = FOG;
+    c.height = FOG;
+    const x = c.getContext("2d"),
+      img = x.createImageData(FOG, FOG);
+    for (let j = 0; j < FOG; j++)
+      for (let i = 0; i < FOG; i++) {
+        // Folding the noise makes round billows with dark seams instead of smears.
+        const billow = 1 - Math.abs(2 * at(i, j) - 1) * 2.1;
+        const n = clamp(billow) * 4.4 - 0.3 + (grid[(j % 4) * 4 + (i % 4)] / 16 - 0.47) * 0.8;
+        img.data.set([...shades[Math.round(clamp(n, 0, 4))], 255], (j * FOG + i) * 4);
+      }
+    x.putImageData(img, 0, 0);
+    return c;
+  });
+}
 function mist(c, t) {
   if (!g || g.stage !== "Reise" || !g.known) return;
-  const xy = coords(),
+  fogTiles ??= weave();
+  if (!fogBank) {
+    fogBank = document.createElement("canvas");
+    fogBank.width = fogBank.height = LIFE;
+  }
+  const f = fogBank.getContext("2d"),
+    xy = coords(),
     dark = nightfall();
+  let hidden = false;
+  f.globalCompositeOperation = "source-over";
+  const spread = (tile, dx, dy, alpha) => {
+    f.globalAlpha = alpha;
+    for (let y = -(((dy % FOG) + FOG) % FOG); y < LIFE; y += FOG)
+      for (let x = -(((dx % FOG) + FOG) % FOG); x < LIFE; x += FOG) f.drawImage(tile, Math.round(x), Math.round(y));
+  };
+  f.clearRect(0, 0, LIFE, LIFE);
+  spread(fogTiles[0], t * 2.2, t * 0.5, 1);
+  spread(fogTiles[0], -t * 1.4 + 70, 40, 0.42);
+  if (dark) {
+    spread(fogTiles[1], t * 2.2, t * 0.5, dark);
+    spread(fogTiles[1], -t * 1.4 + 70, 40, 0.42 * dark);
+  }
+  f.globalAlpha = 1;
+  // Every place you know is a hole in the fog with a ragged, breathing rim.
+  f.globalCompositeOperation = "destination-out";
   for (const k in g.places) {
     const clear = g.known.includes(k) && !(g.p?.loc === k && road(g.me));
     veils[k] ??= clear ? 0 : 1;
-    veils[k] = motion() ? clamp(veils[k] + (clear ? -0.045 : 0.05)) : clear ? 0 : 1;
-    const v = veils[k];
-    if (!v || !xy[k]) continue;
+    veils[k] = motion() ? clamp(veils[k] + (clear ? -0.035 : 0.05)) : clear ? 0 : 1;
+    if (veils[k] >= 1 || !xy[k]) {
+      hidden = true;
+      continue;
+    }
     const x = (xy[k][0] / 100) * LIFE,
-      y = (xy[k][1] / 100) * LIFE - 14,
-      open = (1 - v) * 34;
+      y = (xy[k][1] / 100) * LIFE - 16,
+      open = 1 - veils[k] * veils[k];
+    const hole = (px, py, r) => {
+      const shade = f.createRadialGradient(px, py, r * 0.55, px, py, r);
+      shade.addColorStop(0, "#000");
+      shade.addColorStop(1, "#0000");
+      f.fillStyle = shade;
+      f.fillRect(px - r, py - r, r * 2, r * 2);
+    };
+    hole(x, y, 58 * open);
     for (let i = 0; i < 9; i++) {
-      const a = (i / 9) * Math.PI * 2 + t * 0.05,
-        r = 10 + (i % 3) * 13 + open;
-      const rgb = (i % 2 ? [176, 190, 214] : [148, 164, 196]).map((x, j) => Math.round(lerp(x, [58, 70, 122][j], dark)));
-      c.fillStyle = `rgba(${rgb.join()},${(0.27 * v).toFixed(3)})`;
-      blob(c, x + Math.cos(a) * r * 1.25 + Math.sin(t * 0.3 + i) * 4, y + Math.sin(a) * r * 0.8, 25 - (i % 3) * 3, 13);
+      const a = (i / 9) * Math.PI * 2 + (k.charCodeAt(0) % 7);
+      hole(x + Math.cos(a) * 46 * open, y + Math.sin(a) * 36 * open, (20 + ((i * 7) % 11) + 2.5 * Math.sin(t * 0.5 + i * 2)) * open);
     }
   }
+  if (!hidden && Object.values(veils).every((v) => v === 0) && g.known.length >= Object.keys(g.places).length) return;
+  c.globalAlpha = 0.95;
+  c.drawImage(fogBank, 0, 0);
+  c.globalAlpha = 1;
 }
 
 /* ── Panorama of a place ─────────────────────────────────────────── */
@@ -111,44 +186,89 @@ function drawVista(t) {
   if (lifeCanvas) c.drawImage(lifeCanvas, x / 3, y / 3, W / 3, H / 3, 0, 0, W, H);
 }
 
-/* ── A rift between the worlds ───────────────────────────────────── */
-function rift(box, k, big = false) {
-  if (!motion() || !box) return;
-  const color = tone(k),
-    [px, py] = coords()[k] || [50, 50];
-  const el = document.createElement("div");
-  el.className = "rift" + (big ? " big" : "");
-  const side = (dir) =>
-    Array.from({ length: 11 }, (_, i) => {
-      const y = i * 10,
-        w = Math.sin((i / 10) * Math.PI) * 17;
-      return [50 + dir * w * (0.45 + Math.random() * 0.75), y];
-    });
-  const edge = [...side(-1), ...side(1).reverse()];
-  const shape = edge.map((p) => p.map((n) => n.toFixed(1)).join()).join(" ");
-  // The place on the other side shows through the crack.
-  const hole = edge.map(([x, y]) => `${x.toFixed(1)}% ${y}%`).join(",");
-  el.style.cssText = `left:${box.left}px;top:${box.top}px;width:${box.width}px;height:${box.height}px;--tone:${color}`;
-  el.innerHTML = `<i></i><svg viewBox="0 0 100 100" preserveAspectRatio="none"><polygon points="${shape}"/></svg><b style="clip-path:polygon(${hole});background-position:${px}% ${py}%"></b>`;
+/* ── A portal between the worlds ─────────────────────────────────── */
+// Drawn pixel by pixel: a spinning spiral in the colour of the goal. The big one swallows the
+// traveller and then the whole screen, until the new place shows in its middle.
+const bayer = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+function portal(box, k, big = false) {
+  if (!motion() || !box?.width) return;
+  const px = big ? Math.max(4, Math.round(Math.max(box.width, box.height) / 190)) : 3,
+    W = Math.max(8, Math.round(box.width / px)),
+    H = Math.max(8, Math.round(box.height / px));
+  const el = document.createElement("canvas");
+  el.className = "portal";
+  el.width = W;
+  el.height = H;
+  el.style.cssText = `left:${box.left}px;top:${box.top}px;width:${box.width}px;height:${box.height}px`;
   document.body.appendChild(el);
-  const time = big ? 1300 : 900;
-  const open = [el.children[1], el.lastChild];
-  const frames = [
-      { transform: "scale(.02,.1)", opacity: 1 },
-      { transform: "scale(.1,1)", opacity: 1, offset: 0.22 },
-      { transform: "scale(1,1)", opacity: 1, offset: 0.48 },
-      { transform: "scale(.85,1)", opacity: 1, offset: 0.66 },
-      { transform: "scale(0,1)", opacity: 1 },
-    ];
-  for (const part of open) part.animate(frames, { duration: time, easing: "ease-in-out", fill: "both" });
-  el.firstChild
-    .animate([{ opacity: 0 }, { opacity: 1, offset: 0.45 }, { opacity: 0 }], { duration: time, fill: "both" })
-    .finished.then(() => el.remove());
-  if (big)
-    $("app").animate(
-      [{ translate: "0" }, { translate: "-5px 2px" }, { translate: "4px -3px" }, { translate: "-3px 1px" }, { translate: "0" }],
-      { duration: 380, delay: 260 },
-    );
+  const ctx = el.getContext("2d"),
+    img = ctx.createImageData(W, H),
+    hex = tone(k),
+    tint = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)),
+    mix = (to, f) => tint.map((x) => Math.round(lerp(x, to, f)));
+  const shades = [[8, 5, 20], mix(8, 0.72), mix(8, 0.4), tint, mix(255, 0.5), [255, 255, 250]];
+  const time = big ? 2000 : 1100,
+    start = performance.now(),
+    cx = W / 2,
+    cy = H * (big ? 0.46 : 0.5),
+    base = Math.min(W, H) * (big ? 0.38 : 0.44),
+    reach = (Math.hypot(W, H) / base) * 1.1;
+  if (big) {
+    const hero = document.createElement("div");
+    hero.className = "portalhero";
+    hero.innerHTML = walker(g.me);
+    document.body.appendChild(hero);
+    hero
+      .animate(
+        [
+          { translate: "-50% 60%", scale: 1, rotate: "0deg", opacity: 0 },
+          { translate: "-50% 20%", scale: 1, rotate: "0deg", opacity: 1, offset: 0.16 },
+          { translate: "-50% 0%", scale: 1, rotate: "0deg", opacity: 1, offset: 0.32 },
+          { translate: "-50% -50%", scale: 0, rotate: "680deg", opacity: 1, offset: 0.6 },
+          { translate: "-50% -50%", scale: 0, rotate: "680deg", opacity: 0 },
+        ],
+        { duration: time, easing: "ease-in", fill: "both" },
+      )
+      .finished.then(() => hero.remove());
+    $("app").animate([{ translate: "0" }, { translate: "-5px 2px" }, { translate: "4px -3px" }, { translate: "-3px 1px" }, { translate: "0" }], { duration: 380, delay: 1100 });
+  }
+  const frame = () => {
+    const f = (performance.now() - start) / time;
+    if (f >= 1 || !el.isConnected) return el.remove();
+    const grow = clamp(f / 0.24),
+      open = big
+        ? f < 0.58
+          ? grow * (1 + 0.18 * Math.sin(grow * Math.PI))
+          : 1 + ((f - 0.58) / 0.2) ** 2 * reach
+        : f < 0.68
+          ? grow * (1 + 0.18 * Math.sin(grow * Math.PI))
+          : (1 - f) / 0.32;
+    const hole = big && f > 0.76 ? ((f - 0.76) / 0.24) ** 1.6 * reach : 0,
+      dusk = big ? Math.round(170 * clamp(f * 6)) : 0,
+      spin = f * (big ? 22 : 15);
+    for (let y = 0, o = 0; y < H; y++)
+      for (let x = 0; x < W; x++, o += 4) {
+        const dx = (x - cx) / (base * 0.76),
+          dy = (y - cy) / base,
+          r = Math.hypot(dx, dy),
+          R = r / Math.max(open, 0.001),
+          dot = bayer[(y % 4) * 4 + (x % 4)] / 16;
+        let shade = -1,
+          alpha = 255;
+        if (hole && r < hole) alpha = 0;
+        else if (R <= 1) {
+          const arm = 0.5 + 0.5 * Math.sin(3 * Math.atan2(dy, dx) - 6.5 * Math.log(r + 0.08) - spin);
+          let light = arm * 0.62 + (R > 0.86 ? 0.55 : 0) + Math.max(0, 1 - r / 0.3) * 0.5;
+          if (hole && r < hole + 0.14) light = 1;
+          shade = clamp(Math.floor(light * 5 + dot * 0.9), 0, 5);
+        } else if (R < 1.3 && dot < (1.3 - R) / 0.42) shade = 3;
+        else alpha = dusk;
+        img.data.set(shade < 0 ? [5, 6, 18, alpha] : [...shades[shade], alpha], o);
+      }
+    ctx.putImageData(img, 0, 0);
+    requestAnimationFrame(frame);
+  };
+  frame();
 }
 function spot(k, share = 0.17) {
   const r = document.querySelector(".atlas")?.getBoundingClientRect(),
@@ -157,17 +277,17 @@ function spot(k, share = 0.17) {
   const s = r.width * share;
   return { left: r.left + (at[0] / 100) * r.width - s / 2, top: r.top + (at[1] / 100) * r.height - s, width: s, height: s * 1.2 };
 }
-// Called after every update: whoever planeswalked tears the world open.
+// Called after every update: whoever planeswalked steps through a portal.
 function rifts(old, v) {
   if (!old || old.stage !== "Reise" || v.stage !== "Reise") return;
   for (const [id, t] of entries(v.players)) {
     const was = old.players[id];
     if (!was || was.loc === t.loc || !t.warp) continue;
     if (id === v.me && document.querySelector(".atlas"))
-      rift({ left: 0, top: 0, width: innerWidth, height: innerHeight }, t.loc, true);
+      portal({ left: 0, top: 0, width: innerWidth, height: innerHeight }, t.loc, true);
     else {
-      rift(spot(was.loc), t.loc);
-      setTimeout(() => g?.stage === "Reise" && rift(spot(t.loc), t.loc), 1300);
+      portal(spot(was.loc), t.loc);
+      setTimeout(() => g?.stage === "Reise" && portal(spot(t.loc), t.loc), 1300);
     }
   }
 }

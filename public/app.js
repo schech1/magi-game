@@ -44,6 +44,7 @@ const pos = {
   X: [46, 89],
   D: [14, 91],
   A: [76, 59],
+  P: [54, 72],
   H: [50, 50],
 };
 const url = new URL(location.href),
@@ -375,12 +376,7 @@ function specials(c, p) {
     return `<div class="talk"><div class="portrait">${sprite("sword")}</div><div><h3>Arena von Estark</h3><small>Ein Duell pro Reise, ohne Turnierpunkte. Beide müssen hier sein.</small></div></div>
  <div class="row">${rivals.map(([player, t]) => btn(t.name + " herausfordern", "arena", { player })).join("") || "<p>Niemand da, den du fordern könntest.</p>"}</div>${games("Arena")}`;
   }
-  if (colors[c]) {
-    const own = entries(p.lands).filter(([k, n]) => k !== c && n);
-    if (!own.length) return "";
-    return `<div class="talk"><div class="portrait">${sprite("gem", hue[c])}</div><div><h3>Schrein von ${loc(c)}</h3><small>Tausche ein eigenes Standardland gegen ${lands[c]}.</small></div></div>
- <div class="row">${own.map(([from, n]) => btn(lands[from] + " (" + n + ") → " + lands[c], "shrine", { from })).join("")}</div>`;
-  }
+  if (c === "P") return shrine(p);
   return "";
 }
 function coins(n) {
@@ -673,14 +669,6 @@ function cardpool() {
   );
 }
 function timer() {
-  if ($("expiry") && g?.p?.offer)
-    $("expiry").textContent =
-      Math.max(
-        0,
-        Math.ceil(
-          g.p.offer.expires - (g.paused || (Date.now() + clockDiff) / 1000),
-        ),
-      ) + " s";
   if (!$("timer") || !g.deadline) return;
   let n = Math.max(
     0,
@@ -696,12 +684,28 @@ document.addEventListener("keydown", (ev) => {
     document.querySelector('[data-action="join"]')?.click();
 });
 document.addEventListener("click", async (ev) => {
-  const b = ev.target.closest("[data-action]");
+  let b = ev.target.closest("[data-action]");
   if (!b || working) return;
   if (offline && !["filter", "tab"].includes(b.dataset.action))
     return toast("Offline · nur Lesen möglich");
   let a = b.dataset.action,
     d = JSON.parse(b.dataset.body);
+  // Whatever costs something is asked for once more, then the price flies into the quest.
+  if (a === "pay") {
+    if (!asking || paying) return;
+    const deal = asking;
+    paying = true;
+    await spend(bill(deal.a, deal.d));
+    paying = false;
+    asking = null;
+    a = deal.a;
+    d = deal.d;
+    b = [...document.querySelectorAll(`[data-action="${a}"]`)].find((x) => x.dataset.body === deal.body) || b;
+  } else if (!paying && bill(a, d)) {
+    asking = { a, d, body: b.dataset.body };
+    chime("ask");
+    return render();
+  }
   if (uiAction(a, d)) return;
   if (a === "enter")
     return val("code").trim().length === 5
@@ -761,6 +765,7 @@ document.addEventListener("click", async (ev) => {
     return;
   if (a === "pick") d.ids = [...chosen.ids];
   if (a === "scrap") d.ids = [...scrapIds];
+  if (a === "shrine") d.lands = wish.lands;
   // Remember where cards are shown so they can fly to the inventory.
   flight = [];
   if (a === "pick")

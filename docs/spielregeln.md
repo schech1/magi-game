@@ -10,11 +10,11 @@ Alle scannen den QR-Code und wählen Namen und Heimat. Die Heimat ist eine der f
 
 Die Farbregionen liegen auf einem Ring: Benalia, Tolarianische Akademie, Urborg, Shiv, Llanowar. Zu Nachbarorten reist ihr kostenlos in 10 Sekunden. Weltenwandeln bringt euch in 2 Sekunden an jeden Ort und kostet einen Funken. Der Bazaar of Baghdad ist mit allen Orten verbunden.
 
-Jeder neu entdeckte Ort einer Reise bringt einen Hinweis. Euer Notizbuch fasst höchstens sechs. Ohne Funken könnt ihr weiter reisen, tauschen, Schreine nutzen, die Sphinx besuchen und die Gilde um Hilfe bitten.
+Jeder neu entdeckte Ort einer Reise bringt einen Hinweis. Euer Notizbuch fasst höchstens sechs. Ohne Funken könnt ihr weiter reisen, tauschen, den Schrein nutzen, die Sphinx besuchen und die Gilde um Hilfe bitten.
 
 ## 03   Quests und Gerüchte
 
-Quests kosten Funken. Ihr wählt aus den gezeigten Karten bis zur erlaubten Zahl. Für einen Hinweis könnt ihr das Angebot vorher ausspähen, es bleibt dann 60 Sekunden reserviert. Karten in einem Angebot sieht sonst niemand.
+Quests kosten Funken. Ihr wählt aus den gezeigten Karten bis zur erlaubten Zahl. Vor dem Bezahlen fragt das Spiel noch einmal nach. Karten in einem Angebot sieht sonst niemand.
 
 Lasst ihr etwas liegen, bekommt ihr einen Hinweis pro Quest. Bei Artefakten in Koilos und an Tocasia's Dig Site gibt es stattdessen 1 Treasure pro Karte.
 
@@ -24,17 +24,17 @@ Manche Quests sind verborgen. Fehlt euch nur noch wenig zum Preis, taucht vor Or
 
 Jeden Ort könnt ihr einmal im Spiel erkunden: 1 Funken für drei Karten und 1 Treasure. In den fünf Farbregionen kommen drei Standardländer dazu, an Tocasia's Dig Site eine Archaeological Dig.
 
-Quests in einer Farbregion bringen je Reise zusätzlich 3, dann 2, dann 1 Standardland der Region. Am Schrein einer Region tauscht ihr eigene Standardländer kostenlos gegen das Land der Region.
+Die erste weitere Quest pro Farbregion und Reise bringt zusätzlich 1 Standardland. Manchmal liegt auch eines unter den Karten zur Wahl. Am Schrein beim Reflecting Pool, mitten auf der Karte, tauscht ihr beliebig viele Standardländer kostenlos gegen andere.
 
 ## 05   Begegnungen
 
-Ali aus Kairo verkauft im Basar jede Reise acht bessere Karten für 1 oder 2 Treasure. Was weg ist, ist weg. Mit mindestens 1 Treasure und 1 Hinweis öffnet der Schwarzmarkt: Ihr nennt Wunsch und Farbe, zahlt beides und wählt eine von bis zu zwei Karten.
+Ali aus Kairo verkauft im Basar jede Reise acht bessere Karten für 1 oder 2 Treasure. Was weg ist, ist weg. Mit mindestens 1 Treasure und 1 Hinweis öffnet der Schwarzmarkt: Ihr nennt Wunsch und Farbe, zahlt beides und wählt eine von zwei Karten.
 
 Die Sphinx im Visitarium stellt pro Reise drei kostenlose Fragen. 1 richtige Antwort bringt 1 Hinweis, 2 bringen 1 Treasure und 1 Hinweis, 3 bringen eine Karte und die Meisterfrage für einen Funken.
 
 Commodore Guff leitet die Abenteurergilde im Basar. Einmal pro Reise füllt er eure Bibliothek auf, wenn ihr keine Funken mehr habt und unter Deckminimum + 4 Karten liegt. Dafür gebt ihr alle Treasure und Hinweise, sonst ein zufälliges Artefakt, sonst nichts.
 
-Habt ihr in einer Farbregion alle drei Quests je einmal abgeschlossen, erscheint Mangara. Für eine Karte aus einer Nachbarregion gibt er euch den Diamanten der Region, jeden nur einmal. Tocasia lässt euch an ihrer Dig Site pro Reise dreimal kostenlos graben: Tippt ein Feld an, bis es aufbricht. Auch dort liegen fünf Diamanten.
+Habt ihr in einer Farbregion alle drei Quests je einmal abgeschlossen, erscheint Mangara. Für je eine Karte aus beiden Nachbarregionen gibt er euch den Diamanten der Region. Er hat jeden nur einmal, wer zuerst kommt, bekommt ihn. Tocasia lässt euch an ihrer Dig Site pro Reise dreimal kostenlos graben: Tippt ein Feld an, bis es aufbricht. Auch dort liegen fünf Diamanten.
 
 Getauscht wird gemeinsam im Basar. Tragen beide ein Petschaft, geht es auch aus der Ferne. In der Arena sind freiwillige Duelle möglich, sie zählen nicht für die Rangliste.
 

@@ -22,18 +22,18 @@ class Campaign(unittest.TestCase):
 
     def test_secrecy(self):
         self.assertEqual(view(self.g,self.ids[0],False)["cards"],{})
-        self.do("peek",key="expeditionG")
+        self.do("take",key="expeditionG")
         view2=view(self.g,self.ids[1],False)
         self.assertEqual(view2["cards"],{})
         self.assertNotIn("offer",view2["players"][self.ids[0]])
         self.assertNotIn("p",view(self.g,None,False))
         o=self.p["offer"]
         self.assertTrue(all(i not in inventory(self.g) for i in o["ids"]))
-        self.do("take",id=o["id"])
         self.assertEqual(self.p["cards"],[])
-        self.do("pick",id=o["id"],ids=o["ids"][:o["take"]])
-        self.assertEqual(self.p["cards"],o["ids"][:o["take"]])
-        self.assertEqual(self.p["hints"],1)
+        chosen=[i for i in o["ids"] if not i.startswith("land")][:o["take"]]
+        self.do("pick",id=o["id"],ids=chosen)
+        self.assertEqual(self.p["cards"],chosen)
+        self.assertEqual(self.p["hints"],2)
         self.assertNotIn("pocket",next(iter(view(self.g,self.ids[0],False)["cards"].values())))
 
     def test_observer_sees_progress_but_no_cards(self):
@@ -115,7 +115,7 @@ class Campaign(unittest.TestCase):
         self.assertEqual(self.p["ap"],15)
         self.do("take",key="streifG")
         self.claim()
-        self.assertEqual(self.p["lands"]["G"],5)
+        self.assertGreaterEqual(self.p["lands"]["G"],4)       # one with the quest, perhaps one among the cards
         with self.assertRaises(ValueError):
             self.do("take",key="erkundeG")
         keys=[q["key"] for q in quests(self.g,self.p,inventory(self.g))]
@@ -152,6 +152,7 @@ class Campaign(unittest.TestCase):
         self.do("move",dest="B")          # still free without sparks
         self.do("move",dest="H")
         self.assertEqual(p["loc"],"H")
+        self.assertIn("P",routes(self.g,"H"))
         self.assertEqual(sorted(routes(self.g,"W")),["G","H","S","U","V"])
 
     def test_clue_cap(self):
@@ -219,11 +220,11 @@ class Campaign(unittest.TestCase):
         self.assertEqual(g["cards"][self.p["offer"]["ids"][0]]["name"],"Trading Post")
         self.claim()
         self.assertNotIn("handelsposten",[q["key"] for q in quests(g,g["players"][self.ids[1]],inventory(g))])
-        old=set(g["bazaar"])
         g["stage"]="Swiss"; g["round"]=2
         start(g)
         self.assertEqual(len(g["bazaar"]),8)
-        self.assertFalse(old & set(g["bazaar"]) - set(inventory(g)))
+        self.assertTrue(all(game.in_tier(g["cards"][i],"uncommon") for i in g["bazaar"]))
+        self.assertFalse(set(g["bazaar"]) & set(inventory(g)))
 
     def test_conditions(self):
         g=self.g
@@ -274,16 +275,46 @@ class Campaign(unittest.TestCase):
 
     def test_lands(self):
         p=self.p
-        for expected in [3,2,1]:
-            self.assertEqual(bonus(self.g,p),expected)
+        for journey in (1,2):
+            for key,expected in (("streifG",1),("erkundeG",3),("streifG",0),("expeditionG",0)):
+                if journey==2 and key=="erkundeG":
+                    continue
+                self.do("take",key=key)
+                self.assertEqual(p["offer"]["bonus"],expected,(journey,key))
+                cards=[i for i in p["offer"]["ids"] if not i.startswith("land")]
+                self.do("pick",id=p["offer"]["id"],ids=cards[:p["offer"]["take"]])
+            self.assertEqual(p["lands"]["G"],4 if journey==1 else 5)
+            start(self.g)
+
+    def test_basic_land_among_the_rewards(self):
+        found=0
+        for _ in range(200):
+            self.p.update(ap=9)
             self.do("take",key="streifG")
-            self.claim()
-        self.assertEqual(p["lands"]["G"],6)
-        start(self.g)
-        p["lands"]["W"]=6
-        for expected in [3,2,1]:
-            self.assertEqual(bonus(self.g,p),expected)
-            p["counts"]["G"]=p["counts"].get("G",0)+1
+            o=self.p["offer"]
+            lands=[i for i in o["ids"] if i.startswith("land")]
+            self.assertEqual(len(o["ids"]),4)
+            self.assertIn(lands,([],["land-G-0"]))
+            found+=bool(lands)
+            self.p["offer"]=None
+        self.assertTrue(50<found<110)
+        self.p.update(loc="G",ap=9)
+        self.do("take",key="erkundeG")
+        self.assertFalse(any(i.startswith("land") for i in self.p["offer"]["ids"]))
+
+    def test_reflecting_pool(self):
+        p=self.p
+        p["lands"].update(G=5,W=1)
+        want=dict(W=0,U=2,B=4,R=0,G=0)
+        with self.assertRaises(ValueError):
+            self.do("shrine",lands=want)                    # not at the pool
+        self.do("move",dest="H")
+        self.do("move",dest="P")
+        for bad in (dict(want,U=3),dict(want,U=-1,B=7),dict(U=6),dict(want,U=2.0)):
+            with self.assertRaises(ValueError):
+                self.do("shrine",lands=bad)
+        self.do("shrine",lands=want)
+        self.assertEqual(p["lands"],want)
 
     def test_signs_and_trade(self):
         self.do("take",key="streifG")
@@ -366,7 +397,6 @@ class Campaign(unittest.TestCase):
             server.request(con,data)
             v=server.request(con,data)
             o=v["p"]["offer"]
-            self.assertTrue(o["paid"])
             data.update(action="pick",id=o["id"],ids=o["ids"][:o["take"]],nonce=code())
             v=server.request(con,data)
             self.assertEqual(len(v["p"]["cards"]),o["take"])
@@ -410,7 +440,7 @@ class Collection(unittest.TestCase):
         start_offer=a["offer"]["id"]
         act(g,self.ids[0],False,dict(action="pick",id=start_offer,ids=offered[:1]))
         self.assertIn(offered[0],a["cards"])
-        self.assertTrue(set(offered[1:])<=set(inventory(g)))
+        self.assertTrue({i for i in offered[1:] if not i.startswith("land")}<=set(inventory(g)))
 
     def test_special_quests_hidden_without_cards(self):
         p=self.g["players"][self.ids[0]]
@@ -506,7 +536,7 @@ class Market(unittest.TestCase):
         self.do("market",role=role,color="G")
         o=p["offer"]
         self.assertEqual((p["coins"],p["hints"]),(coins-1,hints-1))
-        self.assertTrue(o["paid"] and o["take"]==1 and o["ids"])
+        self.assertTrue(o["take"]==1 and o["ids"])
         self.assertTrue(all(role in g["cards"][i]["tags"] and "G" in g["cards"][i]["color"] for i in o["ids"]))
         self.assertFalse(set(o["ids"])&set(view(g,self.other,False)["cards"]))
         self.do("pick",id=o["id"],ids=[])
@@ -846,6 +876,12 @@ class Specials(unittest.TestCase):
         self.g["bazaar"]=game.stock_stall(self.g)
         self.assertEqual(len(self.g["bazaar"]),8)
         self.assertTrue(all(self.g["cards"][i]["rarity"]!="common" for i in self.g["bazaar"]))
+        self.assertEqual(len({self.g["cards"][i]["name"] for i in self.g["bazaar"]}),8)
+        for c in self.g["cards"].values():
+            c["rarity"]="common"
+        self.assertEqual(game.stock_stall(self.g),[])          # rather empty than commons
+        for n,c in enumerate(self.g["cards"].values()):
+            c["rarity"]=("common","uncommon","rare")[n%3]
         self.p.update(loc="H",coins=1)
         self.g["bazaar"]=[next(i for i,c in inventory(self.g).items() if c["rarity"]==r) for r in ("uncommon","rare")]
         cheap,dear=self.g["bazaar"]
@@ -900,10 +936,13 @@ class Relics(unittest.TestCase):
             self.do("pick",id=o["id"],ids=o["ids"][:o["take"]])
         v=view(g,self.ids[0],False)["mangara"]
         self.assertEqual(set(v["wants"]),{"R","W"})
-        self.assertIn(red,v["cards"])
-        with self.assertRaises(ValueError):
-            self.do("peace",card=blue)
-        self.do("peace",card=red)
+        self.assertEqual((v["cards"]["R"],v["cards"]["W"],v["ready"]),([red],[],False))
+        white=self.card(a,"W")
+        self.assertTrue(view(g,self.ids[0],False)["mangara"]["ready"])
+        for bad in (dict(R=red),dict(R=red,W=blue),dict(R=red,W=red)):
+            with self.assertRaises(ValueError):
+                self.do("peace",cards=bad)
+        self.do("peace",cards=dict(R=red,W=white))
         o=a["offer"]
         self.assertNotIn(red,a["cards"])
         with self.assertRaises(ValueError):
@@ -911,12 +950,12 @@ class Relics(unittest.TestCase):
         self.do("pick",id=o["id"],ids=o["ids"])
         gem=g["cards"][o["ids"][0]]
         self.assertEqual((gem["name"],gem["color"],game.special_card(gem)),("Moss Diamond","G",True))
-        # Gone for everybody else, and one planeswalker never gets two of them.
+        # Gone for everybody else, but one planeswalker may earn several.
         b["deeds"]=list(a["deeds"])
         self.assertNotIn("mangara",view(g,self.ids[1],False))
         a["deeds"]+=["erkundeR","streifR","expeditionR"]
         a["loc"]="R"
-        self.assertNotIn("mangara",view(g,self.ids[0],False))
+        self.assertIn("mangara",view(g,self.ids[0],False))
         q=next(q for q in game.sphinx.about_players(g,self.ids[1]) if q["key"]=="besitzMoss Diamond")
         self.assertEqual((q["q"],q["right"]),("Wer besitzt „Moosdiamant“?",[self.ids[0]]))
 
@@ -968,23 +1007,25 @@ class Relics(unittest.TestCase):
         a["digs"]=3
         a["flags"].append("arena")
         a["lands"]["G"]=2
-        self.assertEqual(set(view(g,self.ids[0],False)["alive"]),set("HWUBR"))
+        self.assertEqual(set(view(g,self.ids[0],False)["alive"]),set("HP"))
         self.card(a,"R")
         self.assertIn("X",view(g,self.ids[0],False)["alive"])
 
     def test_older_room(self):
         g=self.g
-        del g["places"]["D"],g["paths"]["D"],g["dig"],g["layout"],g["dug"],g["peace"]
+        del g["places"]["D"],g["paths"]["D"],g["places"]["P"],g["paths"]["P"],g["dig"],g["layout"],g["dug"],g["peace"]
         g["quests"]=[q for q in g["quests"] if q["loc"]!="D"]
         for q in g["quests"]:
-            if q["key"]=="erkundeH":
-                q["lands"]="WUBRG"
+            q["lands"]="WUBRG"
+            q.pop("basics")
         for p in self.ps:
             del p["deeds"],p["digs"]
         self.assertTrue(upgrade(g))
         self.assertFalse(upgrade(g))
         self.assertEqual({q["key"] for q in g["quests"] if q["loc"]=="D"},{"erkundeD","relikte"})
-        self.assertEqual(next(q for q in g["quests"] if q["key"]=="erkundeH")["lands"],"")
+        self.assertFalse(any("lands" in q for q in g["quests"]))
+        self.assertEqual(next(q for q in g["quests"] if q["key"]=="streifG")["basics"],40)
+        self.assertIn("P",routes(g,"H"))
         self.assertIn("D",routes(g,"H"))
         view(g,self.ids[0],False)
 

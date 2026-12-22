@@ -22,7 +22,7 @@ Zu jeder Karte werden Scryfall-Daten gespeichert: exakter Druck, Oracle-Text, Ty
 
 | Art | Wo die Karten auftauchen |
 |---|---|
-| normal | Quests, Basar, Händler, Schwarzmarkt, Geschenke der Sphinx |
+| normal | Quests, Basar (nur Uncommon und besser), Händler, Schwarzmarkt, Geschenke der Sphinx |
 | guild | nur bei Commodore Guff |
 | carousel | nur in Teferis Zeitstrudel |
 | quest | feste Belohnung einer Quest, Preis der Sphinx |
@@ -31,6 +31,8 @@ Zu jeder Karte werden Scryfall-Daten gespeichert: exakter Druck, Oracle-Text, Ty
 | sign | Petschafte in der Tolarianischen Akademie |
 
 Der aktuelle Bestand enthält nur die Art `normal` (1060 Karten). Deshalb erscheinen Bibliotheksschein, Yavimayas Wurzeln, Der letzte Hüter und Der Handelsposten noch nicht. Sie tauchen auf, sobald passende Karten importiert sind.
+
+Welche Rolle in welcher Farbe fehlt, zeigt die [Rollenmatrix](rollenmatrix.md). Nach einem Import mit `py tools/role_matrix.py` neu erstellen.
 
 ## Besondere Karten
 

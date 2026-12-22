@@ -16,7 +16,7 @@ def diamond(g,c):
 
 def hand_over(p,i,title):
     q=dict(key="relikt",title=title,kind="relic",cost=0,take=1,show=1)
-    p["offer"]=dict(id=game.code(6),ids=[i],q=q,paid=True,take=1,expires=0,sub=False,bonus=0)
+    p["offer"]=dict(id=game.code(6),ids=[i],q=q,take=1,sub=False,bonus=0)
 
 # Mangara of Corondor comes to a region once somebody has served it in every way.
 def services(g,c):
@@ -25,24 +25,32 @@ def services(g,c):
             and q.get("kind") in ("cards","rich","any") and q.get("phase",1)<=g["round"]}
 
 def mangara(g,me,p,c):
-    """Is he waiting for this planeswalker in region c? One diamond per region, one per planeswalker."""
+    """Is he waiting for this planeswalker in region c? He gives one diamond per region: first come, first served."""
     wanted=services(g,c) if c in COLORS else set()
-    return bool(wanted) and c not in g["peace"] and me not in g["peace"].values() and wanted<=set(p["deeds"])
+    return bool(wanted) and c not in g["peace"] and wanted<=set(p["deeds"])
 
 def tokens(g,p,c):
-    """Cards from the two neighbouring regions that may seal the peace."""
+    """Cards that may seal the peace, for each of the two neighbouring regions."""
     taken=game.busy(g)
-    return [i for i in p["cards"] if i not in taken and g["cards"][i]["kind"] in ("normal","guild")
-            and not game.special_card(g["cards"][i]) and "Land" not in g["cards"][i]["tags"]
-            and set(g["cards"][i]["color"])&set(RING[c])]
+    mine=[i for i in p["cards"] if i not in taken and g["cards"][i]["kind"] in ("normal","guild")
+            and not game.special_card(g["cards"][i]) and "Land" not in g["cards"][i]["tags"]]
+    return {k:[i for i in mine if k in g["cards"][i]["color"]] for k in RING[c]}
 
-def peace(g,me,p,i):
+def sealed(found):
+    """Is there one card for each neighbour? A single gold card does not count twice."""
+    a,b=found.values()
+    return bool(a and b and len(set(a+b))>1)
+
+def peace(g,me,p,ids):
     c=p["loc"]
     require(mangara(g,me,p,c),"Mangara ist nicht hier.")
-    require(i in tokens(g,p,c),"Mangara bittet um eine Karte aus einer der beiden Nachbarregionen.")
+    found=tokens(g,p,c)
+    require(set(ids)==set(RING[c]) and len(set(ids.values()))==2 and all(i in found[k] for k,i in ids.items()),
+            "Mangara bittet um je eine Karte aus beiden Nachbarregionen.")
     gem=diamond(g,c)
     require(gem,"Mangara hat diesen Diamanten nicht mehr.")
-    game.discard(g,p,i)
+    for i in ids.values():
+        game.discard(g,p,i)
     g["peace"][c]=me
     hand_over(p,gem,"Mangaras Friedensgabe")
     game.feat(g,me,"Frieden mit Mangara",c)
@@ -132,6 +140,8 @@ def alive(g,me,p):
     if stock:
         found.add(g["npcs"]["haendler"]["loc"])
     for c in COLORS:
-        if any(n for k,n in p["lands"].items() if k!=c) or (mangara(g,me,p,c) and tokens(g,p,c)):
+        if mangara(g,me,p,c) and sealed(tokens(g,p,c)):
             found.add(c)
+    if any(p["lands"].values()):
+        found.add("P")
     return [k for k in g["places"] if k in found]

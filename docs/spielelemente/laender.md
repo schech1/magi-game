@@ -1,6 +1,8 @@
-# Länder und Schreine
+# Länder und Schrein
 
-Jede Quest in einer Farbregion bringt je Reise zusätzlich 3, dann 2, dann 1 Standardland der Region, danach keines mehr (`game.bonus`). An den übrigen Orten gibt es keine Standardländer. An Tocasia's Dig Site findest du beim Erkunden eine Archaeological Dig. Der Zähler beginnt jede Reise neu. Am Schrein einer Region tauschst du beliebige eigene Standardländer kostenlos gegen das Land der Region. Zwischen Spielern sind Standardländer nicht handelbar.
+Erkunden bringt in jeder Farbregion einmalig 3 Standardländer. Danach gibt die erste weitere Quest pro Region und Reise 1 Standardland (`game.bonus`). Unter den Karten einer Quest in einer Farbregion liegt außerdem mit 40 % Wahrscheinlichkeit ein Standardland zur Wahl (`world.BASIC_CHANCE`). An den übrigen Orten gibt es keine Standardländer. An Tocasia's Dig Site findest du beim Erkunden eine Archaeological Dig.
+
+**Der Schrein** steht am Reflecting Pool in der Mitte der Karte. Dort tauschst du beliebig viele Standardländer gegen andere, kostenlos und ohne Funken. Stelle für jede Farbe die gewünschte Zahl ein, die Summe muss gleich bleiben.
 
 ## Teferis Zeitstrudel
 
@@ -12,6 +14,6 @@ Gezählt werden Standardländer und Länderkarten zusammen. Hast du nach der Hä
 
 ## Am Spieltisch
 
-Drei Quests in Llanowar bringen auf einer Reise sechs Wälder. Zu viele? In Shiv werden daraus am Schrein Gebirge.
+Du erkundest Llanowar und erledigst danach die Elfenpfade: vier Wälder. Am Reflecting Pool werden zwei davon zu Gebirgen.
 
 [Alle Spielelemente](README.md) · [Regelbuch](../spielregeln.md)

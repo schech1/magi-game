@@ -2,10 +2,10 @@
 
 - [Welt und Bewegung](welt.md)
 - [Funken, Treasure und Hinweise](ressourcen.md)
-- [Länder und Schreine](laender.md)
+- [Länder und Schrein](laender.md)
 - [Ley-Linien](ley.md)
 - [Quests und Gerüchte](quests.md)
-- [Ziehungen und Spähen](ziehungen.md)
+- [Ziehungen](ziehungen.md)
 - [Inventar und Deckhilfe](deck.md)
 - [Figuren unterwegs](npc.md)
 - [Abenteurergilde](gilde.md)

@@ -47,7 +47,7 @@ if __name__=="__main__":
         end=api(0,"next",stage="Swiss")
         if n<2:
             assert end["stage"]=="Reise"
-            assert all(v["bonus"]>=2 for v in all_players("state"))
+            assert all(v["p"]["ap"]>=12 for v in all_players("state"))
             if n==0:
                 if any(q["key"]=="keeper" for q in api(1,"state")["quests"]):
                     results=all_players("take",key="keeper")
