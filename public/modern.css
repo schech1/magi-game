@@ -920,3 +920,90 @@ button.sleeve:is(:hover, :focus-visible) {
     padding: 14px 16px;
   }
 }
+
+/* ── Kartenübergabe: Bild, Fach und Bestätigung beider Seiten ─────── */
+.handchips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0 4px;
+}
+.handchip {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+}
+.handchip small {
+  display: block;
+}
+.handhead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+  margin: 18px 0 10px;
+}
+.handhead h3 {
+  margin: 0;
+}
+.handcards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+  gap: 16px 12px;
+}
+.handcard {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+.handcard .mtg {
+  width: 100%;
+}
+.handcard > b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.handcard > small {
+  margin: 0;
+}
+.handcard > button {
+  width: 100%;
+  margin: auto 0 0;
+  padding: 7px 6px;
+}
+.handcard.waiting .mtg,
+.handcard.held .mtg {
+  opacity: 0.5;
+}
+.handcard.called .mtg {
+  box-shadow:
+    0 0 0 3px var(--gold),
+    0 0 22px #ffcf6b80;
+}
+.handcard .note {
+  color: var(--gold);
+}
+@media (max-width: 480px) {
+  .handcards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.handchip,
+.handhead > button,
+.handcard > button:not(.primary) {
+  border: 1.5px solid #ffffff2e;
+  border-radius: 12px;
+  background: #ffffff0d;
+  padding: 8px 12px;
+}
+.handcard > button.quiet {
+  color: #c9c3d6;
+}
+.handchip.on {
+  border-color: var(--gold);
+  background: #ffcf6b1f;
+}

@@ -236,6 +236,7 @@ async function rpc(action, data = {}, poll = false) {
     render();
     react(old, v, action);
     rifts(old, v);
+    called(old, v);
     if (omen) announce("Das Jahr neigt sich dem Ende zu …", "Die Reise endet in " + Math.round((v.deadline - v.now) / 60) + " Minuten.");
     if (nameValue && $("name")) $("name").value = nameValue;
     if (locValue && $("loc")) $("loc").value = locValue;
@@ -342,13 +343,6 @@ function settings() {
  ${select("Gleichstand an der Spitze", "tie", { yes: "Gegnerpunkte, dann Finale", no: "Direkt ins Finale" }, g.tie ? "yes" : "no")}
  ${primary("Regeln speichern", "settings")}`,
   );
-}
-function card(i, actions = "", pocket = false) {
-  const c = g.cards[i];
-  if (!c)
-    return `<div class="card">${i.startsWith("land-") ? lands[i[5]] : "✦ Verdeckte Karte"} ${actions}</div>`;
-  return `<div class="card" style="--color:${hue[c.color[0]] || "#b5b2ac"}"><strong>${e(c.name)}</strong> · ${c.mana}
- <small>${[...c.color].map((k) => colors[k]).join(" / ") || "Farblos"} · ${e(c.tags.join(" · "))}</small>${pocket && c.pocket ? `<small>${e(i)} · ${e(c.pocket)}</small>` : ""}${actions}</div>`;
 }
 function specials(c, p) {
   if (c === "X") {
@@ -506,46 +500,20 @@ function ladder() {
   );
 }
 function round() {
-  if (g.winner) return `<div class="split finish">${ceremony()}${ladder()}</div>`;
-  return `<div class="split">${panel(
+  if (g.winner) return `${guestDesk()}<div class="split finish">${ceremony()}${ladder()}</div>`;
+  return `${guestDesk()}<div class="split">${panel(
     g.stage === "Deckbau"
       ? "Deckbau · " + size() + " Karten"
       : g.stage === "Finale"
         ? "Entscheidung · Best-of-One"
         : "Swiss · Runde " + g.round,
     g.stage === "Deckbau"
-      ? "<p>Hol deine Karten bei der Spielleitung ab. Bau dein Deck und nutze den Kartenpool zur Kontrolle.</p>"
+      ? "<p>Hol deine Karten bei der Spielleitung ab. Bau dein Deck und nutze das Inventar zur Kontrolle.</p>" +
+        (g.admin ? btn("Karten ausgeben", "tab", { tab: "Leitung" }) : "")
       : games(g.stage),
   )}${ladder()}</div>`;
 }
 function host() {
-  const pending = [],
-    back = [];
-  for (let [player, t] of entries(g.players))
-    for (let card of t.cards) {
-      let send = !t.sent.includes(card);
-      if (send || g.stage === "Ende")
-        (send && g.stage !== "Ende" ? pending : back).push({ player, card });
-    }
-  const list = (items, action) =>
-    items
-      .sort((a, b) =>
-        g.cards[a.card].pocket.localeCompare(g.cards[b.card].pocket),
-      )
-      .map((d) =>
-        card(
-          d.card,
-          btn(
-            g.players[d.player].name +
-              " · " +
-              (action === "send" ? "ausgeben" : "einfordern"),
-            action,
-            d,
-          ),
-          true,
-        ),
-      )
-      .join("");
   const players = entries(g.players)
     .map(([player, t]) =>
       fold(
@@ -564,25 +532,15 @@ function host() {
      : ""
  }
  ${!t.out && ["Reise", "Deckbau"].includes(g.stage) ? btn("Ausstieg", "resign", { player }) : ""}
- ${field("Freies Exemplar per ID", "give" + player)}${btn("Zuweisen", "give", { player })}
- ${t.cards.map((i) => card(i, btn("Einfordern", "remove", { player, card: i }), true)).join("")}`,
+ ${field("Freies Exemplar per ID", "give" + player)}${btn("Zuweisen", "give", { player })}`,
       ),
     )
     .join("");
-  return `<div class="split"><div>${panel(
+  return `${hostDesk()}<div class="split"><div>${panel(
     "Spielleitung",
     `<p>${g.free} freie Karten · ${g.demo ? "Demo-Binder" : "Eigener Bestand"}</p>
  ${tvButton()}${players}`,
-  )}
- ${panel("Verlauf", g.log.slice().reverse().map(e).join("<br>"))}</div><div>
- ${panel(
-   "Rückgabe · " + Object.keys(g.returns).length,
-   entries(g.returns)
-     .map(([i, n]) => card(i, btn(n + " · erhalten", "returned", { card: i }), true))
-     .join("") || "<small>Keine offenen Rückgaben</small>",
- )}
- ${panel("Ausgabe · " + pending.length, list(pending, "send") || "<small>Nichts auszugeben</small>")}
- ${back.length ? panel("Abschluss", list(back, "remove")) : ""}</div></div>`;
+  )}</div><div>${panel("Verlauf", g.log.slice().reverse().map(e).join("<br>"))}</div></div>`;
 }
 const kinds = {
   lands: "Nur Standardländer der Region",
@@ -816,6 +774,9 @@ document.addEventListener("click", async (ev) => {
     !confirm("Spieler für den Rest dieser Kampagne aus der Wertung nehmen?")
   )
     return;
+  if (a === "remove" && d.cards && !confirm(`Alle ${d.cards.length} Karten von ${g.players[d.player].name} einfordern?`)) return;
+  if (d.all && !confirm(`${d.cards.length} Karten auf einmal bestätigen? Vergleiche sie vorher mit den Bildern.`)) return;
+  if (d.force && g.players[d.player] && !confirm("Ohne Bestätigung des Spielers abschließen?")) return;
   if (a === "give") d.card = val("give" + d.player);
   if (a === "place") d = { title: val("placeName"), loc: val("connect") };
   if (a === "quest") {

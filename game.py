@@ -50,6 +50,10 @@ def upgrade(g):
     g.setdefault("honors",{})    # prizes only one planeswalker can earn: who has them
     g.setdefault("race",None)
     g.setdefault("flown","")     # who flew with the Weatherlight last on this journey
+    g.setdefault("handing",{})   # card on its way to its player: sides that confirmed
+    for i,back in g["returns"].items():
+        if isinstance(back,str):    # older rooms only kept the name
+            g["returns"][i]=dict(player=next((k for k,t in g["players"].items() if t["name"]==back),""),name=back,ok=[])
     for q in g["quests"]:
         for k,v in QUEST_DEFAULTS.items():
             q.setdefault(k,v)
@@ -652,9 +656,48 @@ def tradeable(g,a,b):
 def discard(g,p,i):
     require(i in p["cards"] and i not in busy(g),"Karte nicht verfügbar.")
     p["cards"].remove(i)
-    if i in p["sent"]:
-        p["sent"].remove(i)
-        g["returns"][i]=p["name"]
+    # A half confirmed card may already lie in front of the player, so it has to come back as well.
+    if i in p["sent"] or g["handing"].pop(i,None):
+        if i in p["sent"]:
+            p["sent"].remove(i)
+        g["returns"][i]=dict(player=next(k for k,t in g["players"].items() if t is p),name=p["name"],ok=[])
+
+def hand(g,me,admin,d):
+    """Handing a real card over counts once the game master and the player have both confirmed it."""
+    player,ids,out=d["player"],d["cards"],d["way"]=="out"
+    side=d["side"]
+    t=g["players"].get(player)
+    require(side in ("host","guest") and (admin if side=="host" else me==player),"Das bestätigt die andere Seite.")
+    require(isinstance(ids,list) and ids and len(set(ids))==len(ids),"Karten prüfen.")
+    # The game master's own cards need no second person; an unreachable player can be skipped.
+    sides=["host","guest"] if admin and (me==player or d.get("force")) else [side]
+    done=[]
+    for i in ids:
+        if d.get("ok",True) and (t and i in t["sent"] if out else i not in g["returns"]):
+            continue    # the other side finished this one a moment ago
+        if out:
+            require(t and i in t["cards"] and i not in t["sent"],"Diese Karte ist schon ausgegeben oder nicht mehr zugeteilt.")
+            require(i not in g["returns"],"Diese Karte muss erst zurückgegeben werden.")
+            ok=g["handing"].setdefault(i,[])
+        else:
+            require(i in g["returns"] and g["returns"][i]["player"]==player,"Diese Rückgabe ist nicht mehr offen.")
+            ok=g["returns"][i]["ok"]
+        for s in sides:
+            if d.get("ok",True) and s not in ok:
+                ok.append(s)
+            if not d.get("ok",True) and s in ok:
+                ok.remove(s)
+        if len(ok)==2:
+            done.append(i)
+            if out:
+                t["sent"].append(i)
+            else:
+                del g["returns"][i]
+        if out and len(ok)!=1:
+            del g["handing"][i]
+    if done:
+        name=t["name"] if t else "Unbekannt"
+        log(g,("Ausgabe" if out else "Rückgabe")+(" ohne Bestätigung des Spielers" if d.get("force") else "")+" · "+name+" · "+", ".join(done))
 
 def wander_one(g,key):
     n=g["npcs"][key]
@@ -977,28 +1020,26 @@ def act(g,me,admin,d):
     if a=="recall":
         require(p and not p["out"],"Du bist nicht Teil dieser Erinnerung.")
         return carousel.pick(g,me,d["card"])
-    if p and a not in ("give","remove","returned","send","correct","extend"):
+    if a=="hand":
+        return hand(g,me,admin,d)
+    if p and a not in ("give","remove","correct","extend"):
         require(p.get("arrive",0)<=time.time(),"Du bist noch unterwegs.")
-    if a in ("give","remove","returned","send","correct","extend"):
+    if a in ("give","remove","correct","extend"):
         require(admin,"Nur Spielleitung.")
         if a=="extend":
             require(g["deadline"],"Kein Timer.")
             g["deadline"]+=300
             return
         i=d.get("card")
-        if a=="returned":
-            del g["returns"][i]
-            log(g,"Rückgabe · "+i)
-            return
         t=g["players"][d["player"]]
         if a=="give":
             require(i in inventory(g) and g["cards"][i]["kind"]=="normal","Exemplar nicht frei.")
             gain(g,t,[i])
         if a=="remove":
-            discard(g,t,i)
-        if a=="send":
-            require(i in t["cards"] and i not in t["sent"],"Ausgabe prüfen.")
-            t["sent"].append(i)
+            ids=d.get("cards") or [i]
+            for i in ids:
+                discard(g,t,i)
+            i=", ".join(ids)
         if a=="correct":
             k=d["key"]
             require(k in ("ap","coins","hints") and d["delta"] in [-1,1] and t[k]+d["delta"]>=0,"Wert prüfen.")
@@ -1054,7 +1095,7 @@ def view(g,me,admin):
             for x in group["items"]:
                 expose(x["id"])
     if admin:
-        v.update(returns=g["returns"],custom=g["quests"],free=len(pool),paths=g["paths"])
+        v.update(returns=g["returns"],handing=g["handing"],custom=g["quests"],free=len(pool),paths=g["paths"])
         for i in g["returns"]:
             expose(i)
         if g["stage"]=="Lobby":
@@ -1073,6 +1114,12 @@ def view(g,me,admin):
                  aboard="wetterlicht" not in p["flags"],guild=guild(g,p),advisers=advisers(g,p))
         for i in p["cards"]+p.get("last",[]):
             expose(i)
+        if not admin:
+            v["returns"]={i:b for i,b in g["returns"].items() if b["player"]==me}
+            v["handing"]={i:ok for i,ok in g["handing"].items() if i in p["cards"]}
+            for i in v["returns"]:
+                expose(i)
+        v["held"]=[i for i in p["cards"] if i in g["returns"]]     # still with its former owner
         for t in v["trades"]:
             for i in t["ids"]:
                 expose(i)

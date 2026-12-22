@@ -334,7 +334,7 @@ class Campaign(unittest.TestCase):
             with self.assertRaises(ValueError):
                 self.do("take",n,key="schein")
         self.do("move",1,dest="G",warp=True)
-        self.do("send",player=self.ids[0],card=i)
+        self.do("hand",player=self.ids[0],cards=[i],way="out",side="host")
         self.do("trade",player=self.ids[1],card=i,price=1)
         self.do("accept",1,id=self.g["trades"][0]["id"])
         self.assertNotIn(i,inventory(self.g))
@@ -344,11 +344,71 @@ class Campaign(unittest.TestCase):
         self.do("take",key="streifG")
         self.claim()
         key=self.p["cards"][0]
-        self.do("send",player=self.ids[0],card=key)
+        self.do("hand",player=self.ids[0],cards=[key],way="out",side="host")
         self.do("remove",player=self.ids[0],card=key)
         self.assertNotIn(key,inventory(self.g))
-        self.do("returned",card=key)
+        self.do("hand",player=self.ids[0],cards=[key],way="in",side="host")
         self.assertIn(key,inventory(self.g))
+
+    def test_both_sides_confirm_every_handover(self):
+        g,other=self.g,self.ids[1]
+        p=g["players"][other]
+        a,b=[i for i,c in inventory(g).items() if c["kind"]=="normal"][:2]
+        gain(g,p,[a,b])
+        step=lambda n,way,side,cards=(a,),**d: self.do("hand",n,player=other,cards=list(cards),way=way,side=side,**d)
+        for n,side in ((2,"guest"),(1,"host"),(0,"guest")):     # nobody confirms for someone else
+            with self.assertRaises(ValueError):
+                step(n,"out",side)
+        with self.assertRaises(ValueError):
+            step(1,"out","guest",force=True,cards=(a,a))
+        step(1,"out","guest",force=True)        # a player cannot skip the game master
+        self.assertEqual((p["sent"],g["handing"]),([],{a:["guest"]}))
+        step(1,"out","guest",ok=False)
+        self.assertEqual(g["handing"],{})
+        step(0,"out","host",(a,b))
+        self.assertEqual(p["sent"],[])
+        self.assertEqual(set(view(g,other,False)["handing"]),{a,b})
+        self.assertEqual(view(g,self.ids[2],False)["handing"],{})
+        step(1,"out","guest",(a,b))
+        self.assertEqual((p["sent"],g["handing"]),([a,b],{}))
+        step(1,"out","guest",(a,b))     # a late tap on finished cards changes nothing
+        self.assertEqual((p["sent"],g["handing"]),([a,b],{}))
+        with self.assertRaises(ValueError):
+            step(1,"out","guest",ok=False)
+        self.do("remove",player=other,cards=[a,b])
+        self.assertEqual(p["cards"],[])
+        self.assertIn(a,view(g,other,False)["cards"])       # the player sees what to give back
+        self.assertNotIn(a,view(g,self.ids[2],False)["cards"])
+        step(1,"in","guest",(a,b))
+        self.assertIn(a,g["returns"])
+        step(0,"in","host")
+        self.assertIn(a,inventory(g))
+        self.assertNotIn(b,inventory(g))
+        step(0,"in","host",(b,),force=True)
+        self.assertEqual(g["returns"],{})
+
+    def test_traded_card_comes_back_first(self):
+        g=self.g
+        a,b=[g["players"][i] for i in self.ids[1:3]]
+        card=next(i for i,c in inventory(g).items() if c["kind"]=="normal")
+        gain(g,a,[card])
+        self.do("hand",player=self.ids[1],cards=[card],way="out",side="host")     # half confirmed counts as handed out
+        discard(g,a,card)
+        gain(g,b,[card])
+        self.assertEqual(view(g,self.ids[2],False)["held"],[card])
+        out=dict(player=self.ids[2],cards=[card],way="out",side="host")
+        with self.assertRaises(ValueError):
+            self.do("hand",**out)
+        self.do("hand",player=self.ids[1],cards=[card],way="in",side="host",force=True)
+        self.do("hand",**out)
+        self.do("hand",2,**{**out,"side":"guest"})
+        self.assertEqual(b["sent"],[card])
+
+    def test_old_returns_find_their_player(self):
+        self.g["returns"]={"x":"3"}
+        del self.g["handing"]
+        upgrade(self.g)
+        self.assertEqual(self.g["returns"]["x"],dict(player=self.ids[3],name="3",ok=[]))
 
     def test_distribution(self):
         g=self.g

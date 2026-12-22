@@ -84,6 +84,7 @@ Stand 22. Dezember 2026. Gearbeitet wird auf `master` in [schech1/magi-game](htt
 | [public/app.js](public/app.js) | Abfragen alle 1,8 Sekunden, lokale Sitzung, Aktionen, Spezialorte, Turnier, Verwaltung und Editor |
 | [public/scene.js](public/scene.js) | Titel, Lobby, Karte, Begegnungen, Inventar, Wischen und Menü |
 | [public/art.js](public/art.js) und [style.css](public/style.css) | Sprites, Klänge, Glühwürmchen, Layout und Schriftarten. Die Karte und der Titel sind lokale WebP-Dateien. |
+| [public/desk.js](public/desk.js) | Kartenübergabe: Ausgabe und Rückgabe mit Bild, beide Seiten bestätigen (`game.hand`, Zwischenstand in `handing` und `returns`) |
 | [public/cast.js](public/cast.js) | Wählbare Figuren und Porträts der Questgeber |
 | [public/atmosphere.js](public/atmosphere.js) und [atmosphere.css](public/atmosphere.css) | Tageslicht, Nebel, Ortsbilder, Portal, Lagerfeuer, Observer-Kamera, Turnier und Siegerehrung |
 | [public/life.js](public/life.js) und [modern.css](public/modern.css) | Bewegung auf der Karte und moderne Designschicht über style.css |
@@ -114,6 +115,5 @@ Unter Windows heißt der Aufruf `py`. `playtest.cjs` ist veraltet. Was geprüft 
 3. **Diamanten und Karussell-Länder:** laufen mit Platzhaltern. Exporte folgen, Arten `quest` und `carousel`.
 4. **Bestand:** Dünne Rollen stehen in der [Rollenmatrix](docs/rollenmatrix.md), der Nutzer füllt sie auf. Weitere Artefakte für die Ausgrabung, weitere Bücher (Tomes) und mehrfarbige Karten für den Kessel folgen.
 5. **Questreihen:** genau eine pro Farbe. Der Inhalt kommt vom Nutzer, vorher nicht bauen.
-6. **Kartenausgabe absichern:** Eine getauschte Karte kann zur Ausgabe erscheinen, obwohl die alte Rückgabe noch offen ist. Eine Sperre auf dem Server fehlt.
-7. **Spielbarkeit prüfen:** besonders die Zahl der Länder und Runde 3, siehe [Balancing](docs/balancing.md).
-8. **playtest.cjs** an die aktuelle Oberfläche anpassen.
+6. **Spielbarkeit prüfen:** besonders die Zahl der Länder und Runde 3, siehe [Balancing](docs/balancing.md).
+7. **playtest.cjs** an die aktuelle Oberfläche anpassen.

@@ -6,6 +6,6 @@ Petschafte gibt es über den Bibliotheksschein in der Tolarianischen Akademie, s
 
 ## Am Spieltisch
 
-Eine schon ausgegebene Karte gibst du nach dem Tausch erst der Spielleitung zurück.
+Eine schon ausgegebene Karte gibst du nach dem Tausch erst der Spielleitung zurück. Ihr bestätigt das beide, danach geht sie an den neuen Besitzer.
 
 [Alle Spielelemente](README.md) · [Regelbuch](../spielregeln.md)
