@@ -13,7 +13,15 @@ let encounter = 0,
   scrapFor = "",
   scrapIds = new Set(),
   marketRole = "",
-  seen = {};
+  seen = {},
+  tall = false,
+  lookPick = Object.keys(looks)[Math.floor(Math.random() * 8)],
+  homePick = "G",
+  sheetView = "",
+  ticker = [];
+// Light and mood of every place; the five colours come from hue.
+const tones = { H: "#ffcf7a", S: "#7fdcae", V: "#f0c56a", A: "#f0907a", X: "#ff9f55", D: "#e8c884" };
+const tone = (k) => hue[k] || tones[k] || "#ffda8b";
 const phone = matchMedia("(hover: none) and (pointer: coarse)").matches;
 const lore = {
   W: [
@@ -83,16 +91,31 @@ const motion = () => !matchMedia("(prefers-reduced-motion: reduce)").matches;
 function iconButton(icon, label, action, data = {}, extra = "") {
   return `<button type="button" class="icon ${extra}" aria-label="${e(label)}" title="${e(label)}" data-action="${action}" data-body="${e(JSON.stringify(data))}">${sprite(icon)}</button>`;
 }
+const walker = (id) => sprite(looks[g.players[id]?.look] ? g.players[id].look : "hero", hue[g.players[id]?.home || g.players[id]?.loc]);
 function figure(id, small = false) {
-  const p = g.players[id];
-  return `<span class="figure ${small ? "small" : ""}" title="${e(p?.name)}">${sprite("hero", hue[p?.home || p?.loc])}</span>`;
+  return `<span class="figure ${small ? "small" : ""}" title="${e(g.players[id]?.name)}">${walker(id)}</span>`;
 }
+// Choose a figure; it already wears the colour of the chosen home.
+function wardrobe() {
+  return `<small class="kicker">Deine Figur</small><div class="looks" id="looks">${entries(looks)
+    .map(([k, label]) => `<button type="button" class="look ${k === lookPick ? "on" : ""}" aria-pressed="${k === lookPick}" data-action="look" data-body='${JSON.stringify({ look: k })}'>${sprite(k, hue[homePick])}<small>${label}</small></button>`)
+    .join("")}</div>`;
+}
+function redress() {
+  if ($("looks")) $("looks").outerHTML = wardrobe().replace(/^<small.*?<\/small>/, "");
+}
+document.addEventListener("change", (ev) => {
+  if (ev.target.id === "loc") {
+    homePick = ev.target.value;
+    redress();
+  }
+});
 function startMenu() {
   document.body.className = "title";
   const recent = localStorage.getItem("recent");
   let choices;
   if (joinCode)
-    choices = `<input id="code" aria-label="Raumcode" maxlength="5" autocomplete="off" placeholder="Raumcode">${primary("Beitreten", "enter")}${btn("Zurück", "joinCode")}`;
+    choices = `<input id="code" aria-label="Raumcode" maxlength="5" autocomplete="off" placeholder="Raumcode">${primary("Beitreten", "enter")}${btn("Observer Mode · nur zuschauen", "watch")}${btn("Zurück", "joinCode")}`;
   else if (creating)
     choices = `<small class="kicker">Name des Abenteuers</small><input id="advname" class="wide" aria-label="Name des Abenteuers" maxlength="48" autocomplete="off" value="Schatten über Dominaria">${primary("Abenteuer erschaffen", "create")}${btn("Zurück", "creating")}`;
   else
@@ -109,20 +132,19 @@ function lobby() {
   qr.addData(link());
   qr.make();
   const people = entries(g.players);
-  const list = people
-    .map(
-      ([id, p]) =>
-        `<span class="member">${figure(id)}<span>${who(id)}<small>${loc(p.home || p.loc)}</small></span></span>`,
-    )
-    .join("");
-  const party = `<div class="party"><small>${people.length} / 8 Planeswalker</small><div>${list || "<p>Noch niemand am Feuer.</p>"}</div></div>`;
-  if (g.admin || tv)
+  const party = `<div class="party">${fireside()}<small>${people.length} / 8 Planeswalker am Feuer</small></div>`;
+  if (tv)
+    return `<div class="tvlobby"><div class="wordmark"><h1>Funkenreise</h1><div class="crest"></div><p class="tagline">${e(g.title)}</p></div>
+ <section class="frame tvinvite"><div class="qr">${qr.createSvgTag()}</div><div><small class="kicker">Mitspielen</small><p>Code mit dem Handy scannen oder auf <b>${e(location.host)}</b> diesen Raumcode eingeben:</p><div class="code">${room}</div></div></section>
+ <section class="frame tvparty">${fireside()}<small class="kicker">Am Lagerfeuer · ${people.length} / 8</small></section>
+ <p class="hint">Observer Mode · Hier erscheint gleich die Weltkarte. Klicken für Vollbild.</p></div>`;
+  if (g.admin)
     return `<div class="camp host frame">
  <small class="kicker">Abenteuer</small><h2>${e(g.title)}</h2>
  <div class="invitation"><div class="qr">${qr.createSvgTag()}</div><div><small>Raumcode</small><div class="code">${room}</div><small>${g.total} ${g.total === 1 ? "Runde" : "Runden"} · Endspurt ${g.minutes} min</small></div></div>
  <p class="hint">Mitspielen, auch als Spielleitung: Code mit dem Handy scannen.</p>
  ${party}
- ${g.admin ? `${people.length ? primary("Aufbruch!", "next", { stage: "Lobby" }) : ""}<div class="subchoices">${btn("Regeln", "tab", { tab: "Regeln" })}${btn("Quests & Orte", "tab", { tab: "Quests" })}${btn("Kartenpool", "tab", { tab: "Kartenpool" })}<a href="${link()}&tv" target="_blank">TV</a></div>` : ""}
+ ${g.admin ? `${people.length ? primary("Aufbruch!", "next", { stage: "Lobby" }) : ""}<div class="subchoices">${btn("Regeln", "tab", { tab: "Regeln" })}${btn("Quests & Orte", "tab", { tab: "Quests" })}${btn("Kartenpool", "tab", { tab: "Kartenpool" })}</div>${tvButton()}` : ""}
  </div>`;
   const waiting = g.me;
   return `<div class="camp frame">
@@ -130,7 +152,7 @@ function lobby() {
  ${party}
  ${
    !waiting && people.length < 8
-     ? `<div class="entry">${field("Dein Name", "name")}${select("Deine Heimat", "loc", Object.fromEntries(entries(colors).map(([k, v]) => [k, g.places[k] + " · " + v])), "G")}
+     ? `<div class="entry">${field("Dein Name", "name")}${select("Deine Heimat", "loc", Object.fromEntries(entries(colors).map(([k, v]) => [k, g.places[k] + " · " + v])), homePick)}${wardrobe()}
  ${primary("Ans Feuer setzen", "join")}</div>`
      : waiting
        ? "<p>Die Spielleitung gibt gleich das Zeichen zum Aufbruch …</p>"
@@ -138,6 +160,13 @@ function lobby() {
  }
  </div>`;
 }
+// The Observer Mode (&tv) only shows the game to everyone; nothing can be operated there.
+function tvButton() {
+  return `<a class="tvbutton" href="${link()}&tv" target="_blank"><b>Observer Mode öffnen</b><small>Ein Fenster nur zum Zuschauen: Weltkarte, Fortschritt und Neuigkeiten für alle, ideal für den Fernseher. Dieses Fenster hier bleibt deine Steuerung.</small></a>`;
+}
+document.addEventListener("click", () => {
+  if (tv && !document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
+});
 function coords() {
   const xy = { ...pos };
   let j = 0;
@@ -213,7 +242,7 @@ function map(here) {
         dy = f.npc === "wetterlicht" ? -13 : -1;
       const art = f.npc
         ? sprite(npcInfo[f.npc].sprite, f.npc === "norin" ? "#5d7a4a" : "")
-        : sprite("hero", hue[g.players[f.id].home || k]);
+        : walker(f.id);
       const label = f.npc ? npcInfo[f.npc].name : g.players[f.id].name;
       const glow = f.id && hue[g.players[f.id].tint] ? `--glow:${hue[g.players[f.id].tint]};` : "";
       folk += `<div class="folk ${f.npc || "walker-other"} ${glow ? "tinted" : ""} ${k === here ? "near" : ""} ${f.id && road(f.id) ? "moving" : ""}" data-key="${f.key}" data-loc="${k}" style="${glow}left:${x + dx}%;top:${y + dy}%;animation-delay:-${(i * 0.37).toFixed(2)}s" title="${e(label)}">${art}${f.npc ? "" : `<span class="tag">${e(label)}</span>`}</div>`;
@@ -222,15 +251,16 @@ function map(here) {
   let token = "";
   if (here) {
     const [x, y] = xy[here];
-    token = `<div class="walker ${road(g.me) ? "moving" : ""}" style="left:${x}%;top:${y}%"><i class="ring"></i>${sprite("hero", g.p ? hue[g.p.home] : "")}<span class="you">Du</span></div>`;
+    token = `<div class="walker ${road(g.me) ? "moving" : ""}" style="left:${x}%;top:${y}%"><i class="ring"></i>${g.me ? walker(g.me) : sprite("hero")}<span class="you">Du</span></div>`;
   }
-  return `<div class="atlas">${route}${places}${folk}${token}</div>`;
+  return `<div class="atlas"><i class="daylight"></i><i class="daylight sun"></i><i class="life"></i>${route}${places}${folk}${token}</div>`;
 }
 function stock(p) {
   return p.cards.length + Object.values(p.lands).reduce((a, b) => a + b, 0);
 }
 function hud() {
   const p = g.p;
+  if (tv && g.stage === "Reise") return "";
   return `<header class="hud">
  ${p && g.stage === "Reise" ? `<span id="stat-ap" title="Funken" aria-label="${p.ap} Funken"><i class="orb big"></i> ${p.ap}</span><span id="stat-coins" title="Treasure" aria-label="${p.coins} Treasure">${sprite("gold")} ${p.coins}</span><span id="stat-hints" title="Hinweise · höchstens ${g.cap || 6}" aria-label="${p.hints} Hinweise" class="${p.hints >= (g.cap || 6) ? "full" : ""}">${sprite("clue")} ${p.hints}</span>` : `<span>${e(g.title)} · Runde ${g.round}/${g.total}</span>`}
  <span class="fill"></span><span id="timer"></span>
@@ -249,6 +279,7 @@ function gameMenu() {
  ${g.admin ? btn("Spielleitung", "tab", { tab: "Leitung" }) : ""}
  ${g.admin && !g.winner ? phaseButton() : ""}
  ${btn(sound ? "Ton an" : "Ton aus", "sound")}
+ ${g.admin ? `<a href="${link()}&tv" target="_blank">Observer Mode</a>` : ""}
  <a href="/">Zum Titelbild</a></div>
  ${g.stage === "Reise" ? `<small>${status} von ${Object.values(g.players).filter((p) => !p.out).length} haben ihr Lager aufgeschlagen</small>` : ""}
  </section></div>`;
@@ -277,6 +308,10 @@ function phaseButton() {
 function landName(i) {
   return lands[i[5]] || "Land";
 }
+// On phones the place is a sheet that can be pulled up over the map.
+const grip = `<button type="button" class="grip" data-action="sheet" data-body="{}" aria-label="Bereich vergrößern oder verkleinern"></button>`;
+// Rare cards shimmer.
+const foil = (c) => (c && (c.kind === "legend" || ["rare", "mythic", "special"].includes(c.rarity)) ? "foil" : "");
 // A small card face with frame colour, cost, name and type line.
 function lens(i) {
   return `<span class="zoom" role="button" aria-label="Karte vergrößern" title="Vergrößern" data-action="zoom" data-body="${e(JSON.stringify({ card: i }))}"><svg viewBox="0 0 16 10" aria-hidden="true"><path d="M1 5C3 1.6 5.4.6 8 .6s5 1 7 4.4C13 8.4 10.6 9.4 8 9.4S3 8.4 1 5Z" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="8" cy="5" r="2.3" fill="currentColor"/></svg></span>`;
@@ -293,7 +328,7 @@ function mini(i, extra = "", bare = false) {
   if (src) {
     const c = g.cards[i];
     const title = c ? c.name : landName(i);
-    return `<div class="mtg img ${isSpecial(c) ? "special" : ""}" data-card="${e(i)}" ${extra}><img src="${e(src)}" alt="${e(title)}${isSpecial(c) ? ", besondere Karte" : ""}" draggable="false" decoding="sync">${isSpecial(c) ? twinkle : ""}${bare ? "" : lens(i)}</div>`;
+    return `<div class="mtg img ${isSpecial(c) ? "special" : ""} ${foil(c)}" data-card="${e(i)}" ${extra}><img src="${e(src)}" alt="${e(title)}${isSpecial(c) ? ", besondere Karte" : ""}" draggable="false" decoding="sync">${isSpecial(c) ? twinkle : ""}${bare ? "" : lens(i)}</div>`;
   }
   if (i.startsWith("land-")) {
     const k = i[5];
@@ -308,18 +343,18 @@ function mini(i, extra = "", bare = false) {
     c.kind === "sign"
       ? sprite("seal")
       : c.tags.includes("Kreatur")
-        ? sprite("hero", hue[c.color[0]])
+        ? sprite(givers[c.color[0]] || "hero", hue[c.color[0]])
         : c.tags.includes("Land")
           ? sprite("gem", "#c9b48a")
           : sprite("sword");
-  return `<div class="mtg ${frame} ${isSpecial(c) ? "special" : ""}" data-card="${e(i)}" ${extra}>${isSpecial(c) ? twinkle : ""}<span class="nm">${e(c.name)}</span><b class="cost">${c.mana}</b><span class="art">${art}</span><span class="type">${e(c.tags.slice(0, 2).join(" · "))}</span></div>`;
+  return `<div class="mtg ${frame} ${isSpecial(c) ? "special" : ""} ${foil(c)}" data-card="${e(i)}" ${extra}>${isSpecial(c) ? twinkle : ""}<span class="nm">${e(c.name)}</span><b class="cost">${c.mana}</b><span class="art">${art}</span><span class="type">${e(c.tags.slice(0, 2).join(" · "))}</span></div>`;
 }
 // Several basic lands of one kind lie fanned on top of each other with a count.
 function stack(id, n, extra = "") {
   return `<div class="stack" ${extra}>${Array.from({ length: Math.min(n, 3) }, (_, j) => `<div class="layer" style="--j:${j}">${mini(id + j)}</div>`).join("")}<b class="count">${n}</b></div>`;
 }
 function preview(o) {
-  return `<section class="frame dialog peek"><div class="dialogtop"><div class="place">${sprite("clue")} Du spähst voraus</div><small id="expiry"></small></div>
+  return `<section class="frame dialog peek ${tall ? "tall" : ""}" id="location" style="--tone:${tone(g.p.loc)}">${grip}<div class="dialogtop"><div class="place">${sprite("clue")} Du spähst voraus</div><small id="expiry"></small></div>
  <h3>${e(o.q.title)}</h3>
  <p class="pickline">${o.take < o.ids.length ? `Du darfst <b>${o.take} von ${o.ids.length}</b> behalten.` : `Du bekommst alle ${o.ids.length}.`} Tippe eine Karte an, um sie groß zu sehen.</p>
  <div class="hand small">${o.ids.map((i) => `<button class="peekcard" data-action="zoom" data-body="${e(JSON.stringify({ card: i }))}" aria-label="Karte vergrößern">${mini(i, "", true)}</button>`).join("")}</div>
@@ -386,7 +421,7 @@ const wishes = {
 function blackMarket() {
   const m = g.market || {};
   const price = `1 ${sprite("gold")} 1 ${sprite("clue")}`;
-  const head = `<div class="talk market"><div class="portrait">${sprite("hero", "#8a6bbf")}</div><div><h3>Der Schwarzmarkt</h3><small>Was suchst du? · ${price}</small></div></div>`;
+  const head = `<div class="talk market"><div class="portrait">${bust("necro", "#8a6bbf")}</div><div><h3>Der Schwarzmarkt</h3><small>Was suchst du? · ${price}</small></div></div>`;
   if (!marketRole || !m[marketRole])
     return `${head}<div class="wishes">${Object.keys(wishes)
       .map((r) => btn(wishes[r], "mrole", { role: r }, "wish", !m[r]))
@@ -527,7 +562,7 @@ function travel() {
     c = p.loc,
     k = dest || c;
   const frame = (body, cls = "") =>
-    `<article class="frame dialog ${cls}" id="location">${body}</article>`;
+    `<article class="frame dialog ${cls} ${tall ? "tall" : ""}" id="location" style="--tone:${tone(k)}">${grip}${body}</article>`;
   if (p.offer && !p.offer.paid) return preview(p.offer);
   const rest = road(g.me);
   if (rest) {
@@ -538,7 +573,7 @@ function travel() {
     arrival = setTimeout(render, rest + 60);
     return frame(`<div class="dialogtop"><div class="place"><span>${warp ? "Du wandelst zwischen den Welten" : "Unterwegs"}</span></div></div>
  <p class="flavor">${e(loc(from))} → <b style="color:${hue[c] || "var(--gold)"}">${e(loc(c))}</b></p>
- <div class="trek ${warp ? "warp" : ""}" style="--t:${ms}ms;--d:-${ms - rest}ms"><span class="mark from">${sprite("gem", hue[from] || "#b88742")}</span><span class="path"></span><span class="hiker">${sprite("hero", hue[g.p.home])}</span><span class="mark to">${sprite("gem", hue[c] || "#b88742")}</span></div>`);
+ <div class="trek ${warp ? "warp" : ""}" style="--t:${ms}ms;--d:-${ms - rest}ms"><span class="mark from">${sprite("gem", hue[from] || "#b88742")}</span><span class="path"></span><span class="hiker">${walker(g.me)}</span><span class="mark to">${sprite("gem", hue[c] || "#b88742")}</span></div>`);
   }
   const fading = g.ley[k] < 3 ? `<small>${g.ley[k] === 1 ? "Das Mana ist fast erschöpft" : "Das Mana schwindet"}</small>` : "";
   const label = `<div class="place"><span style="color:${hue[k] || "var(--gold)"}">${loc(k)}</span>${fading}</div>`;
@@ -551,7 +586,7 @@ function travel() {
     const toll = ok
       ? `<div class="tollbar"><span><b>Reisen</b> zum Nachbarort ist kostenlos und dauert 10 Sekunden. <b>Weltenwandeln</b> bringt dich sofort hin, kostet aber einen Funken.</span></div>`
       : `<div class="tollbar ${p.ap ? "" : "broke"}"><span>${p.ap ? `Kein direkter Weg von ${e(loc(c))}. Möchtest du weltenwandeln?` : `Kein direkter Weg und kein Funke mehr. Reise über einen Nachbarort.`}</span><span class="fill"></span>${orbs(1)}</div>`;
-    return frame(`<div class="dialogtop">${label}</div><p class="flavor">${e(flavor)}</p>
+    return frame(`<div class="dialogtop">${label}</div>${vista(k)}<p class="flavor">${e(flavor)}</p>
  ${purpose ? `<small class="purpose">${e(purpose)}</small>` : ""}${company(k)}
  ${npcs.length ? `<small class="purpose">Dort: ${npcs.join(", ")}</small>` : ""}
  ${toll}
@@ -610,11 +645,11 @@ function travel() {
           : t.limit === "phase"
             ? "Einmal pro Reise"
             : "Wiederholbar";
-    story = `<div class="talk ${tier}"><div class="portrait">${sprite(t.kind === "sign" ? "seal" : t.kind === "fixed" ? "gem" : "hero", t.kind === "fixed" ? "#ffd36b" : hue[c])}${tier === "q-legend" ? '<i class="glint"></i><i class="glint"></i><i class="glint"></i>' : ""}</div><div><h3>${e(t.title)}</h3><small>${note}</small></div></div>
+    story = `<div class="talk ${tier}"><div class="portrait">${t.kind === "sign" ? sprite("seal") : t.kind === "fixed" ? sprite("gem", "#ffd36b") : bust(givers[c] || "hero", tone(c))}${tier === "q-legend" ? '<i class="glint"></i><i class="glint"></i><i class="glint"></i>' : ""}</div><div><h3>${e(t.title)}</h3><small>${note}</small></div></div>
  <div class="commands">${rich("Annehmen " + orbs(t.cost), "take", { key: t.key }, "primary", p.ap < t.cost)}${btn("Spähen · 1 Hinweis", "peek", { key: t.key }, "", p.ap < t.cost || !p.hints)}</div>`;
   }
   return frame(
-    `<div class="dialogtop">${label}${page}</div>${company(c)}${story}`,
+    `<div class="dialogtop">${label}${page}</div>${["guff", "stall", "mangara", "dig"].includes(q.key) ? "" : vista(c)}${company(c)}${story}`,
     q.key === "npc"
       ? "npc-" + q.n
       : q.key === "rumor"
@@ -666,6 +701,7 @@ function render() {
     page = `<main class="book">${round()}${g.admin && !g.winner ? phaseButton() : ""}</main>`;
   else if (p && !p.out)
     page = `<main class="journey">${map(p.loc)}${travel()}</main>`;
+  else if (tv) page = board();
   else
     page = `<main class="journey spectator">${map("")}<div class="frame"><small class="kicker">${e(g.title)}</small><h2>Runde ${g.round}</h2>${entries(
       g.players,
@@ -675,29 +711,47 @@ function render() {
           `<div class="item row between">${figure(id, true)}<span class="fill">${who(id)}${t.ready ? " · rastet" : ""}</span><b>${loc(t.loc)}</b></div>`,
       )
       .join("")}${g.admin ? phaseButton() : ""}</div></main>`;
+  const place = p && traveling && home ? p.loc : "";
+  document.body.dataset.place = place;
+  document.body.style.setProperty("--mood", tone(place));
+  const sheet = $("location"),
+    scrolled = sheet?.scrollTop || 0;
   document.body.className =
     "game" +
+    (tv ? " tv" : "") +
     (offline ? " offline" : "") +
     (traveling && home ? " playing" : "") +
     (lobbying && home ? " camping" : "");
   const glory = p?.offer?.paid && traveling ? reward(p.offer) : "";
   const dealing = p && dealWith && g.players[dealWith] ? deal(dealWith) : sealsOpen && p ? seals() : "";
   const big = zoomed && picture(zoomed)
-    ? `<div class="curtain zoomview" data-action="zoom" data-body='{"card":""}'><img src="${e(picture(zoomed))}" alt="${e(g.cards[zoomed]?.name || landName(zoomed))}"><small>${e(g.cards[zoomed]?.type || "Standardland")} · Tippen zum Schließen</small></div>`
+    ? `<div class="curtain zoomview" data-action="zoom" data-body='{"card":""}'><div class="tilt ${foil(g.cards[zoomed])}"><img src="${e(picture(zoomed))}" draggable="false" alt="${e(g.cards[zoomed]?.name || landName(zoomed))}"><i class="glare"></i></div><small>${e(g.cards[zoomed]?.type || "Standardland")} · Tippen zum Schließen</small></div>`
     : "";
   $("app").innerHTML =
     `${lobbying ? "" : hud()}${page}${glory}${dealing}${big}${menuOpen && !tv ? gameMenu() : ""}${g.paused && !menuOpen ? `<div class="curtain"><div class="frame"><h2>Die Zeit ruht</h2>${g.admin ? primary("Fortsetzen", "pause") : ""}</div></div>` : ""}`;
   for (const el of document.querySelectorAll("details"))
     if (opened.includes(el.querySelector("summary").textContent))
       el.open = true;
+  // The same page keeps its scroll position, a new one starts at the top.
+  const view = [place, dest, encounter, p?.offer?.id, scrapFor, marketRole].join();
+  if ($("location") && view === sheetView) $("location").scrollTop = scrolled;
+  sheetView = view;
+  enliven();
+  openVista();
+  daylight();
+  lightFire();
   animateMap();
+  climb();
+  film();
+  if (g.winner && home) party();
   timer();
   more();
 }
 // A small arrow bottom right whenever there is more to see further down.
 function scroller() {
   const open = [...document.querySelectorAll(".curtain")].pop();
-  return open && open.scrollHeight > open.clientHeight + 4 ? open : null;
+  const box = open || $("location");
+  return box && box.scrollHeight > box.clientHeight + 4 ? box : null;
 }
 function more() {
   let hint = $("more");
@@ -943,6 +997,15 @@ function uiAction(a, d) {
     render();
     return true;
   }
+  if (a === "look") {
+    lookPick = d.look;
+    redress();
+    return true;
+  }
+  if (a === "sheet") {
+    pull(!tall);
+    return true;
+  }
   if (a === "deal") {
     dealWith = d.id || "";
     sealsOpen = false;
@@ -1085,29 +1148,105 @@ function pool() {
     { length: 7 },
     (_, i) => cards.filter((c) => Math.min(6, c.mana) === i).length,
   );
+  const goal = size(),
+    share = Math.min(100, Math.round((n / goal) * 100)),
+    most = Math.max(1, ...curve);
   const landRow = `<div class="lands">${entries(p.lands)
     .map(
       ([k, x]) =>
-        `<span class="landchip c-${k}" title="${lands[k]}">${sprite("gem", hue[k])}<b>${x}</b><small>${labels[k]}</small></span>`,
+        `<span class="landchip c-${k} ${x ? "" : "none"}" title="${lands[k]}">${sprite("gem", hue[k])}<b>${x}</b><small>${labels[k]}</small></span>`,
     )
     .join("")}</div>`;
-  const stats = `<div class="curve">${curve.map((x, j) => `<div>${x}<i style="height:${(x * 65) / Math.max(1, ...curve)}px"></i>${j}${j === 6 ? "+" : ""}</div>`).join("")}</div><small>Manakosten deiner Karten</small>`;
+  const stats = `<div class="curve" role="img" aria-label="Manakurve: ${curve.map((x, j) => `${x} für ${j}${j === 6 ? "+" : ""}`).join(", ")}">${curve.map((x, j) => `<div><b>${x || ""}</b><i style="height:${Math.max(3, (x * 56) / most)}px"></i><small>${j}${j === 6 ? "+" : ""}</small></div>`).join("")}</div><small>Manakosten deiner Karten</small>`;
   const list = matching
-    .map(
-      (
-        c,
-      ) => `<div class="slot">
- ${c.img ? `<span class="thumb"><img src="${e(c.img)}" alt="" loading="lazy">${lens(c.id)}</span>` : `<span class="mana" style="border-color:${hue[c.color[0]] || "var(--rim)"}">${c.mana}</span>`}
- <span class="fill">${e(c.name)}<small>${[...c.color].map((k) => colors[k]).join(" / ") || "Farblos"} · ${e(c.tags.join(" · "))}</small></span></div>`,
+    .map((c) =>
+      c.img
+        ? `<button class="sleeve" data-action="zoom" data-body="${e(JSON.stringify({ card: c.id }))}" aria-label="${e(c.name)} vergrößern">${mini(c.id, "", true)}</button>`
+        : `<div class="sleeve">${mini(c.id, "", true)}</div>`,
     )
     .join("");
-  return `<section class="frame satchel"><h2>Inventar</h2>
- <p>${n} von ${size()} Karten für das Deck dieser Runde gesammelt.</p>
+  // A few empty sleeves show that the album is still waiting for cards.
+  const empty = filter ? 0 : Math.min(6, Math.max(0, goal - n));
+  return `<section class="frame satchel"><div class="albumtop"><div class="dial" style="--share:${share}" role="img" aria-label="${n} von ${goal} Karten"><b>${n}</b><small>/ ${goal}</small></div><div class="fill"><h2>Inventar</h2>
+ <p>${n} von ${goal} Karten für das Deck dieser Runde gesammelt.</p></div></div>
  ${landRow}
- ${fold("Manakurve", stats)}
+ <div class="stats-panel">${stats}</div>
  <select aria-label="Kartenrolle" id="roleFilter">${options(filters, filter)}</select>
- ${list || "<p>Noch keine Karten. Nimm eine Quest an!</p>"}</section>`;
+ ${cards.length ? "" : "<p>Noch keine Karten. Nimm eine Quest an!</p>"}
+ <div class="album">${list}${'<div class="sleeve empty" aria-hidden="true"></div>'.repeat(empty)}</div></section>`;
 }
+// Observer Mode as a game board: a large map, everyone's progress and the latest news.
+function board() {
+  const goal = size();
+  const rows = entries(g.players)
+    .filter(([, t]) => !t.out)
+    .map(
+      ([id, t]) =>
+        `<div class="seat" style="--tone:${tone(t.home || t.loc)}">${figure(id)}<div class="fill"><div class="row between"><b>${who(id)}</b><span class="where" style="color:${tone(t.loc)}">${t.ready ? "Im Lager" : road(id) ? "→ " + loc(t.loc) : loc(t.loc)}</span></div>
+ <div class="meter"><i style="width:${Math.min(100, ((t.stock || 0) / goal) * 100)}%"></i></div><small>${t.stock || 0} / ${goal} Karten</small></div></div>`,
+    )
+    .join("");
+  return `<main class="journey spectator"><div class="stagebox">${map("")}</div><aside class="board"><section class="frame"><div class="row between"><div><small class="kicker">${e(g.title)}</small><h2>Runde ${g.round} / ${g.total}</h2></div><span id="timer"></span></div>${rows}</section>
+ <section class="frame news"><small class="kicker">Neuigkeiten</small>${ticker.length ? ticker.map((t) => `<p style="--tone:${t.tone}">${e(t.text)}</p>`).join("") : "<p>Die Planeswalker brechen auf …</p>"}</section></aside></main>`;
+}
+// News for observers come from comparing two states, so nothing secret is needed.
+function gossip(old, v) {
+  if (!tv || !old || v.stage !== "Reise") return;
+  if (old.stage !== v.stage) ticker = [];
+  else {
+    const add = (text, k) => ticker.unshift({ text, tone: tone(k) });
+    for (const [id, t] of entries(v.players)) {
+      const was = old.players[id];
+      if (!was || t.out) continue;
+      if (was.loc !== t.loc) add(`${t.name} ${t.warp ? "wandelt nach" : "reist nach"} ${v.places[t.loc]}`, t.loc);
+      const more = (t.stock || 0) - (was.stock || 0);
+      if (more > 0) add(`${t.name} erhält ${more === 1 ? "eine Karte" : more + " Karten"}`, t.loc);
+      if (t.ready && !was.ready) add(`${t.name} schlägt das Lager auf`, t.loc);
+    }
+    for (const f of v.feats || [])
+      if (!old.feats?.some((x) => x.id === f.id)) {
+        const text = `${v.players[f.player]?.name} vollendet „${f.title}“`;
+        add(text, f.loc);
+        cue(f.loc, text);
+      }
+    for (const m of v.games)
+      if (m.kind === "Arena") {
+        const was = old.games.find((x) => x.id === m.id),
+          [a, b] = m.pair.map((i) => v.players[i]?.name);
+        const text = !was ? `Duell in der Arena: ${a} gegen ${b}` : !was.winner && m.winner ? `${v.players[m.winner]?.name || "Niemand"} gewinnt das Duell` : "";
+        if (text) {
+          add(text, "A");
+          cue("A", text);
+        }
+      }
+    for (const n of ["haendler", "wetterlicht"]) {
+      const at = v.npcs?.[n];
+      if (at && old.npcs?.[n] && old.npcs[n] !== at) add(`${npcInfo[n].name}: jetzt in ${v.places[at]}`, at);
+    }
+  }
+  ticker = ticker.slice(0, 5);
+}
+// Pull the sheet up over the map or let it sink back.
+function pull(up) {
+  tall = up;
+  $("location")?.classList.toggle("tall", up);
+  more();
+}
+let drag = null;
+document.addEventListener("pointerdown", (ev) => {
+  drag = ev.target.closest(".grip") ? ev.clientY : null;
+});
+document.addEventListener("pointerup", (ev) => {
+  if (drag === null) return;
+  const dy = ev.clientY - drag;
+  drag = null;
+  if (Math.abs(dy) < 24) return; // a tap is handled as a click
+  pull(dy < 0);
+  // A drag that ends on the grip must not toggle it again.
+  const stop = (c) => c.target.closest(".grip") && c.stopPropagation();
+  document.addEventListener("click", stop, { capture: true, once: true });
+  setTimeout(() => document.removeEventListener("click", stop, true), 50);
+});
 document.addEventListener("change", (ev) => {
   if (ev.target.id === "roleFilter") {
     filter = ev.target.value;
