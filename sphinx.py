@@ -4,6 +4,7 @@ Most questions are about what happened at the table. Questions about the cards t
 Every question is a dict: key (asked once per journey), q, options [[value,label]], right [values].
 """
 import random
+from collections import Counter
 from tournament import standings
 from world import COLORS
 
@@ -13,6 +14,12 @@ SINGLE=dict(W="weiß",U="blau",B="schwarz",R="rot",G="grün")
 KIN=dict(Goblin="Goblin",Elf="Elf",Zombie="Zombie",Merfolk="Meervolk",Soldier="Soldat",Wizard="Zauberer",Beast="Bestie",
          Bird="Vogel",Insect="Insekt",Knight="Ritter",Cleric="Kleriker",Spirit="Geist",Wall="Mauer",Dragon="Drache",
          Spider="Spinne",Vampire="Vampir",Elemental="Elementarwesen",Illusion="Illusion")
+
+# How the Sphinx asks for cards that have a story of their own.
+OWNER={"Sol Grail":"Wer ist im Besitz des Sonnenkelchs?","Sisay's Ring":"An wessen Hand steckt Sisays Ring?",
+       "Brass Herald":"Wessen Gefolge rühmt der Messingherold?","Trading Post":"Wer führt den Handelsposten?",
+       "Star Compass":"Wer kennt eine Himmelsrichtung?"}
+COPIES=4     # quest cards that nearly everybody carries make a poor riddle
 
 def label(c):
     return c.get("name_de") or c["name"]
@@ -64,11 +71,14 @@ def about_players(g,me):
         if loc in g["places"]:
             who("erster"+loc,f"Wer setzte als Erster einen Fuß nach {g['places'][loc]}?",[first])
     who("gilde","Wer musste Commodore Guff um Hilfe bitten?",[i for i,t in players.items() if "guild" in t["flags"]])
+    copies=Counter(c["name"] for c in g["cards"].values())
+    told=set()
     for i,own in cards.items():
         for c in own:
             holders=[j for j,o in cards.items() if any(x["name"]==c["name"] for x in o)]
-            if c.get("special") or c["kind"] in ("legend","quest"):
-                who("besitz"+c["name"],f"Wer besitzt „{label(c)}“?",holders)
+            if (c.get("special") or c["kind"] in ("legend","quest")) and "besitz"+c["name"] not in told and copies[c["name"]]<=COPIES:
+                told.add("besitz"+c["name"])
+                who("besitz"+c["name"],OWNER.get(c["name"]) or f"Wer besitzt „{label(c)}“?",holders)
     # Lands taken from the carousel, even if they have been traded away since.
     seen={}
     for i,t in players.items():
@@ -126,6 +136,10 @@ def about_cards(g):
 def ask(g,me,asked):
     """A question this planeswalker has not heard on this journey, mostly about the table."""
     table=[q for q in about_players(g,me) if q["key"] not in asked]
+    # The Sol Grail is on her mind as soon as somebody holds it.
+    grail=[q for q in table if q["key"]=="besitzSol Grail"]
+    if grail and random.random()<0.4:
+        return grail[0]
     lore=[q for q in about_cards(g) if q["key"] not in asked]
     source=table if table and (not lore or random.random()<0.75) else lore
     return random.choice(source) if source else None

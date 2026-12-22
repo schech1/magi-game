@@ -26,6 +26,7 @@ let encounter = 0,
   ingredients = [],
   retort = "",
   rune = { guess: "", busy: false, shown: 0 },
+  aim = { since: 0, at: null, busy: false },
   asking = null,
   paying = false,
   ticker = [];
@@ -36,7 +37,7 @@ const phone = matchMedia("(hover: none) and (pointer: coarse)").matches;
 const lore = {
   W: [
     "Banner wehen über den Zinnen. Die Ritter von Benalia suchen tapfere Hände.",
-    "Weiße Karten · Ebenen",
+    "Weiße Karten · Ebenen · Schießübung",
   ],
   U: [
     "Im Turm der Akademie brennt noch Licht. Die Bibliothek schläft nie.",
@@ -48,7 +49,7 @@ const lore = {
   ],
   R: [
     "Die Erde bebt. Über dem Krater kreist ein Drache.",
-    "Rote Karten · Gebirge",
+    "Rote Karten · Gebirge · Grenzos Tipps",
   ],
   G: ["Zwischen den Stämmen glimmen Elfenaugen.", "Grüne Karten · Wälder"],
   H: [
@@ -213,6 +214,21 @@ function residents() {
     if (g.stage === "Reise") (at[k] ||= []).push({ key, npc: key });
   return at;
 }
+// The ring of stones in Yavimaya lights up once, when its missing stone has been found.
+const STONES = 6000;
+let stonesAt = -STONES;
+function stones() {
+  const since = performance.now() - stonesAt,
+    [x, y] = coords().S || [];
+  return x && since < STONES ? `<i class="stones" style="left:${x}%;top:${y}%;animation-delay:-${Math.round(since)}ms"></i>` : "";
+}
+function awaken() {
+  stonesAt = performance.now();
+  if (tall) pull(false);
+  document.querySelector(".atlas")?.insertAdjacentHTML("beforeend", stones());
+  chime("shrine");
+  toast(`In ${g.places.S} leuchtet ein Steinkreis auf.`);
+}
 function map(here) {
   const xy = coords(),
     target = dest || here;
@@ -273,7 +289,7 @@ function map(here) {
     const [x, y] = xy[here];
     token = `<div class="walker ${road(g.me) ? "moving" : ""}" style="left:${x}%;top:${y}%"><i class="ring"></i>${g.me ? walker(g.me) : sprite("hero")}<span class="you">Du</span></div>`;
   }
-  return `<div class="atlas"><i class="daylight"></i><i class="daylight sun"></i><i class="life"></i>${ash}${route}${places}${folk}${token}</div>`;
+  return `<div class="atlas"><i class="daylight"></i><i class="daylight sun"></i><i class="life"></i>${ash}${route}${places}${folk}${token}${stones()}</div>`;
 }
 function stock(p) {
   return p.cards.length + Object.values(p.lands).reduce((a, b) => a + b, 0);
@@ -286,7 +302,7 @@ function hud() {
   const p = g.p;
   if (tv && g.stage === "Reise") return "";
   return `<header class="hud">
- ${p && g.stage === "Reise" ? `<span id="stat-ap" title="Funken" aria-label="${p.ap} Funken"><i class="orb big"></i> ${p.ap}</span><span id="stat-coins" title="Treasure" aria-label="${p.coins} Treasure">${sprite("gold")} ${p.coins}</span><span id="stat-hints" title="Hinweise · höchstens ${g.cap || 6}" aria-label="${p.hints} Hinweise" class="${p.hints >= (g.cap || 6) ? "full" : ""}">${sprite("clue")} ${p.hints}</span>` : `<span>${g.stage === "Karussell" ? "" : e(g.title) + " · "}Runde ${g.round}/${g.total}</span>`}
+ ${p && g.stage === "Rennen" ? `<span id="stat-coins" title="Treasure" aria-label="${p.coins} Treasure">${sprite("gold")} ${p.coins}</span>` : p && g.stage === "Reise" ? `<span id="stat-ap" title="Funken" aria-label="${p.ap} Funken"><i class="orb big"></i> ${p.ap}</span><span id="stat-coins" title="Treasure" aria-label="${p.coins} Treasure">${sprite("gold")} ${p.coins}</span><span id="stat-hints" title="Hinweise · höchstens ${g.cap || 6}" aria-label="${p.hints} Hinweise" class="${p.hints >= (g.cap || 6) ? "full" : ""}">${sprite("clue")} ${p.hints}</span>` : `<span>${g.stage === "Karussell" ? "" : e(g.title) + " · "}Runde ${g.round}/${g.total}</span>`}
  <span class="fill"></span><span id="timer"></span>
  ${p && g.sealed ? `<button id="seal" data-action="seals" data-body="{}" aria-label="Petschaft: Tauschpartner" title="Petschaft">${sprite("seal")}</button>` : ""}${p ? `<button id="bag" data-action="tab" data-body='{"tab":"Inventar"}' aria-label="Inventar" title="${landless() ? "Inventar · wenig Länder" : "Inventar"}" class="${landless() ? "landless" : ""}">${sprite("cards")} ${stock(p)}</button>` : ""}
  ${tv ? "" : iconButton("menu", "Menü", "menu", {}, g.trades?.length ? "marked" : "")}
@@ -313,6 +329,7 @@ function stageName() {
     {
       Lobby: "Lagerfeuer",
       Reise: "Reise",
+      Rennen: "Goblinrennen",
       Karussell: "Zeitstrudel",
       Deckbau: "Deckbau",
       Swiss: "Turnier",
@@ -323,7 +340,8 @@ function stageName() {
 }
 function phaseButton() {
   const text = {
-    Reise: "Reise beenden · Zeitstrudel",
+    Reise: "Reise beenden · Goblinrennen",
+    Rennen: g.race?.settled ? "Weiter zum Zeitstrudel" : "Rennen überspringen",
     Karussell: "Zeitstrudel überspringen",
     Deckbau: "Turnier auslosen",
     Swiss: g.round === g.total ? "Sieger ermitteln" : "Nächste Reise",
@@ -379,6 +397,21 @@ function mini(i, extra = "", bare = false) {
 function stack(id, n, extra = "") {
   return `<div class="stack" ${extra}>${Array.from({ length: Math.min(n, 3) }, (_, j) => `<div class="layer" style="--j:${j}">${mini(id + j)}</div>`).join("")}<b class="count">${n}</b></div>`;
 }
+// Quests around a certain card: what is said before, and what is worth knowing afterwards.
+const compassTale = "Er zeigt nicht nach Norden, er zeigt nach Hause. Dorthin wandelst du nun immer ohne Funken. Wer alle vier Kompasse vereint, ist überall daheim.";
+const tales = {
+  archiv: ["Vieles gerät hier in Vergessenheit. Zum Glück in alphabetischer Reihenfolge."],
+  licht: ["Fällt das Licht durch dieses Prisma, weiß kein Land mehr, welche Farbe es einmal hatte."],
+  brunnen: ["Nur wer Leben zu schenken weiß, hört den Brunnen flüstern."],
+  kookus: ["Der Dschinn gehorcht allein seinen vier Hütern. Nimm vorsichtshalber alle fünf mit."],
+  jagd: ["Zwei Bestien, eine Klippe und kein Fluchtweg. Für dich allerdings auch nicht."],
+  sonnenkelch: ["Ein Kelch, der niemals leer wird, und trotzdem hat ihn jemand stehen lassen."],
+  steinkreis: ["Dein Stein summt, sobald du näher kommst. Ramos’ Relikte antworten ihm. Eines darfst du behalten."],
+  kompassW: ["Im hohen Norden friert selbst die Nadel ein.", compassTale],
+  kompassU: ["Im fernen Osten geht die Sonne auf, und mit ihr manches Licht.", compassTale],
+  kompassX: ["Im tiefen Süden zeigt jede Karte nur noch nach unten.", compassTale],
+  kompassG: ["Im wilden Westen fragt niemand nach dem Weg. Man nimmt ihn sich.", compassTale],
+};
 function reward(o) {
   if (chosen.offer !== o.id)
     chosen = {
@@ -396,7 +429,7 @@ function reward(o) {
   const landsOnly = o.ids.every((i) => i.startsWith("land-"));
   return `<div class="curtain glory ${fresh && motion() ? "fresh" : ""}"><section class="reward">
  <div class="rays" aria-hidden="true"></div>
- <small class="kicker">${e(o.q.title)}</small><h2>Belohnung!</h2>
+ <small class="kicker">${e(o.q.title)}</small><h2>Belohnung!</h2>${o.q.line || tales[o.q.key]?.[1] ? `<p class="flavor">${o.q.line ? `„${e(o.q.line)}“` : tales[o.q.key][1]}</p>` : ""}
  <p class="pickline">${all ? "" : `${o.take === 1 ? "Wähle eine Karte" : `Wähle bis zu ${o.take} Karten`} · <b>${n} / ${o.take}</b>${leftNote(o)}`}</p>
  <div class="commands centered top">${primary(claimLabel(o.take - n), "pick", { id: o.id })}</div>
  <div class="hand">${landsOnly ? stack(o.ids[0].slice(0, 7), o.ids.length, 'style="--i:0" data-chosen') : o.ids
@@ -411,12 +444,12 @@ function reward(o) {
 }
 function claimLabel(left, o = g.p.offer) {
   const kind = o?.q?.kind;
-  if (left <= 0 || ["market", "guild", "sphinx", "relic"].includes(kind)) return "Belohnung annehmen";
+  if (left <= 0 || ["market", "guild", "sphinx", "relic", "bundle", "choice"].includes(kind)) return "Belohnung annehmen";
   if (kind === "artifacts") return `Annehmen · +${left} Treasure`;
   return g.p.hints < (g.cap || 6) ? "Annehmen · +1 Hinweis" : "Belohnung annehmen";
 }
 function leftNote(o) {
-  if (["market", "guild", "sphinx", "relic"].includes(o.q.kind)) return "";
+  if (["market", "guild", "sphinx", "relic", "bundle", "choice"].includes(o.q.kind)) return "";
   if (o.q.kind === "artifacts") return "<small>Jede ausgelassene Karte bringt 1 Treasure.</small>";
   return "<small>Lässt du etwas liegen, bekommst du 1 Hinweis.</small>";
 }
@@ -516,6 +549,16 @@ const aliLines = {
   broke: "Kein Treasure? Dann bewundere die Auslage. Aber mit den Händen auf dem Rücken.",
   empty: "Ausverkauft! Wer gestern gezögert hat, weint heute. Neue Ware kommt mit der nächsten Reise.",
 };
+// Five brooches lie in velvet next to it, each of them once in the whole adventure.
+function jewels(p) {
+  const left = g.cameos || [];
+  return left.length
+    ? `<p class="flavor">„Und hier der Schmuck. Jedes Stück ein Unikat, jede Herkunft eine Geschichte, keine davon wahr.“</p>
+ <div class="stall velvet"><div class="counter">${left
+   .map((i) => `<div class="ware">${mini(i)}<button type="button" class="tag" data-action="cameo" data-body="${e(JSON.stringify({ card: i }))}" aria-label="${e(g.cards[i].name_de || g.cards[i].name)} für 2 Treasure kaufen" ${p.coins < 2 ? "disabled" : ""}>${sprite("gold").repeat(2)}</button></div>`)
+   .join("")}</div></div>`
+    : "";
+}
 function stall() {
   const p = g.p,
     ware = g.bazaar || [];
@@ -532,7 +575,7 @@ function stall() {
          })
          .join("")}</div></div>`
      : ""
- }`;
+ }${jewels(p)}`;
 }
 // Mangara of Corondor, the diplomat, rewards those who served a region in every way.
 const gems = { W: "Schneediamant", U: "Himmelsdiamant", B: "Nachtdiamant", R: "Purpurdiamant", G: "Moosdiamant" };
@@ -716,6 +759,86 @@ async function stew() {
 
 // ── The runes of the academy ────────────────────────────────────
 const pause = (ms) => new Promise((done) => setTimeout(done, ms));
+// ── The shooting range of Benalia ───────────────────────────────
+const SWEEP = 1700; // milliseconds the sight needs from one end of the wall to the other
+const sightAt = () => {
+  const t = ((performance.now() - aim.since) / SWEEP) % 2;
+  return (t < 1 ? t : 2 - t) * 100;
+};
+function rangePage() {
+  const { hits, over, goal, size, grand } = g.range;
+  const good = hits.filter(Boolean).length;
+  const line = over
+    ? [
+        "Das Ziel ist wohlauf. Es lässt dich herzlich grüßen.",
+        "Einer saß. Schlag dein Lager auf, aber bitte hinter der Ballista.",
+        "Zwei Treffer. In Friedenszeiten nennt man das Begabung.",
+        "Drei Bolzen, drei Treffer. Ich würde applaudieren, doch dann hört man mein eigenes Wort nicht mehr.",
+      ][good]
+    : goal == null
+      ? "Drei Bolzen, ein Ziel, und es wird jedes Mal kleiner. Der Wind ist übrigens nie schuld."
+      : ["Ruhig atmen. Das Ziel läuft nicht weg, es hängt.", "Etwas kleiner nun. Du hattest es ja auch zu bequem.", "Der letzte Bolzen. Benalia blinzelt nicht."][hits.length];
+  const pips = `<ul class="shots" aria-label="${good} Treffer">${[0, 1, 2].map((n) => `<li class="${n < hits.length ? (hits[n] ? "hit" : "miss") : ""}">${sprite("target")}</li>`).join("")}</ul>`;
+  const head = `<h3>Torsten von Ursus</h3><small>Schießübung · nur einmal im Abenteuer, ohne Funken</small>`;
+  if (over || goal == null)
+    return `<img class="guff" src="/torsten.webp" width="768" height="512" alt="Torsten von Ursus mit Flügelhelm und Schnurrbart steht neben seiner Ballista vor den Mauern Benalias">
+ ${head}<p class="flavor">„${line}“</p>
+ ${over ? pips : `<p class="deal">Ein Treffer: <b>ein Lager der Daru</b>${grand ? "<br>Wer als Erstes dreimal trifft, bekommt dazu die <b>Schwere Ballista</b>." : ""}</p><div class="commands">${primary("An die Ballista", "shoot")}</div>`}`;
+  return `<button type="button" class="butts" data-action="shoot" data-body="{}" aria-label="Schießen">
+ <span class="mark" style="left:${goal}%;width:${size * 2}%">${sprite("target")}</span><span class="sight" id="sight" style="left:${aim.at ?? sightAt()}%">${sprite("sight")}</span></button>
+ ${pips}${head}<p class="flavor">„${line}“</p>
+ <p class="deal">Tippe, wenn das Visier über dem Ziel steht.</p>`;
+}
+(function sweep() {
+  const el = document.getElementById("sight");
+  if (el) el.style.left = (aim.at ?? sightAt()) + "%";
+  requestAnimationFrame(sweep);
+})();
+// The moment the finger touches the screen counts, not the moment it leaves.
+document.addEventListener("pointerdown", (ev) => {
+  if (ev.target.closest(".butts") && !aim.busy && !working) aim.at = sightAt();
+});
+document.addEventListener("pointerup", (ev) => {
+  if (!aim.busy && !ev.target.closest(".butts")) aim.at = null;
+});
+document.addEventListener("pointercancel", () => {
+  if (!aim.busy) aim.at = null;
+});
+// The bolt flies to where the sight stood. Returns that place, or nothing while another bolt is in the air.
+async function loose() {
+  if (aim.busy) return null;
+  const at = (aim.at ??= sightAt()),
+    hit = Math.abs(at - g.range.goal) <= g.range.size,
+    box = document.querySelector(".butts");
+  aim.busy = true;
+  chime("shoot");
+  if (box && motion()) {
+    const bolt = document.createElement("span");
+    bolt.className = "bolt";
+    bolt.innerHTML = sprite("bolt");
+    box.appendChild(bolt);
+    await bolt.animate(
+      [
+        { left: "50%", top: "76%", scale: 1.9 },
+        { left: at + "%", top: "43%", scale: 0.8 },
+      ],
+      { duration: 260, easing: "ease-in", fill: "forwards" },
+    ).finished;
+  }
+  chime(hit ? "hit" : "miss");
+  navigator.vibrate?.(hit ? 40 : 12);
+  if (motion()) document.querySelector(hit ? ".butts .mark" : ".butts > .sight")?.animate(hit ? [{ rotate: "0deg", scale: 1 }, { rotate: "-12deg", scale: 1.25 }, { rotate: "8deg", scale: 1.1 }, { rotate: "0deg", scale: 1 }] : [{ opacity: 1 }, { opacity: 0.2 }, { opacity: 1 }], { duration: 420 });
+  await pause(560);
+  setTimeout(() => (aim = { since: performance.now(), at: null, busy: false }), 250);
+  return at;
+}
+// ── The Brass Herald ────────────────────────────────────────────
+function heraldPage() {
+  return `<img class="guff" src="/herald.webp" width="768" height="512" alt="Der Messingherold, ein Golem mit leuchtenden Augen, hebt sein geschwungenes Horn vor einem Gewitterhimmel">
+ <h3>Der Messingherold</h3><small>Für das erste große Gefolge · ${e(g.herald.tribe)}</small>
+ <p class="flavor">„Sechs auf einen Streich, und alle vom selben Volk. Man hört bereits von euch, nur leider viel zu leise. Erlaube mir, das zu ändern.“</p>
+ <div class="commands">${primary("Seine Dienste annehmen", "herald")}</div>`;
+}
 function runePage() {
   const { n, over, seq, last } = g.circle;
   const line = over
@@ -803,18 +926,20 @@ async function touch(c) {
 // What an action costs: sparks, treasure and clues. Nothing for everything that is free.
 function bill(a, d) {
   const p = g?.p;
+  if (a === "bet" && p?.coins && d.runner >= 0) return { title: "Auf " + runners[d.runner] + " setzen", verb: "Wetten", coins: 1, icon: runnerFace(d.runner) };
   if (!p || g.stage !== "Reise") return null;
   const name = (i) => g.cards[i]?.name_de || g.cards[i]?.name || "Eine verdeckte Karte";
   if (a === "take") {
     const q = g.quests.find((x) => x.key === d.key);
     return q?.cost ? { title: q.title, verb: "Quest annehmen", ap: q.cost, icon: bust(givers[p.loc] || "hero", tone(p.loc)) } : null;
   }
-  if (a === "move" && d.warp) return { title: "Weltenwandeln nach " + g.places[d.dest], verb: "Portal öffnen", ap: 1, icon: sprite("gem", tone(d.dest)) };
+  if (a === "move" && d.warp) return !g.guided?.includes(d.dest) && { title: "Weltenwandeln nach " + g.places[d.dest], verb: "Portal öffnen", ap: 1, icon: sprite("gem", tone(d.dest)) };
   if (a === "unlock") {
     const r = g.rumors?.find((x) => x.key === d.key);
     return r && { title: r.title, verb: "Dem Gerücht folgen", hints: r.price_hints, coins: r.price_coins, icon: sprite("clue") };
   }
   if (a === "riddle" && g.master && (p.sphinx?.asked || 0) >= 3) return { title: "Die Meisterfrage der Sphinx", verb: "Frage hören", ap: 1, icon: sprite("clue") };
+  if (a === "cameo") return { title: name(d.card), verb: "Kaufen", coins: 2, card: d.card };
   if (a === "bazaar") return { title: name(d.card), verb: "Kaufen", coins: g.prices?.[d.card] || 1, card: d.card };
   if (a === "buy") return { title: name(d.card), verb: "Kaufen", coins: 2, card: d.card };
   if (a === "inspect") return { title: "Verdeckte Karte ansehen", verb: "Aufdecken", hints: 1, card: d.card };
@@ -1087,20 +1212,26 @@ function travel() {
     const npcs = entries(g.npcs || {})
       .filter(([, at]) => at === k)
       .map(([n]) => npcInfo[n].name);
-    const toll = ok
+    const guided = g.guided?.includes(k);
+    const toll = guided
+      ? `<div class="tollbar">${sprite("compass")}<span>${g.guided.length > 1 ? "Vier Kompasse, vier Himmelsrichtungen: <b>Weltenwandeln</b> kostet dich nichts mehr." : "Dein Kompass zeigt nach Hause. <b>Weltenwandeln</b> hierher kostet dich nichts."}</span></div>`
+      : ok
       ? `<div class="tollbar"><span><b>Reisen</b> zum Nachbarort ist kostenlos und dauert 10 Sekunden. <b>Weltenwandeln</b> bringt dich sofort hin, kostet aber einen Funken.</span></div>`
       : `<div class="tollbar ${p.ap ? "" : "broke"}"><span>${p.ap ? `Kein direkter Weg von ${e(loc(c))}. Möchtest du weltenwandeln?` : `Kein direkter Weg und kein Funke mehr. Reise über einen Nachbarort.`}</span><span class="fill"></span>${orbs(1)}</div>`;
     return frame(`<div class="dialogtop">${label}</div>${vista(k)}<p class="flavor">${e(flavor)}</p>
  ${purpose ? `<small class="purpose">${e(purpose)}</small>` : ""}${company(k)}
  ${npcs.length ? `<small class="purpose">Dort: ${npcs.join(", ")}</small>` : ""}
  ${toll}
- <div class="commands">${ok ? primary("Reisen · 10 s", "move", { dest: k }) : ""}${rich("Weltenwandeln " + orbs(1), "move", { dest: k, warp: true }, ok ? "" : "primary", !p.ap)}${btn("Zurück", "dest", { k: c })}</div>`);
+ <div class="commands">${ok ? primary("Reisen · 10 s", "move", { dest: k }) : ""}${rich("Weltenwandeln " + (guided ? sprite("compass") : orbs(1)), "move", { dest: k, warp: true }, ok ? "" : "primary", !p.ap && !guided)}${btn("Zurück", "dest", { k: c })}</div>`);
   }
-  const events = g.quests.map((q) => ({ key: "quest", q }));
+  const events = g.quests.filter((q) => !(g.grenzo && q.key === "grenzo")).map((q) => ({ key: "quest", q }));
   if (g.dig) events.push({ key: "dig" });
   if (g.cauldron) events.push({ key: "cauldron" });
   if (g.circle) events.push({ key: "runes" });
+  if (g.range) events.push({ key: "range" });
   if (g.mangara) events.unshift({ key: "mangara" });
+  if (g.grenzo) events.unshift({ key: "grenzo" });
+  if (g.herald) events.unshift({ key: "herald" });
   if (c === "H") events.push({ key: "stall" });
   for (const r of g.rumors || []) events.push({ key: "rumor", r });
   for (const [n, at] of entries(g.npcs || {}))
@@ -1131,8 +1262,8 @@ function travel() {
     ]
       .filter(Boolean)
       .join(" ");
-    story = `<div class="talk rumor"><div class="portrait">${sprite("clue")}<i class="mist"></i></div><div><h3>${e(r.title)}</h3><small>Ein Gerücht · noch im Nebel</small></div></div>
- <p class="flavor">${r.ready ? "Was du weißt, reicht, um der Spur zu folgen." : "Dir fehlt noch ein Stück, um der Spur zu folgen."}</p>
+    story = `<div class="talk rumor"><div class="portrait">${sprite(r.key.startsWith("kompass") ? "compass" : "clue")}<i class="mist"></i></div><div><h3>${e(r.title)}</h3><small>Ein Gerücht · noch im Nebel</small></div></div>
+ <p class="flavor">${tales[r.key]?.[0] ? `„${tales[r.key][0]}“ ` : ""}${r.ready ? "Was du weißt, reicht, um der Spur zu folgen." : "Dir fehlt noch ein Stück, um der Spur zu folgen."}</p>
  <div class="commands">${rich("Dem Gerücht folgen · " + price, "unlock", { key: r.key }, "primary", !r.ready)}</div>`;
   } else if (q.key === "guff") story = guffPage();
   else if (q.key === "stall") story = stall();
@@ -1140,6 +1271,9 @@ function travel() {
   else if (q.key === "dig") story = digPage();
   else if (q.key === "cauldron") story = cauldronPage();
   else if (q.key === "runes") story = runePage();
+  else if (q.key === "range") story = rangePage();
+  else if (q.key === "grenzo") story = grenzoPage();
+  else if (q.key === "herald") story = heraldPage();
   else if (q.key === "market") story = blackMarket();
   else if (q.key === "local") story = `<div class="special">${specials(c, p)}</div>`;
   else if (q.key === "exchange") story = exchange();
@@ -1157,11 +1291,11 @@ function travel() {
           : t.limit === "phase"
             ? "Einmal pro Reise"
             : "Wiederholbar";
-    story = `<div class="talk ${tier} ${p.ap < t.cost ? "cold" : ""}"><div class="portrait">${t.kind === "sign" ? sprite("seal") : t.kind === "fixed" ? sprite("gem", "#ffd36b") : bust(givers[c] || "hero", tone(c))}${tier === "q-legend" ? '<i class="glint"></i><i class="glint"></i><i class="glint"></i>' : ""}</div><div><h3>${e(t.title)}</h3><small>${note}</small></div></div>
+    story = `<div class="talk ${tier} ${p.ap < t.cost ? "cold" : ""}"><div class="portrait">${t.kind === "sign" ? sprite("seal") : ["fixed", "bundle", "choice"].includes(t.kind) ? sprite("gem", "#ffd36b") : bust(givers[c] || "hero", tone(c))}${tier === "q-legend" ? '<i class="glint"></i><i class="glint"></i><i class="glint"></i>' : ""}</div><div><h3>${e(t.title)}</h3><small>${note}</small></div></div>${tales[t.key]?.[0] ? `<p class="flavor">„${tales[t.key][0]}“</p>` : ""}
  <div class="commands">${rich("Annehmen " + orbs(t.cost), "take", { key: t.key }, "primary", p.ap < t.cost)}${p.ap < t.cost ? `<small class="lacking">${p.ap ? "Dafür reichen deine Funken nicht." : "Du hast keine Funken mehr."}</small>` : ""}</div>`;
   }
   return frame(
-    `<div class="dialogtop">${label}${page}</div>${["guff", "stall", "mangara", "dig", "cauldron", "runes"].includes(q.key) ? "" : vista(c)}${company(c)}${story}`,
+    `<div class="dialogtop">${label}${page}</div>${["guff", "stall", "mangara", "dig", "cauldron", "runes", "range", "herald", "grenzo"].includes(q.key) ? "" : vista(c)}${company(c)}${story}`,
     q.key === "npc"
       ? "npc-" + q.n
       : q.key === "rumor"
@@ -1209,6 +1343,7 @@ function render() {
     }[tab]();
     page = `<main class="book"><div class="row between">${back}${actions}</div>${content}</main>`;
   } else if (lobbying) page = `<main class="center">${lobby()}</main>`;
+  else if (stage === "Rennen" && g.race) page = racePage();
   else if (stage === "Karussell" && g.carousel) page = whirl();
   else if (!traveling)
     page = `<main class="book">${round()}${g.admin && !g.winner ? phaseButton() : ""}</main>`;
@@ -1628,6 +1763,7 @@ function afterUpdate(action, v) {
   if (g?.round !== v.round || g?.stage !== v.stage) {
     blows = {};
     rune = { guess: "", busy: false, shown: 0 };
+    aim = { since: 0, at: null, busy: false };
   }
   if (action === "move" || action === "board") {
     beforeMove = lastStep;

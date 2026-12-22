@@ -24,6 +24,10 @@ Wege sind frei, Funken fließen in Quests und Weltenwandeln. In der ersten Reise
 - Ist die Gilde zu bequem? Sie kostet nichts, wenn man vorher alles ausgibt.
 - Der Kessel tauscht zwei Karten gegen eine zweifarbige. Lohnt sich das, oder fehlen die Karten im Deck?
 - Sind zehn Runen zu schwer oder zu leicht? Mitschreiben ist möglich. Wer alle schafft, bekommt pro Reise drei Karten und ein Buch ohne Funken.
+- Das Goblinrennen: Setzen alle auf Grenzos Tipp, bringt jede Wette im Schnitt 1 Treasure Gewinn. Ist das zu viel? `PAYOUT`, `FAVOURITE` und `SWAY` stehen in `race.py`.
+- Die Schießübung: Treffen fast alle dreimal, ist die Ballista nur ein Wettlauf. `SIZE` in `treasures.py` ist die Zielgröße, `SWEEP` in `scene.js` das Tempo.
+- Kookus und die Jagd kosten 3 Funken und geben fünf und drei Karten. Lohnt sich der Wettlauf?
+- Wie stark ist der kostenlose Heimweg mit einem Kompass? Kommt jemand durch Tauschen an alle vier?
 - Die Expeditionen kosten 2 Hinweise zum Freischalten. Mit 2 Hinweisen am Start ist die erste sofort bezahlbar.
 
-Die Werte stehen in `game.py` (`TRAVEL`, `WARP`, `MARKET_COINS`, `MARKET_HINTS`, `MARKET_SHOW`, `DECK_MIN`, `GUILD_SPARE`, `PRIZES`), `world.py` (`BASIC_CHANCE`), `relics.py` (`FIELD`, `DIGS`), `minigames.py` (`FIRST`, `LAST`), `carousel.py` (`LOOK`, `LEAD`, `TIME`, `LOW`), `world.py` (`CLUE_CAP`, `default_quests`) und `sphinx.py` (`ASK`). Funken, Runden und Endspurt stellt die Spielleitung in der Lobby ein.
+Die Werte stehen in `game.py` (`TRAVEL`, `WARP`, `MARKET_COINS`, `MARKET_HINTS`, `MARKET_SHOW`, `DECK_MIN`, `GUILD_SPARE`, `PRIZES`), `world.py` (`BASIC_CHANCE`), `relics.py` (`FIELD`, `DIGS`), `minigames.py` (`FIRST`, `LAST`), `treasures.py` (`DEALS`, `CAMEO_COINS`, `TRIBE`, `SHOTS`, `SIZE`), `carousel.py` (`LOOK`, `LEAD`, `TIME`, `LOW`), `world.py` (`CLUE_CAP`, `default_quests`) und `sphinx.py` (`ASK`). Funken, Runden und Endspurt stellt die Spielleitung in der Lobby ein.

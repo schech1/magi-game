@@ -152,6 +152,42 @@ Object.assign(pixels, {
 Object.assign(pixels, {
   crown: ["y....y....y", "yy..yyy..yy", "ygyygygyygy", "yggggggggGy".replace("G", "g"), "yrgyrgyrgyg", ".yyyyyyyyy."],
 });
+Object.assign(pixels, {
+  target: [
+    "....kkkkkkk....",
+    "..kkrrrrrrrkk..",
+    ".krrrrrrrrrrrk.",
+    ".krrwwwwwwwrrk.",
+    "krrwwwwwwwwwrrk",
+    "krrwwwtttwwwrrk",
+    "krrwwtrrrtwwrrk",
+    "krrwwtryrtwwrrk",
+    "krrwwtrrrtwwrrk",
+    "krrwwwtttwwwrrk",
+    "krrwwwwwwwwwrrk",
+    ".krrwwwwwwwrrk.",
+    ".krrrrrrrrrrrk.",
+    "..kkrrrrrrrkk..",
+    "....kkkkkkk....",
+  ],
+  sight: ["......k......", ".....kwk.....", ".....kwk.....", ".....kwk.....", "......k......", ".kkk.....kkk.", "kwwwk...kwwwk", ".kkk.....kkk.", "......k......", ".....kwk.....", ".....kwk.....", ".....kwk.....", "......k......"],
+  bolt: ["..k..", ".kwk.", "kwmMk", ".kak.", ".kak.", ".kak.", ".kak.", ".kak.", "krark", "krark", "krkrk", ".k.k."],
+  compass: [
+    ".....kkk.....",
+    "...kkgygkk...",
+    "..kgynynygk..",
+    ".kgynnwnnygk.",
+    ".kynnnwnnnyk.",
+    "kgnnnkwknnngk",
+    "kynwwwrwwwnyk",
+    "kgnnnkrknnngk",
+    ".kynnnrnnnyk.",
+    ".kgynnrnnygk.",
+    "..kgynynygk..",
+    "...kkgygkk...",
+    ".....kkk.....",
+  ],
+});
 const looks = {
   hero: "Wanderer",
   knight: "Ritterin",

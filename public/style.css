@@ -3345,9 +3345,257 @@ button.tile:not(:disabled):hover { filter: brightness(1.08); }
   color: var(--gold);
   border-color: var(--gold);
 }
+
+/* ── Schießübung in Benalia ─────────────────────────────────────── */
+.butts {
+  position: relative;
+  display: block;
+  width: 100%;
+  min-width: 0;
+  aspect-ratio: 3 / 2;
+  margin: 8px 0 10px;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  overflow: hidden;
+  background: url(/range.webp) center / 100% 100% no-repeat;
+  image-rendering: pixelated;
+  cursor: crosshair;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.butts:hover,
+.butts:active {
+  background: url(/range.webp) center / 100% 100% no-repeat;
+  translate: none;
+  transform: none;
+  filter: none;
+}
+.butts span {
+  position: absolute;
+  top: 39.8%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  line-height: 0;
+}
+.butts svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.butts > .sight {
+  width: 14%;
+  filter: drop-shadow(0 2px 0 #0008);
+}
+.butts > .bolt {
+  width: 3.4%;
+}
+.shots {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  margin: 10px 0;
+  padding: 0;
+  list-style: none;
+}
+.shots li {
+  opacity: 0.35;
+  filter: grayscale(1);
+}
+.shots li.hit {
+  opacity: 1;
+  filter: none;
+}
+.shots li.miss {
+  opacity: 0.8;
+  filter: grayscale(1) brightness(0.45);
+}
+.shots svg {
+  width: 30px;
+  height: 30px;
+}
+.velvet {
+  border-color: #6b4a1e;
+  background: linear-gradient(#4a1836, #2a0d22);
+}
+.velvet .counter {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+@media (max-width: 560px) {
+  .velvet .counter {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.tollbar .compass {
+  width: 26px;
+  height: 26px;
+  flex: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .kettle .brew,
   .kettle .bubble {
     animation: none;
   }
+}
+
+/* ── Der Steinkreis leuchtet einmal auf ─────────────────────────── */
+.stones {
+  position: absolute;
+  z-index: 6;
+  width: 24%;
+  aspect-ratio: 1.6;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  opacity: 0;
+  mix-blend-mode: screen;
+  background:
+    radial-gradient(closest-side, #f4fff0 0 12%, #8dff9acc 34%, #3fd6a066 62%, #0000);
+  animation: stones 6s ease-in-out;
+}
+.stones::after {
+  content: "";
+  position: absolute;
+  inset: 8%;
+  border: 3px dotted #eaffd8;
+  border-radius: 50%;
+}
+@keyframes stones {
+  0% { opacity: 0; scale: 0.2; }
+  15% { opacity: 1; scale: 1.15; }
+  35% { opacity: 0.55; scale: 0.95; }
+  55% { opacity: 1; scale: 1.1; }
+  75% { opacity: 0.5; scale: 0.95; }
+  100% { opacity: 0; scale: 1.3; }
+}
+
+/* ── Grenzos Goblinrennen ───────────────────────────────────────── */
+.racing {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  padding: 62px 12px 40px;
+}
+.racing > .frame {
+  width: min(100%, 620px);
+  text-align: center;
+}
+.tv .racing > .frame {
+  width: min(100%, 1100px, calc((100vh - 250px) * 1.5));
+}
+.racetrack {
+  position: relative;
+  aspect-ratio: 3 / 2;
+  margin: 10px 0;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #7c2434;
+}
+.racetrack .track {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+.starter {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: #fff4c0;
+  font: 96px/1 Jersey, monospace;
+  text-shadow: 0 5px 0 #2c0a18, 0 0 24px #2c0a18;
+  pointer-events: none;
+}
+.starter.small {
+  inset: 8px 12px auto auto;
+  font-size: 30px;
+  text-shadow: 0 2px 0 #2c0a18;
+}
+.runner {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  background: url(/chariots.webp) 66.667% 0 / 400% 400% no-repeat;
+  image-rendering: pixelated;
+}
+.runners {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+.runners button {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  padding: 8px 2px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #ffffff0f;
+  font-size: 15px;
+  line-height: 1.1;
+}
+.portrait > .runner {
+  width: 100%;
+}
+.podium .runner {
+  width: 144px;
+  margin: 0 auto;
+}
+.trophy {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+.wardrum,
+.wardrum:hover,
+.wardrum:active {
+  position: relative;
+  display: block;
+  width: 100%;
+  min-width: 0;
+  aspect-ratio: 3 / 2;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  overflow: hidden;
+  background: url(/drums.webp) center / 100% 100% no-repeat;
+  image-rendering: pixelated;
+  translate: none;
+  transform: none;
+  filter: none;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.wardrum i {
+  position: absolute;
+  left: 25%;
+  top: 59%;
+  width: 51%;
+  height: 17%;
+  border: 5px solid #fff4c0;
+  border-radius: 50%;
+  pointer-events: none;
+}
+.wardrum .rim {
+  border-color: #b02c30;
+}
+.wardrum b {
+  position: absolute;
+  inset: 34% 0 auto;
+  color: #fffbe4;
+  font: 40px/1 Jersey, monospace;
+  text-shadow: 0 3px 0 #2c0a18, 0 0 10px #2c0a18;
+  pointer-events: none;
+}
+.racing .call svg {
+  width: 26px;
+  height: 26px;
+  vertical-align: middle;
 }

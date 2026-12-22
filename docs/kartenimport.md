@@ -25,12 +25,13 @@ Zu jeder Karte werden Scryfall-Daten gespeichert: exakter Druck, Oracle-Text, Ty
 | normal | Quests, Basar (nur Uncommon und besser), Händler, Schwarzmarkt, Geschenke der Sphinx |
 | guild | nur bei Commodore Guff |
 | carousel | nur in Teferis Zeitstrudel |
-| quest | feste Belohnung einer Quest, Preis der Sphinx |
+| quest | feste Belohnung einer Quest, Preis der Sphinx, Diamanten |
+| book | nur Bücherlohn der Runen in der Akademie, neben den Büchern der Art `normal` |
 | wild | Länder und Artefakte in Yavimaya |
 | legend | feste Belohnung, einmal am Tisch |
 | sign | Petschafte in der Tolarianischen Akademie |
 
-Der aktuelle Bestand enthält nur die Art `normal` (1060 Karten). Deshalb erscheinen Bibliotheksschein, Yavimayas Wurzeln, Der letzte Hüter und Der Handelsposten noch nicht. Sie tauchen auf, sobald passende Karten importiert sind.
+Der aktuelle Bestand: 1045 `normal`, 125 `quest`, 8 `sign` und 6 `book`. Hedron Archive (8) und Mana Prism (7) stehen als `quest`, obwohl sie in `cardpool.csv` noch vorkommen. Vor einem neuen Import als `normal` müssen sie dort heraus. Yavimayas Wurzeln fehlt, bis Karten der Art `wild` da sind. Welche Quest welche Karte gibt, steht unter [Quests](spielelemente/quests.md). Zugeordnet wird über den englischen Namen, neue Exemplare zählen nach dem Import von selbst. Etwa dreißig Einzelstücke der Art `quest` haben noch keine Quest und tauchen bis dahin nicht auf.
 
 Welche Rolle in welcher Farbe fehlt, zeigt die [Rollenmatrix](rollenmatrix.md). Nach einem Import mit `py tools/role_matrix.py` neu erstellen.
 

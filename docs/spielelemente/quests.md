@@ -9,13 +9,33 @@
 | Tief in den Höhlen von Koilos | Caves of Koilos | 1 | 2 von 4 Artefakten | wiederholbar |
 | Relikte der Thran | Tocasia's Dig Site | 2 | 3 von 6 Artefakten, mindestens ein Rare dabei | wiederholbar, 2 Hinweise zum Freischalten |
 
-**Erkunden** gibt es im ganzen Spiel nur einmal pro Ort und Spieler, ohne Auswahl. Zwischen den Farbregionen findest du Karten der Nachbarregionen, im Basar beliebige, an Tocasia's Dig Site Artefakte. An der Dig Site bekommst du zusätzlich eine Archaeological Dig, eine besondere Karte. Es gibt acht Stück.
+**Erkunden** gibt es im ganzen Spiel nur einmal pro Ort und Spieler, ohne Auswahl. Zwischen den Farbregionen findest du Karten der Nachbarregionen, im Basar beliebige, an Tocasia's Dig Site Artefakte. An der Dig Site bekommst du zusätzlich eine Archaeological Dig, in den Caves of Koilos eine Henge of Ramos. Von beiden besonderen Karten gibt es acht Stück.
 
-Bibliotheksschein, Yavimayas Wurzeln, Der letzte Hüter und Der Handelsposten erscheinen erst, wenn passende Karten im Bestand sind.
+## Quests für besondere Karten
+
+| Quest | Ort | Funken | Belohnung | Wer und wann |
+|---|---|---|---|---|
+| Der Bibliotheksschein | Tolarianische Akademie | 1 | ein Petschaft deiner Wahl | einmal pro Spieler |
+| Das Archiv der Sphinx | Visitarium | 1 | Hedron Archive | einmal pro Spieler |
+| Das gebrochene Licht | Reflecting Pool | 2 | Ash Barrens, Evolving Wilds und Mana Prism | einmal pro Spieler |
+| Der Steinkreis | Yavimaya | 1 | ein Ramos-Artefakt deiner Wahl, jedes nur einmal | einmal pro Spieler, mit Henge of Ramos |
+| Der Brunnen der verlorenen Träume | Reflecting Pool | 0 | Well of Lost Dreams | einmal am Tisch, mit 4 Karten der Rolle Lebensgewinn |
+| Jagd an den umkämpften Klippen | Llanowar | 3 | Rhox, Krosan Warchief und Contested Cliffs | einmal am Tisch, mit Wald, Gebirge und 3 Bestien |
+| Kookus und seine Hüter | Shiv | 3 | Kookus und alle vier Keeper of Kookus | einmal am Tisch, ab Runde 2 |
+| Der Sonnenkelch | zufälliger Ort | 1 | Sol Grail | einmal am Tisch, ab Runde 2 |
+| vier Himmelsrichtungen | siehe unten | 0 | je ein Star Compass | einmal am Tisch, 2 Hinweise |
+
+Eine Quest erscheint nur, solange ihre Karten im Bestand und frei sind. Mehrere Karten bekommst du immer alle zusammen.
+
+**Die Sternkompasse:** Der hohe Norden liegt in Benalia, der ferne Osten in der Tolarianischen Akademie, der tiefe Süden in den Caves of Koilos und der wilde Westen in Llanowar. Jeder findet nur einen selbst, danach bekommst du die anderen Gerüchte nicht mehr zu hören. Weitere Kompasse gibt es nur im Tausch. Ein Kompass zeigt nach Hause: Weltenwandeln in dein Startgebiet kostet dich keine Funken mehr, so oft du willst. Mit allen vier gilt das für jeden Ort.
+
+**Der Steinkreis:** Sobald du deine Henge of Ramos hast, leuchtet er in Yavimaya einmal auf der Weltkarte auf. Erst dann erscheint dort die Quest.
+
+Weitere besondere Karten geben [Ali, der Messingherold, die Wetterlicht](npc.md) und [Torsten in Benalia](minispiele.md).
 
 **Rarität:** „Erkunde …“ und die günstigen Quests geben Commons und dazu eine Uncommon. Expeditionen, der Basar, Koilos und Tocasia's Dig Site geben Uncommons und dazu eine Common. Als Uncommon zählt auch alles Seltenere. Im Editor lässt sich die Stufe je Quest einstellen.
 
-**Ohne Funken** werden alle Orte grau, an denen du nichts mehr tun kannst, und ebenso die Quests, die du nicht bezahlen kannst. Farbig bleiben Orte mit Aktionen ohne Funken, etwa Basar, Sphinx, Ausgrabung, Kessel, Runen oder der Schrein.
+**Ohne Funken** werden alle Orte grau, an denen du nichts mehr tun kannst, und ebenso die Quests, die du nicht bezahlen kannst. Farbig bleiben Orte mit Aktionen ohne Funken, etwa Basar, Sphinx, Ausgrabung, Kessel, Runen, Schießübung oder der Schrein.
 
 **Vor dem Bezahlen** fragt das Spiel immer nach und zeigt den Preis. Dann fliegen Funken, Treasure oder Hinweise in die Quest.
 

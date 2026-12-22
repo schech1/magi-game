@@ -36,7 +36,7 @@ Commodore Guff leitet die Abenteurergilde im Basar. Einmal pro Reise füllt er e
 
 Habt ihr in einer Farbregion alle drei Quests je einmal abgeschlossen, erscheint Mangara. Für je eine Karte aus beiden Nachbarregionen gibt er euch den Diamanten der Region. Er hat jeden nur einmal, wer zuerst kommt, bekommt ihn. Tocasia lässt euch an ihrer Dig Site pro Reise dreimal kostenlos graben: Tippt ein Feld an, bis es aufbricht. Auch dort liegen fünf Diamanten.
 
-In Urborg rührt Agatha in ihrem Seelenkessel. Gebt ihr einmal pro Reise zwei einfarbige Karten verschiedener Farben, und ihr bekommt eine Karte, die beide Farben hat. Zwei seltenere Zutaten ergeben eine seltenere Karte. In der Tolarianischen Akademie singen euch einmal pro Reise fünf Runensteine eine Folge vor, die ihr nachtippt. 3 richtige Runen bringen 1 Hinweis, 4 dazu eine Karte, 6 eine zweite, 8 ein Buch und alle 10 eine dritte Karte. Ab sechs Runen geht es schneller.
+In Benalia lässt euch Torsten einmal im Abenteuer mit der Ballista schießen, drei Bolzen, ohne Funken. In Urborg rührt Agatha in ihrem Seelenkessel. Gebt ihr einmal pro Reise zwei einfarbige Karten verschiedener Farben, und ihr bekommt eine Karte, die beide Farben hat. Zwei seltenere Zutaten ergeben eine seltenere Karte. In der Tolarianischen Akademie singen euch einmal pro Reise fünf Runensteine eine Folge vor, die ihr nachtippt. 3 richtige Runen bringen 1 Hinweis, 4 dazu eine Karte, 6 eine zweite, 8 ein Buch und alle 10 eine dritte Karte. Ab sechs Runen geht es schneller.
 
 Getauscht wird gemeinsam im Basar. Tragen beide ein Petschaft, geht es auch aus der Ferne. In der Arena sind freiwillige Duelle möglich, sie zählen nicht für die Rangliste.
 
@@ -44,7 +44,9 @@ Getauscht wird gemeinsam im Basar. Tragen beide ein Petschaft, geht es auch aus 
 
 Eine Reise hat kein Zeitlimit, bis die Spielleitung den Endspurt startet. Dann heißt es „Das Jahr neigt sich dem Ende zu“ und die Uhr läuft. Wer mit übrigen Funken früh lagert, beginnt die nächste Reise mit einem Funken mehr und das erste Duell mit einer Karte mehr auf der Hand.
 
-Danach wirkt Teferi einen Zeitstrudel. Jeder wählt eine Erinnerung, meist ein Land. Wer die wenigsten Länder hat, wählt zuerst. Wer dann immer noch die wenigsten hat, bekommt ein weiteres schwächeres Land, die anderen eine bessere Karte.
+Danach lädt Grenzo zum Goblinrennen. Setzt 1 Treasure auf einen von vier Goblins und trommelt für ihn im Takt. Wer richtig liegt, bekommt 3 Treasure, der beste Trommler unter den Gewinnern dazu eine besondere Karte. Wer Grenzo vorher in Shiv zuhört, kennt den Favoriten.
+
+Dann wirkt Teferi einen Zeitstrudel. Jeder wählt eine Erinnerung, meist ein Land. Wer die wenigsten Länder hat, wählt zuerst. Wer dann immer noch die wenigsten hat, bekommt ein weiteres schwächeres Land, die anderen eine bessere Karte.
 
 Anschließend gibt die Spielleitung die Karten aus. Euer Deck braucht in Runde 1 mindestens 30, in Runde 2 mindestens 40, danach 60 Karten, Länder eingeschlossen.
 

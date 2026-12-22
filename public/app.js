@@ -263,11 +263,19 @@ async function rpc(action, data = {}, poll = false) {
 function react(old, v, action) {
   const before = old?.p,
     now = v.p;
+  // The ring is handed over when the journey ends.
+  if (before && now && old.stage === "Reise" && v.stage !== "Reise" && v.ring === v.me && old.ring !== v.me) {
+    arrive(now.cards.filter((i) => v.cards[i]?.name === "Sisay's Ring"), "Du bist als Letztes mit der Wetterlicht geflogen");
+  }
+  raceNews(old, v);
   if (!before || !now || old.stage !== "Reise" || v.stage !== "Reise") return;
   const had = new Set(before.cards);
   const gained = now.cards.filter((i) => !had.has(i));
   const lost = before.cards.filter((i) => !now.cards.includes(i));
-  if (["pick", "buy", "bazaar", "accept"].includes(action)) {
+  // Exploring Koilos adds the stone at once, but it is only seen when the reward has been accepted.
+  const henge = (p, all) => !p.offer && p.cards.some((i) => all[i]?.name === "Henge of Ramos");
+  if (henge(now, v.cards) && !henge(before, old.cards) && !before.cards.some((i) => old.cards[i]?.name === "Henge of Ramos" && i !== before.offer?.gift) && !now.done.includes("steinkreis")) setTimeout(awaken, 900);
+  if (["pick", "buy", "bazaar", "cameo", "accept"].includes(action)) {
     const sources = flight.filter((f) => action === "pick" || gained.includes(f.id));
     if (sources.length) {
       chime(action === "pick" ? "pick" : "trade");
@@ -585,6 +593,9 @@ const kinds = {
   wild: "Wildnis: Land und Artefakt",
   sign: "Petschaft",
   fixed: "Legendäre Karte",
+  bundle: "Feste Questkarten (nur eingebaute Quests)",
+  ruin: "Schaden und Zerstörung in Rot oder Schwarz",
+  choice: "Eine von mehreren Questkarten (nur eingebaute Quests)",
 };
 const tiers = {
   "": "Alle Karten",
@@ -600,6 +611,8 @@ const conditions = {
   first: "Als Erster an diesem Ort angekommen",
   card: "Besitzt eine bestimmte Karte",
   role: "Mindestens N Karten einer Rolle",
+  compass: "Hat noch keinen Sternkompass selbst gefunden",
+  hunt: "Besitzt Wälder, Gebirge und drei Bestien",
 };
 const limits = {
   repeat: "Wiederholbar",
@@ -770,7 +783,7 @@ document.addEventListener("click", async (ev) => {
     a === "next" &&
     g.stage === "Reise" &&
     !confirm(
-      "Die Reise endet jetzt für alle. Wer noch eine Belohnung offen hat, bekommt sie automatisch. Weiter zum Zeitstrudel?",
+      "Die Reise endet jetzt für alle. Wer noch eine Belohnung offen hat, bekommt sie automatisch. Weiter zum Goblinrennen?",
     )
   )
     return;
@@ -781,7 +794,8 @@ document.addEventListener("click", async (ev) => {
   flight = [];
   if (a === "pick")
     flight = [...document.querySelectorAll(".reward [data-chosen]")];
-  if (a === "buy" || a === "bazaar")
+  if (a === "shoot" && g.range?.goal != null && (d.at = await loose()) == null) return;
+  if (a === "buy" || a === "bazaar" || a === "cameo")
     flight = [b.closest(".ware")?.querySelector(".mtg")];
   if (a === "accept")
     flight = [...b.closest(".lane").querySelectorAll(".goods .mtg")];
@@ -843,7 +857,7 @@ else startMenu();
 let beat = 0;
 setInterval(() => {
   // The whirl of time needs quicker news than a journey.
-  if (room && !document.hidden && (++beat % 3 === 0 || (g?.stage === "Karussell" && beat % 2))) rpc("state", {}, true);
+  if (room && !document.hidden && (++beat % 3 === 0 || (["Karussell", "Rennen"].includes(g?.stage) && beat % 2))) rpc("state", {}, true);
 }, 600);
 setInterval(timer, 1000);
 if ("serviceWorker" in navigator && isSecureContext)

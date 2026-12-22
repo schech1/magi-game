@@ -13,12 +13,15 @@ Stand 22. Dezember 2026. Gearbeitet wird auf `master` in [schech1/magi-game](htt
 ## So funktioniert das Spiel im Code
 
 - Neuer Titel **Funkenreise · Ein Planeswalker-Abenteuer**. Orte aus Dominaria: Benalia, Tolarianische Akademie, Urborg, Shiv, Llanowar, Bazaar of Baghdad (Mitte), Yavimaya, Visitarium (Sphinx), Arena von Estark, Caves of Koilos (Artefakte), Tocasia's Dig Site (Artefakte, neben Koilos).
-- Quests sind Daten in `g["quests"]` (`world.default_quests`). Je Farbregion: „Erkunde X“ (1 Funke, drei Karten der Region, einmal pro Spieler), eine günstige Quest (1 Funke, 2 aus 4) und eine Expedition (2 Funken, 3 aus 6, 2 Hinweise zum Freischalten). Dazu Bibliotheksschein in Tolaria (1 Funke, Petschaft), Yavimayas Wurzeln und Der letzte Hüter ab Runde 2. Diese drei und Der Handelsposten erscheinen erst, wenn passende Karten im Bestand sind, derzeit fehlen sie. Die Spielleitung bearbeitet, löscht und ergänzt alles im Tab „Quests & Orte“. Questtexte erklären die Belohnung bewusst nicht. Gezeigt/Behalten muss später an den echten Kartenpool angepasst werden.
+- Quests sind Daten in `g["quests"]` (`world.default_quests`). Je Farbregion: „Erkunde X“ (1 Funke, drei Karten der Region, einmal pro Spieler), eine günstige Quest (1 Funke, 2 aus 4) und eine Expedition (2 Funken, 3 aus 6, 2 Hinweise zum Freischalten). Dazu Bibliotheksschein in Tolaria (1 Funke, Petschaft), Yavimayas Wurzeln (fehlt, bis Karten der Art `wild` da sind) und die Quests für feste Questkarten. Die Spielleitung bearbeitet, löscht und ergänzt alles im Tab „Quests & Orte“. Questtexte erklären die Belohnung bewusst nicht. Gezeigt/Behalten muss später an den echten Kartenpool angepasst werden.
 - Belohnungen werden nie automatisch vergeben. Der Spieler wählt und bestätigt mit „Belohnung annehmen“. Die Karten fliegen ins Inventar oben rechts.
 - Standardländer (`game.bonus`): 3 beim Erkunden einer Farbregion, 1 für die erste weitere Quest je Region und Reise. Dazu mit `BASIC_CHANCE` ein Standardland unter den Karten (Feld `basics`). Mehrere gleiche Länder liegen als Stapel mit Zahl.
 - Schrein: nur am Reflecting Pool (`P`, gemalt mit `tools/pool_map.py`). `shrine` bekommt die gewünschte Verteilung `lands`, die Summe muss gleich bleiben.
 - Spähen vor einer Quest gibt es nicht mehr. Alles, was kostet, läuft im Client über `bill`, `askPrice` und `spend` (scene.js).
-- Bazaar of Baghdad: Shop mit 6 Karten für je 2 Treasure, für alle gleich, neu bei jedem Reisestart (`g["bazaar"]`). Dazu „Feilschen im Basar“ (2 Funken, beliebige Karten, wiederholbar) und „Der Handelsposten“ (legendär, Trading Post).
+- Bazaar of Baghdad: Shop mit 6 Karten für je 2 Treasure, für alle gleich, neu bei jedem Reisestart (`g["bazaar"]`). Dazu „Feilschen im Basar“ (2 Funken, beliebige Karten, wiederholbar).
+- Feste Questkarten ([treasures.py](treasures.py)): Questart `bundle` gibt alle Karten aus `cards`, `choice` eine davon. Zuordnung über den englischen Namen, nur Arten `quest` und `legend`. Bedingungen `compass` und `hunt`. Einmalige Preise stehen in `g["honors"]` (Trading Post `post`, Messingherold, Ring, Ballista), Käufe in `p["deals"]`, der letzte Fluggast in `g["flown"]`, die Schießübung in `p["range"]`. Den Sonnenkelch legt `game.new` an einen zufälligen Ort. Sprüche in `tales` (scene.js). Bilder aus `tools/torsten_portrait.py`, `tools/range_scene.py`, `tools/herald_portrait.py`. Grenzo ist gemalt, das Goblinrennen noch nicht gebaut.
+- `treasures.guided` nennt die Orte, zu denen Weltenwandeln nichts kostet: mit einem Kompass das Startgebiet, mit vier alle.
+- Beim Kompass kostet das Freischalten 2 Hinweise und löst die Quest sofort ein, damit niemand umsonst bezahlt.
 - Caves of Koilos: „Tief in den Höhlen von Koilos“ (1 Funke, Artefakte) und die Verwertung von Karten.
 - Rarität: `rarity` an der Quest ist `common` (Commons plus eine Uncommon), `uncommon` (alles Seltenere plus eine Common) oder leer (`world.reward`). Eigene Raritäten: Spalte `rarity_override`, gesetzt mit `py cards.py rarity`.
 - Besondere Karten: Spalte `special` in cards.sqlite3, gesetzt mit `py cards.py special`. Sie glitzern und sind vor Gilde und Koilos geschützt (`game.special_card`). Welche Karten es sind, nennt der Nutzer noch.
@@ -27,7 +30,8 @@ Stand 22. Dezember 2026. Gearbeitet wird auf `master` in [schech1/magi-game](htt
 - Diamanten (`relics.py`): `g["peace"]` und `g["dug"]` merken, wer welchen von Mangara bzw. aus der Ausgrabung hat. `p["deeds"]` sammelt abgeschlossene Quests. Die sechs Hiebe zählt nur der Client.
 - Minispiele (`minigames.py`): Kessel in Urborg (`brew`, Merker `brew` in `flags`, eine Karte ohne Auswahl, Stufe nach den Zutaten, Agathas Absagen in `retorts` in scene.js) und Runen der Akademie (`runes`, Stand in `p["runes"]`, nie Treasure als Belohnung, Preise in `PRIZE`, Tempo in `sing` in scene.js). Der Client bekommt immer nur den fälligen Teil der Folge, der Server prüft jede Runde. Bücher erkennt `BOOK` am Namen (Tome, Archive usw.), neue zählen nach dem Import von selbst. Bilder aus `tools/agatha_portrait.py` und `tools/pentagram.py`.
 - Ohne Funken liefert `relics.alive` die Orte mit freien Aktionen, die übrigen werden grau (`.ash`).
-- Zeitstrudel (`carousel.py`): eigene Phase `Karussell` zwischen Reise und Deckbau, läuft über `game.tick`. In dieser Phase fragt der Client alle 1,2 Sekunden nach.
+- Goblinrennen (`race.py`, `public/race.js`): eigene Phase `Rennen` zwischen Reise und Zeitstrudel, läuft über `game.tick`. Der Server legt Favorit, Stürze und Sieger fest, der Client zeichnet und misst den Takt. Wetten der anderen sind bis zum Start verborgen. Preise in `PRIZES`: fehlt eine Karte im Bestand, entfällt sie. Bilder aus `tools/race_art.py`.
+- Zeitstrudel (`carousel.py`): eigene Phase `Karussell` zwischen Rennen und Deckbau, läuft über `game.tick`. In dieser Phase fragt der Client alle 1,2 Sekunden nach.
 - `game.modernize` bringt ältere Räume einmalig auf den neuen Stand (`LAYOUT`).
 - Der Nebel (`mist` in atmosphere.js) deckt die ganze Karte, bekannte Orte sind Löcher darin. Weltenwandeln zeigt `portal`.
 - Porträts: `tools/portrait_kit.py` mit Mangara, Tocasia und Teferi.
@@ -71,7 +75,9 @@ Stand 22. Dezember 2026. Gearbeitet wird auf `master` in [schech1/magi-game](htt
 | [world.py](world.py) | Demobinder, Wege und Ring, Kartenrollen, Ziehung, Verfügbarkeit und Ley-Linien |
 | [cards.py](cards.py) | Kartendatenbank `cards.sqlite3` aus dem ManaBox-Export, Rollen, Farbidentität, Bilder ([Kartenimport](docs/kartenimport.md)) |
 | [relics.py](relics.py) | Mangara, Tocasias Ausgrabung, graue Orte |
+| [treasures.py](treasures.py) | Feste Questkarten, ihre Figuren und die Schießübung |
 | [minigames.py](minigames.py) | Agathas Kessel und die Runen der Akademie |
+| [race.py](race.py) | Grenzos Goblinrennen (Phase `Rennen`) |
 | [carousel.py](carousel.py) | Teferis Zeitstrudel (Phase `Karussell`) |
 | [sphinx.py](sphinx.py) | Fragen der Rätselsphinx |
 | [tournament.py](tournament.py) | Swiss, Freilose, Gegnerpunkte, Entscheidungsspiele und Rangliste |

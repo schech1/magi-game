@@ -36,7 +36,9 @@ if __name__=="__main__":
     assert all(v["p"]["ap"]==15 for v in views)
     print("Eight players claim in parallel, distinct copies, no lost sparks")
     for n in range(3):
-        whirl=api(0,"next",stage="Reise")
+        assert api(0,"next",stage="Reise")["stage"]=="Rennen"
+        assert all("error" not in v for v in all_players("bet",runner=n))
+        whirl=api(0,"next",stage="Rennen")
         assert whirl["stage"]=="Karussell" and len(whirl["carousel"]["groups"][0]["items"])==9
         assert api(0,"next",stage="Karussell")["stage"]=="Deckbau"
         state=api(0,"next",stage="Deckbau")
@@ -49,8 +51,8 @@ if __name__=="__main__":
             assert end["stage"]=="Reise"
             assert all(v["p"]["ap"]>=12 for v in all_players("state"))
             if n==0:
-                if any(q["key"]=="keeper" for q in api(1,"state")["quests"]):
-                    results=all_players("take",key="keeper")
+                if any(q["key"]=="kookus" for q in api(1,"state")["quests"]):
+                    results=all_players("take",key="kookus")
                     assert len([r for r in results if "error" in r])==7
                     print("Round 2: exactly one legendary award")
                 else:

@@ -1,0 +1,160 @@
+"""Fixed quest cards and the figures who guard them: the Trading Post, the cameos, the Brass Herald, Sisay's Ring,
+the star compasses, the Sol Grail and the shooting range of Benalia.
+
+These cards are never part of a normal reward. Whatever is not in the binder simply does not appear.
+"""
+import random
+import game
+import relics
+from world import require, inventory
+
+SPECIAL=("quest","legend")
+
+def find(pool,names):
+    """One free copy for every name in the list, a name that occurs twice needs two. "" where none is left."""
+    out=[]
+    for title in names:
+        out.append(next((i for i,v in pool.items() if v["kind"] in SPECIAL and v["name"]==title and i not in out),""))
+    return out
+
+def free(g,title):
+    return find(inventory(g),[title])[0]
+
+def won(g,p,key,i,title,line,loc=None):
+    """A card only one planeswalker can earn. It is handed over like a relic, everybody hears about it."""
+    me=next(k for k,t in g["players"].items() if t is p)
+    g["honors"][key]=me
+    game.feat(g,me,title,loc or p["loc"])
+    game.log(g,p["name"]+" erhält „"+sphinx_label(g["cards"][i])+"“.")
+    relics.hand_over(p,i,title,line)
+
+def sphinx_label(c):
+    return c.get("name_de") or c["name"]
+
+# ── The bazaar: whoever closes three deals first receives the Trading Post.
+DEALS=3
+def deal(g,p):
+    """Counts cards bought in the bazaar, from the stall, the jewellery and the black market. Trades do not count."""
+    p["deals"]=p.get("deals",0)+1
+    if p["deals"]<DEALS or "post" in g["honors"]:
+        return
+    i=free(g,"Trading Post")
+    if i:
+        won(g,p,"post",i,"Der Handelsposten",
+            "Drei Geschäfte, dreimal gewonnen. Du hast ein vortreffliches Händchen fürs Geschäft, und ich sage das nicht zu jedem, der noch Geld hat.")
+
+CAMEOS=("Tigereye Cameo","Seashell Cameo","Drake-Skull Cameo","Bloodstone Cameo","Troll-Horn Cameo")
+CAMEO_COINS=2
+def cameos(pool):
+    """Ali's jewellery stand: five brooches, each of them once, for the whole campaign."""
+    return [i for i in find(pool,CAMEOS) if i]
+
+def buy_cameo(g,p,i,pool):
+    require(p["loc"]=="H" and i in cameos(pool),"Diese Brosche ist schon verkauft.")
+    require(p["coins"]>=CAMEO_COINS,"Nicht genug Treasure.")
+    p["coins"]-=CAMEO_COINS
+    game.gain(g,p,[i])
+    game.log(g,p["name"]+" kauft eine Brosche.")
+    deal(g,p)
+
+# ── The Brass Herald looks for the first planeswalker with a real tribe.
+TRIBE=6
+def tribe(g,p):
+    """The largest tribe of a planeswalker with at least TRIBE creatures. Humans do not count, old cards never named them."""
+    count={}
+    for i in p["cards"]:
+        kind=g["cards"][i].get("type","")
+        if "Creature" in kind and "—" in kind:
+            for word in set(kind.split("—",1)[1].split())-{"Human"}:
+                count[word]=count.get(word,0)+1
+    best=max(count,key=count.get,default="")
+    return best if best and count[best]>=TRIBE else ""
+
+def herald(g,p,pool):
+    if "herald" in g["honors"] or not find(pool,["Brass Herald"])[0]:
+        return None
+    kin=tribe(g,p)
+    return dict(tribe=kin) if kin else None
+
+def hire(g,p,pool):
+    require(herald(g,p,pool),"Der Messingherold dient bereits jemand anderem.")
+    won(g,p,"herald",find(pool,["Brass Herald"])[0],"Der Messingherold","Endlich ein Gefolge, das der Rede wert ist. Ich habe schon vor kleineren Völkern größere Worte gemacht.")
+
+# ── Sisay's Ring: whoever was the last to fly with the Weatherlight when the journey ends.
+def ring(g):
+    me=g.get("flown")
+    i=free(g,"Sisay's Ring") if me in g["players"] and not g["players"][me]["out"] and "ring" not in g["honors"] else ""
+    if i:
+        p=g["players"][me]
+        game.gain(g,p,[i])
+        g["honors"]["ring"]=me
+        game.feat(g,me,"Sisays Ring",p["loc"])
+        game.log(g,p["name"]+" flog als Letztes mit der Wetterlicht und erhält Sisays Ring.")
+    g["flown"]=""
+
+# ── Four star compasses. Everybody finds at most one, the others have to be traded for.
+COMPASS="Star Compass"
+def compasses(g,p):
+    return sum(g["cards"][i]["name"]==COMPASS for i in p["cards"])
+
+def found_compass(p):
+    return any(k.startswith("kompass") for k in p["deeds"])
+
+def guided(g,p):
+    """Places a planeswalker reaches without a spark. A star compass points home, all four together point everywhere."""
+    n=compasses(g,p)
+    return list(g["places"]) if n>=4 else [p["home"]] if n else []
+
+def hunter(g,p):
+    """Forests, mountains and three beasts: ready for the hunt at the contested cliffs."""
+    cards=[g["cards"][i] for i in p["cards"]]
+    def owns(c,word):
+        return p["lands"][c]>0 or any("Land" in x["tags"] and word in x.get("type","") for x in cards)
+    return owns("G","Forest") and owns("R","Mountain") and sum("Creature" in x.get("type","") and "Beast" in x["type"].split() for x in cards)>=3
+
+# ── The shooting range of Benalia: three shots, the target shrinks, once per campaign.
+SHOTS=3
+SIZE=(9,7,5)           # half the width of the target, in percent of the lane
+CAMP="Daru Encampment"
+BALLISTA="Heavy Ballista"
+
+def range_exists(g):
+    return any(c["name"]==CAMP and c["kind"] in SPECIAL for c in g["cards"].values())
+
+def shooting(g,p):
+    """What the player sees: hits so far and where the next target stands."""
+    r=p.get("range")
+    n=len(r["hits"]) if r else 0
+    if not range_exists(g) or (n>=SHOTS and "range" not in p["flags"]):
+        return None
+    return dict(hits=r["hits"] if r else [],over=n>=SHOTS,goal=r["goal"] if r and n<SHOTS else None,size=SIZE[min(n,SHOTS-1)],
+                grand="ballista" not in g["honors"] and bool(free(g,BALLISTA)))
+
+def shoot(g,me,p,at):
+    require(p["loc"]=="W" and range_exists(g),"Geschossen wird nur in Benalia.")
+    r=p.get("range")
+    if not r:
+        p["range"]=dict(hits=[],goal=random.randint(20,80))
+        return
+    require(len(r["hits"])<SHOTS,"Deine drei Bolzen sind verschossen.")
+    require(type(at) in (int,float) and 0<=at<=100,"Der Schuss ging ins Leere.")
+    hit=abs(at-r["goal"])<=SIZE[len(r["hits"])]
+    r["hits"].append(hit)
+    r["goal"]=random.randint(20,80)
+    if len(r["hits"])<SHOTS:
+        return "Treffer!" if hit else "Daneben."
+    p["flags"].append("range")
+    n=sum(r["hits"])
+    if not n:
+        return "Kein Treffer. Torsten blickt höflich zur Seite."
+    out=[free(g,CAMP)]
+    if n==SHOTS and "ballista" not in g["honors"]:
+        out.append(free(g,BALLISTA))
+        if out[-1]:
+            g["honors"]["ballista"]=me
+            game.feat(g,me,"Meisterschuss in Benalia","W")
+            game.log(g,p["name"]+" trifft dreimal und erhält die Schwere Ballista.")
+    if not out[0]:
+        p["coins"]+=1       # all camps are taken
+    game.gain(g,p,[i for i in out if i])
+    return ("Drei Treffer! " if n==SHOTS else "Zwei Treffer. " if n==2 else "Ein Treffer. ")+("Die Ballista gehört dir." if len(out)>1 and out[1] else "Du darfst dein Lager hier aufschlagen." if out[0] else "+1 Treasure")

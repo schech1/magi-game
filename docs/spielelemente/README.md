@@ -13,7 +13,7 @@
 - [Handel und Petschaften](handel.md)
 - [Rätselsphinx](sphinx.md)
 - [Diamanten: Mangara und Tocasia](diamanten.md)
-- [Agathas Kessel und die Runen](minispiele.md)
+- [Kessel, Runen, Schießübung und Goblinrennen](minispiele.md)
 - [Arena](arena.md)
 - [Swiss und Finale](swiss.md)
 - [Verlauf einer Kampagne](fortschritt.md)

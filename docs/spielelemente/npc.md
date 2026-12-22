@@ -2,7 +2,10 @@
 
 - **Fahrender Händler:** zieht von Ort zu Ort, siehe [Händler](haendler.md).
 - **Norin der Vorsichtige:** flieht, sobald jemand ankommt, und verliert dabei einmal pro Reise einen Hinweis.
-- **Die Wetterlicht:** nimmt dich einmal pro Reise kostenlos an jeden Ort mit.
+- **Die Wetterlicht:** nimmt dich einmal pro Reise kostenlos an jeden Ort mit. Am Ende der ersten Reise, in der jemand geflogen ist, bekommt der letzte Fluggast Sisays Ring.
+- **Der Messingherold:** bietet dem Ersten mit sechs Kreaturen eines Volkes seine Dienste an, egal wo dieser gerade ist. Menschen zählen nicht als Volk.
+- **Grenzo:** gibt in Shiv Tipps für das [Goblinrennen](minispiele.md) und verkauft einen Zauber aus seinem Giftschrank.
+- **Torsten von Ursus:** leitet in Benalia die [Schießübung](minispiele.md).
 - **Ali aus Kairo:** verkauft im Basar, siehe [Händler](haendler.md).
 - **Commodore Guff:** leitet die [Abenteurergilde](gilde.md) im Basar.
 - **Mangara und Tocasia:** geben [Diamanten](diamanten.md).

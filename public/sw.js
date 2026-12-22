@@ -1,4 +1,4 @@
-const version = "funkenreise-v26";
+const version = "funkenreise-v29";
 self.addEventListener("install", (ev) =>
   ev.waitUntil(
     caches
@@ -8,6 +8,7 @@ self.addEventListener("install", (ev) =>
           "/",
           "/app.js",
           "/scene.js",
+          "/race.js",
           "/title.webp",
           "/world.webp",
           "/guff.webp",
@@ -18,6 +19,13 @@ self.addEventListener("install", (ev) =>
           "/pentagram.webp",
           "/runes.webp",
           "/agatha.webp",
+          "/torsten.webp",
+          "/range.webp",
+          "/herald.webp",
+          "/grenzo.webp",
+          "/track.webp",
+          "/chariots.webp",
+          "/drums.webp",
           "/jersey-10.woff2",
           "/grenze-gotisch.woff2",
           "/style.css",

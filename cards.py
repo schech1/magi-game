@@ -31,7 +31,7 @@ from world import COLORS, ROLES
 ROOT = Path(__file__).parent
 DB = Path(os.environ.get("CARD_DB", ROOT/"cards.sqlite3"))
 IMAGES = Path(os.environ.get("GAME_DATA", ROOT/"data"))/"images"
-KINDS = ("normal", "legend", "sign", "wild", "quest", "guild", "carousel")
+KINDS = ("normal", "legend", "sign", "wild", "quest", "guild", "carousel", "book")
 AGENT = {"User-Agent": "funkenreise-cardpool/1.0", "Accept": "application/json"}
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS meta(key TEXT PRIMARY KEY, value TEXT);

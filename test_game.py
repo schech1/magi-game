@@ -1,9 +1,11 @@
 import random
 import unittest
+import unittest.mock
 import sqlite3
 import time
 from game import *
 import game
+import race
 import server
 
 class Campaign(unittest.TestCase):
@@ -99,6 +101,9 @@ class Campaign(unittest.TestCase):
         self.assertEqual(len(ids),8)
         for i in range(8):
             self.do("move",i,dest="R")
+        keeper=next(i for i,c in self.g["cards"].items() if c["name"]=="Keeper of Kookus")
+        self.g["quests"].append({**QUEST_DEFAULTS,"key":"keeper","loc":"R","title":"Der Hüter","kind":"fixed","fixed":keeper,
+                                 "cost":4,"show":1,"take":1,"limit":"global","phase":2})
         self.assertNotIn("keeper",[q["key"] for q in quests(self.g,self.p,inventory(self.g))])
         self.g["round"]=2
         self.do("take",key="keeper")
@@ -215,11 +220,7 @@ class Campaign(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.do("bazaar",1,card=card)
         keys=[q["key"] for q in quests(g,self.p,inventory(g))]
-        self.assertEqual(keys,["erkundeH","feilschen","handelsposten"])
-        self.do("take",key="handelsposten")
-        self.assertEqual(g["cards"][self.p["offer"]["ids"][0]]["name"],"Trading Post")
-        self.claim()
-        self.assertNotIn("handelsposten",[q["key"] for q in quests(g,g["players"][self.ids[1]],inventory(g))])
+        self.assertEqual(keys,["erkundeH","feilschen"])
         g["stage"]="Swiss"; g["round"]=2
         start(g)
         self.assertEqual(len(g["bazaar"]),8)
@@ -425,6 +426,21 @@ class Collection(unittest.TestCase):
         research=next(c for c in cards if c["name"]=="Compulsive Research")
         self.assertNotIn("Discard",research["tags"])
 
+    def test_reserved_kinds_stay_out_of_normal_rewards(self):
+        g=self.g
+        p=g["players"][self.ids[0]]
+        pool=inventory(g)
+        self.assertTrue(any(c["kind"]=="book" for c in pool.values()))
+        for q in g["quests"]:
+            if q["kind"] in ("cards","rich","any","artifacts"):
+                p["loc"]=q["loc"]
+                for _ in range(15):
+                    self.assertEqual({g["cards"][i]["kind"] for i in reward(g,p,q,pool)[0]},{"normal"},q["key"])
+        found=set()
+        for _ in range(300):
+            found|={g["cards"][i]["kind"] for i in minigames.lesson(g,pool,"book",[])}
+        self.assertEqual(found,{"normal","book"})
+
     def test_offer_is_reserved(self):
         g=self.g
         a,b=[g["players"][i] for i in self.ids[:2]]
@@ -445,6 +461,244 @@ class Collection(unittest.TestCase):
     def test_special_quests_hidden_without_cards(self):
         p=self.g["players"][self.ids[0]]
         p["loc"]="S"
+
+class Treasures(unittest.TestCase):
+    """Fixed quest cards from the real binder: they appear, they are given once, they run out."""
+    @classmethod
+    def setUpClass(cls):
+        cls.pool=game.collection()
+
+    def setUp(self):
+        game.TRAVEL=game.WARP=0
+        random.seed(5)
+        self.g=g=new(binder={i:dict(c) for i,c in self.pool.items()})
+        self.ids=[join(g,dict(name=str(i),loc="G")) for i in range(3)]
+        start(g)
+        self.p,self.q=[g["players"][i] for i in self.ids[:2]]
+
+    def do(self,action,n=0,**data):
+        return act(self.g,self.ids[n],n==0,dict(action=action,**data))
+
+    def keys(self,p):
+        return [q["key"] for q in quests(self.g,p,inventory(self.g))]
+
+    def names(self,p):
+        return sorted(self.g["cards"][i]["name"] for i in p["cards"])
+
+    def claim(self,n=0,ids=None):
+        o=self.g["players"][self.ids[n]]["offer"]
+        self.do("pick",n,id=o["id"],ids=ids or o["ids"][:o["take"]])
+        return o
+
+    def give(self,p,match,n):
+        gain(self.g,p,[i for i,c in inventory(self.g).items() if match(c)][:n])
+
+    def test_every_built_in_card_exists(self):
+        for q in self.g["quests"]:
+            if q["kind"]=="bundle":
+                self.assertTrue(all(treasures.find(inventory(self.g),q["cards"])),q["title"])
+            if q["kind"]=="choice":
+                self.assertTrue(all(treasures.find(inventory(self.g),q["cards"])))
+        self.assertEqual(len(treasures.cameos(inventory(self.g))),5)
+
+    def test_bundles(self):
+        self.p["loc"]=self.q["loc"]="V"
+        ap=self.p["ap"]
+        for n in (0,1):
+            self.do("take",n,key="archiv")
+            self.claim(n)
+        self.assertEqual(self.names(self.p),["Hedron Archive"])
+        self.assertEqual(self.p["ap"],ap-1)
+        self.assertNotIn("archiv",self.keys(self.p))
+        self.p["loc"]="P"
+        self.do("take",key="licht")
+        o=self.p["offer"]
+        with self.assertRaises(ValueError):       # a bundle is taken as a whole
+            self.do("pick",id=o["id"],ids=o["ids"][:1])
+        self.claim()
+        self.assertEqual(self.names(self.p),["Ash Barrens","Evolving Wilds","Hedron Archive","Mana Prism"])
+
+    def test_archives_run_out_before_the_book(self):
+        used=[i for i,c in self.g["cards"].items() if c["name"]=="Hedron Archive" and c["kind"]=="quest"]
+        gain(self.g,self.q,used)
+        self.p["loc"]="V"
+        self.assertNotIn("archiv",self.keys(self.p))
+        self.assertTrue(any(c["name"]=="Hedron Archive" for c in inventory(self.g).values()))
+
+    def test_kookus_comes_with_all_keepers(self):
+        self.p["loc"]=self.q["loc"]="R"
+        self.assertNotIn("kookus",self.keys(self.p))
+        self.g["round"]=2
+        self.do("take",key="kookus")
+        self.claim()
+        self.assertEqual(self.names(self.p),["Keeper of Kookus"]*4+["Kookus"])
+        self.assertNotIn("kookus",self.keys(self.q))
+
+    def test_well_needs_life(self):
+        self.p["loc"]="P"
+        heal=lambda c:c["kind"]=="normal" and "Lebensgewinn" in c["tags"]
+        self.give(self.p,heal,3)
+        self.assertNotIn("brunnen",self.keys(self.p))
+        self.give(self.p,heal,1)
+        ap=self.p["ap"]
+        self.do("take",key="brunnen")
+        self.assertEqual(self.p["ap"],ap)
+        self.claim()
+        self.assertIn("Well of Lost Dreams",self.names(self.p))
+
+    def test_hunt(self):
+        self.give(self.p,lambda c:"Beast" in c["type"].split() and c["kind"]=="normal",3)
+        self.p["lands"].update(G=1,R=0)
+        self.assertNotIn("jagd",self.keys(self.p))
+        self.p["lands"]["R"]=1
+        self.do("take",key="jagd")
+        self.claim()
+        self.assertTrue({"Rhox","Krosan Warchief","Contested Cliffs"}<=set(self.names(self.p)))
+
+    def test_ring_of_stones(self):
+        self.p["loc"]="S"
+        self.assertNotIn("steinkreis",self.keys(self.p))
+        self.p["loc"]="X"
+        self.do("take",key="erkundeX")
+        self.claim()
+        self.assertIn("Henge of Ramos",self.names(self.p))
+        self.p["loc"]="S"
+        self.do("take",key="steinkreis")
+        o=self.p["offer"]
+        self.assertEqual((len(o["ids"]),o["take"]),(5,1))
+        with self.assertRaises(ValueError):
+            self.do("pick",id=o["id"],ids=[])
+        self.claim()
+        self.assertNotIn("steinkreis",self.keys(self.p))
+        self.give(self.q,lambda c:c["name"]=="Henge of Ramos",1)
+        self.q["loc"]="S"
+        self.do("take",1,key="steinkreis")
+        self.assertEqual(len(self.q["offer"]["ids"]),4)
+
+    def test_compasses(self):
+        g=self.g
+        self.p["loc"]=self.q["loc"]="X"
+        self.p["hints"]=self.q["hints"]=2
+        reveal(g,self.p,"X"); reveal(g,self.q,"X")
+        self.assertEqual([q["key"] for q in rumors(g,self.q)],["kompassX"])
+        self.do("unlock",key="kompassX")
+        self.claim()
+        self.assertEqual((self.names(self.p),self.p["hints"]),(["Star Compass"],0))
+        self.assertEqual(rumors(g,self.q),[])           # gone for everybody
+        self.p["hints"]=6
+        self.p["loc"]="W"
+        reveal(g,self.p,"W"); reveal(g,self.p,"W")
+        self.assertNotIn("kompassW",self.p["rumors"])   # one find per planeswalker
+        self.p["ap"]=1
+        for _ in range(2):                              # it points home, as often as you like
+            self.do("move",dest=self.p["home"],warp=True)
+            self.p["loc"]="W"
+        self.assertEqual(self.p["ap"],1)
+        self.do("move",dest="A",warp=True)
+        self.assertEqual(self.p["ap"],0)
+        self.give(self.p,lambda c:c["name"]=="Star Compass",2)
+        with self.assertRaises(ValueError):
+            self.do("move",dest="W",warp=True)
+        self.give(self.p,lambda c:c["name"]=="Star Compass",1)
+        self.do("move",dest="W",warp=True)
+        self.do("move",dest="A",warp=True)
+
+    def test_trading_post_for_three_deals(self):
+        g=self.g
+        self.p["loc"]=self.q["loc"]="H"
+        self.p.update(coins=20,hints=6)
+        self.q["coins"]=20
+        self.do("bazaar",card=g["bazaar"][0])
+        self.do("cameo",card=treasures.cameos(inventory(g))[0])
+        self.assertEqual(len(treasures.cameos(inventory(g))),4)
+        self.assertIsNone(self.p["offer"])
+        role,cols=next(iter(market(g,inventory(g)).items()))
+        self.do("market",role=role,color=cols[0])
+        self.claim()
+        self.assertEqual(g["cards"][self.p["offer"]["ids"][0]]["name"],"Trading Post")
+        self.assertIn("Händchen",self.p["offer"]["q"]["line"])
+        self.claim()
+        for _ in range(3):
+            self.do("bazaar",1,card=g["bazaar"][0])
+        self.assertIsNone(self.q["offer"])
+
+    def test_trading_post_survives_the_end_of_the_journey(self):
+        g=self.g
+        self.p.update(loc="H",coins=5,hints=5,deals=2)
+        role,cols=next(iter(market(g,inventory(g)).items()))
+        self.do("market",role=role,color=cols[0])
+        close_travel(g)
+        self.assertIn("Trading Post",self.names(self.p))
+
+    def test_herald(self):
+        self.give(self.p,lambda c:"Goblin" in c["type"].split() and c["kind"]=="normal",5)
+        self.assertIsNone(view(self.g,self.ids[0],False)["herald"])
+        self.give(self.p,lambda c:"Goblin" in c["type"].split() and c["kind"]=="normal",1)
+        self.assertEqual(view(self.g,self.ids[0],False)["herald"],dict(tribe="Goblin"))
+        with self.assertRaises(ValueError):
+            self.do("herald",1)
+        self.do("herald")
+        self.claim()
+        self.assertIn("Brass Herald",self.names(self.p))
+        self.assertIsNone(view(self.g,self.ids[0],False)["herald"])
+
+    def test_ring_for_the_last_flight(self):
+        g=self.g
+        for n in (0,1):
+            g["npcs"]["wetterlicht"]["loc"]=g["players"][self.ids[n]]["loc"]
+            self.do("board",n,dest="D")
+        close_travel(g)
+        self.assertIn("Sisay's Ring",self.names(self.q))
+        self.assertNotIn("Sisay's Ring",self.names(self.p))
+        self.assertEqual(view(g,self.ids[1],False)["ring"],self.ids[1])
+
+    def test_nobody_flew(self):
+        close_travel(self.g)
+        self.assertNotIn("ring",self.g["honors"])
+
+    def shoot(self,n,hits):
+        self.g["players"][self.ids[n]]["loc"]="W"
+        self.do("shoot",n)
+        for hit in hits:
+            goal=view(self.g,self.ids[n],False)["range"]["goal"]
+            self.do("shoot",n,at=goal if hit else (0 if goal>50 else 100))
+
+    def test_shooting_range(self):
+        self.shoot(0,[1,1,1])
+        self.assertEqual(self.names(self.p),["Daru Encampment","Heavy Ballista"])
+        with self.assertRaises(ValueError):
+            self.do("shoot",at=50)
+        self.shoot(1,[1,1,1])
+        self.assertEqual(self.names(self.q),["Daru Encampment"])
+        self.shoot(2,[0,0,0])
+        self.assertEqual(self.names(self.g["players"][self.ids[2]]),[])
+        self.assertTrue(view(self.g,self.ids[2],False)["range"]["over"])
+        close_travel(self.g); start(self.g)
+        self.p["loc"]="W"
+        self.assertIsNone(view(self.g,self.ids[0],False)["range"])   # once per campaign
+
+    def test_no_camps_left(self):
+        self.give(self.q,lambda c:c["name"]=="Daru Encampment",9)
+        coins=self.p["coins"]
+        self.shoot(0,[1,0,0])
+        self.assertEqual((self.p["cards"],self.p["coins"]),([],coins+1))
+
+    def test_sphinx_asks_for_the_grail(self):
+        self.assertNotIn("besitzSol Grail",[q["key"] for q in sphinx.about_players(self.g,self.ids[0])])
+        self.give(self.p,lambda c:c["name"] in ("Sol Grail","Hedron Archive") and c["kind"]=="quest",9)
+        asked={q["key"]:q for q in sphinx.about_players(self.g,self.ids[1])}
+        self.assertEqual(asked["besitzSol Grail"]["q"],"Wer ist im Besitz des Sonnenkelchs?")
+        self.assertNotIn("besitzHedron Archive",asked)      # eight copies are no riddle
+
+    def test_editor_keeps_the_cards(self):
+        g=new(binder={i:dict(c) for i,c in self.pool.items()})
+        q=dict(next(q for q in g["quests"] if q["key"]=="kookus"))
+        cards=q.pop("cards")
+        configure(g,dict(q,action="quest",cost=3,show=1,take=1))
+        got=next(q for q in g["quests"] if q["key"]=="kookus")
+        self.assertEqual((got["cards"],got["cost"],got["take"]),(cards,3,5))
+        with self.assertRaises(ValueError):
+            configure(g,dict(q,action="quest",key="neu"))
 
 class Rumors(unittest.TestCase):
     def setUp(self):
@@ -1146,6 +1400,154 @@ class Minigames(unittest.TestCase):
         start(self.g)
         self.assertIsNone(p["runes"])
 
+class Race(unittest.TestCase):
+    """Grenzo's goblin race between the journey and the whirl of time."""
+    def setUp(self):
+        game.TRAVEL=game.WARP=0
+        random.seed(3)
+        self.now=1000.0
+        self.clock=unittest.mock.patch("race.time.time",lambda:self.now)
+        self.clock.start()
+        self.addCleanup(self.clock.stop)
+        self.g=g=new()
+        self.ids=[join(g,dict(name=str(i),loc="R")) for i in range(3)]
+        start(g)
+
+    def do(self,action,n=0,**data):
+        return act(self.g,self.ids[n],n==0,dict(action=action,**data))
+
+    def run_race(self,bets,scores,winner=None):
+        """From the bets to the result; `winner` overrules chance."""
+        g=self.g
+        close_travel(g)
+        for n,b in enumerate(bets):
+            self.do("bet",n,runner=b)
+        self.now=g["race"]["go"]+1
+        for n,x in scores.items():
+            self.do("cheer",n,score=x)
+        self.now=g["race"]["go"]+race.CHEER+race.GRACE
+        tick(g)
+        if winner is not None:
+            g["race"]["order"]=[winner]+[n for n in range(4) if n!=winner]
+        self.now=g["race"]["go"]+race.RUN+2
+        tick(g)
+
+    def test_talk_in_shiv_names_the_favourite_by_looks(self):
+        g=self.g
+        tips=view(g,self.ids[0],False)["grenzo"]
+        self.assertEqual(len(tips),3)
+        self.assertTrue(any(race.MARK[g["race"]["fav"]] in t for t in tips))
+        self.assertNotIn("race",view(g,self.ids[0],False))
+        g["players"][self.ids[0]]["loc"]="G"
+        self.assertNotIn("grenzo",view(g,self.ids[0],False))
+
+    def test_poison_cabinet(self):
+        g=self.g
+        self.do("take",key="grenzo")
+        o=g["players"][self.ids[0]]["offer"]
+        self.assertEqual(len(o["ids"]),2)
+        for i in o["ids"]:
+            self.assertIn("Spotremoval",g["cards"][i]["tags"])
+            self.assertIn(g["cards"][i]["color"],("R","B"))
+        self.do("pick",id=o["id"],ids=o["ids"][:1])
+        self.assertNotIn("grenzo",[q["key"] for q in quests(g,g["players"][self.ids[0]],inventory(g))])
+
+    def test_bets_pay_and_the_best_drummer_gets_grenzo(self):
+        g=self.g
+        for i in self.ids:
+            g["players"][i]["coins"]=2
+        self.run_race([1,1,2],{0:.4,1:.9,2:1},winner=1)
+        self.assertEqual([g["players"][i]["coins"] for i in self.ids],[4,4,1])
+        names=lambda n:[g["cards"][i]["name"] for i in g["players"][self.ids[n]]["cards"]]
+        self.assertEqual((names(0),names(1),names(2)),([],["Grenzo, Dungeon Warden"],[]))
+        self.now+=race.SHOW
+        tick(g)
+        self.assertEqual(g["stage"],"Karussell")
+
+    def test_without_treasure_only_honour(self):
+        g=self.g
+        for i in self.ids:
+            g["players"][i]["coins"]=0
+        self.run_race([1,-1,2],{0:1},winner=1)
+        self.assertEqual([g["players"][i]["coins"] for i in self.ids],[0,0,0])
+        self.assertNotIn("grenzo",g["honors"])
+
+    def test_unwon_prize_stays_in_the_pot(self):
+        g=self.g
+        g["cards"]["TROMMEL"]=dict(next(c for c in g["cards"].values() if c["kind"]=="quest"),name="Goblin War Drums")
+        self.run_race([1,1,1],{},winner=2)
+        race.skip(g); start_round(g,2)
+        for i in self.ids:
+            g["players"][i]["coins"]=1
+        self.run_race([1,2,2],{0:.1},winner=1)
+        got=sorted(g["cards"][i]["name"] for i in g["players"][self.ids[0]]["cards"])
+        self.assertEqual(got,["Goblin War Drums","Grenzo, Dungeon Warden"])
+
+    def test_last_race_has_no_winner(self):
+        g=self.g
+        start_round(g,3)
+        close_travel(g)
+        v=view(g,self.ids[0],False)["race"]
+        self.assertEqual((v["mystery"],v["blast"],v["prize"]),(True,False,[]))
+        for n in range(3):
+            self.do("bet",n,runner=0)
+        self.now=g["race"]["go"]+race.CHEER+race.GRACE
+        tick(g)
+        self.assertTrue(view(g,self.ids[0],False)["race"]["blast"])
+        self.now=g["race"]["go"]+race.RUN+2
+        tick(g)
+        self.assertEqual((g["race"]["won"],g["honors"]),([],{}))
+
+    def test_nothing_leaks_and_rules_hold(self):
+        g=self.g
+        close_travel(g)
+        with self.assertRaises(ValueError):
+            self.do("cheer",score=1)
+        self.do("bet",runner=3)
+        other=view(g,self.ids[1],False)["race"]
+        self.assertEqual((other["bets"],other["paid"],other["placed"]),({},[],[self.ids[0]]))
+        with self.assertRaises(ValueError):
+            self.do("bet",runner=2)
+        with self.assertRaises(ValueError):
+            self.do("bet",1,runner=9)
+        self.assertIsNone(g["race"]["go"])
+        self.now+=race.BET          # the third one sleeps
+        tick(g)
+        self.assertEqual(g["race"]["go"],self.now+race.LEAD)
+        self.now=g["race"]["go"]+1
+        self.do("cheer",score=.5)
+        with self.assertRaises(ValueError):
+            self.do("cheer",score=1)
+        v=view(g,self.ids[0],False)["race"]
+        self.assertEqual((v["fav"],v["order"],v["score"]),(None,None,{}))
+
+    def test_odds(self):
+        r=dict(fav=0,bets={},score={})
+        self.assertAlmostEqual(race.odds(r)[0],2/3)
+        r=dict(fav=0,bets=dict(a=0,b=1,c=1),score=dict(a=.7,b=1,c=.4))      # equal averages of the fans
+        good,bad=race.odds(r)[:2]
+        self.assertAlmostEqual(good/bad,6)
+        r["score"]=dict(a=0,b=1,c=1)
+        self.assertTrue(.55<race.odds(r)[0]<2/3)
+
+    def test_skipping_returns_the_stakes(self):
+        g=self.g
+        close_travel(g)
+        coins=g["players"][self.ids[0]]["coins"]
+        self.do("bet",runner=1)
+        self.do("next",stage="Rennen")
+        self.assertEqual((g["stage"],g["players"][self.ids[0]]["coins"]),("Karussell",coins))
+
+    def test_older_room_goes_straight_to_the_whirl(self):
+        self.g["race"]=None
+        close_travel(self.g)
+        self.assertEqual(self.g["stage"],"Karussell")
+
+def start_round(g,n):
+    g["round"]=n
+    g["stage"]="Swiss"
+    start(g)
+
 class Whirl(unittest.TestCase):
     """Teferi's whirl of time."""
     def table(self,lands,real=False):
@@ -1160,6 +1562,7 @@ class Whirl(unittest.TestCase):
         for i,n in zip(self.ids,lands):
             g["players"][i]["lands"]["G"]=n
         close_travel(g)
+        game.race.skip(g)
         return g
 
     def later(self,g,seconds):

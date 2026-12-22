@@ -14,8 +14,8 @@ def diamond(g,c):
         game.mint(g,card,"DIAMANT")
     return next((i for i,v in inventory(g).items() if v["name"]==card["name"]),"")
 
-def hand_over(p,i,title):
-    q=dict(key="relikt",title=title,kind="relic",cost=0,take=1,show=1)
+def hand_over(p,i,title,line=""):
+    q=dict(key="relikt",title=title,line=line,kind="relic",cost=0,take=1,show=1)
     p["offer"]=dict(id=game.code(6),ids=[i],q=q,take=1,sub=False,bonus=0)
 
 # Mangara of Corondor comes to a region once somebody has served it in every way.
@@ -123,7 +123,7 @@ def dig(g,me,p,tile):
 
 def alive(g,me,p):
     """Places where this planeswalker can still do something without a spark."""
-    import sphinx, minigames
+    import sphinx, minigames, treasures
     loose=[i for i in p["cards"] if g["cards"][i]["kind"]=="normal" and not game.special_card(g["cards"][i])
            and "Land" not in g["cards"][i]["tags"] and i not in game.busy(g)]
     stock="shop" not in g["taken"] or (g["shop"] and (p["coins"]>=2 or p["hints"]))
@@ -148,4 +148,6 @@ def alive(g,me,p):
             found.add(c)
     if any(p["lands"].values()):
         found.add("P")
+    if not (treasures.shooting(g,p) or dict(over=True))["over"]:
+        found.add("W")
     return [k for k in g["places"] if k in found]

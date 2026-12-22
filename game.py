@@ -12,7 +12,9 @@ from cards import collection
 import sphinx
 import relics
 import minigames
+import treasures
 import carousel
+import race
 from pathlib import Path
 
 # Figures a player can choose; purely cosmetic. Drawn in public/cast.js.
@@ -27,10 +29,7 @@ def new(title="",binder=None):
                 tie=True,places=PLACES.copy(),paths=PATHS.copy(),cards=pool or demo(),demo=not pool,
                 quests=default_quests(),taken=[],shop=[],returns={},games=[],log=[],trades=[],
                 clock=0,paused=0,deadline=0,rev=0,winner=None,layout=LAYOUT,title=title.strip()[:48] or "Schatten über Dominaria")
-    legends={"keeper":"Keeper of Kookus","handelsposten":"Trading Post"}
-    for q in g["quests"]:
-        if q["key"] in legends:
-            q["fixed"]=next((k for k,v in g["cards"].items() if v["name"]==legends[q["key"]]),"")
+    next(q for q in g["quests"] if q["key"]=="sonnenkelch")["loc"]=random.choice(list(g["places"]))
     upgrade(g)
     return g
 
@@ -48,6 +47,9 @@ def upgrade(g):
     g.setdefault("peace",{})     # region: who received Mangara's diamond there
     g.setdefault("dug",{})       # colour: who dug up that diamond
     g.setdefault("carousel",None)
+    g.setdefault("honors",{})    # prizes only one planeswalker can earn: who has them
+    g.setdefault("race",None)
+    g.setdefault("flown","")     # who flew with the Weatherlight last on this journey
     for q in g["quests"]:
         for k,v in QUEST_DEFAULTS.items():
             q.setdefault(k,v)
@@ -173,13 +175,20 @@ def locked(q):
 def missing(p,q):
     return max(0,q.get("price_hints",0)-p["hints"])+max(0,q.get("price_coins",0)-p["coins"])
 
+def lost(g,p,q):
+    """Rumours nobody needs any more: done, taken by somebody else, or not meant for this planeswalker."""
+    k=q["key"]
+    return ((q.get("limit")=="player" and k in p["done"]) or (q.get("limit")=="global" and k in g["taken"])
+            or (q.get("cond")=="compass" and treasures.found_compass(p))
+            or (q.get("kind")=="bundle" and not all(treasures.find(inventory(g),q["cards"]))))
+
 def reveal(g,p,loc):
     """At most one new rumour per visit: the first locked quest here that is almost affordable."""
     for q in g["quests"]:
         k=q["key"]
         if (q["loc"]==loc and locked(q) and k not in p["unlocked"] and k not in p["rumors"]
                 and q.get("phase",1)<=g["round"] and missing(p,q)<=q.get("near",1)
-                and not (q.get("limit")=="player" and k in p["done"]) and not (q.get("limit")=="global" and k in g["taken"])):
+                and not lost(g,p,q)):
             p["rumors"].append(k)
             return "Ein Gerücht macht die Runde: „"+q["title"]+"“"
     return ""
@@ -187,15 +196,17 @@ def reveal(g,p,loc):
 def rumors(g,p):
     """Rumours heard about the current place that are not unlocked yet. They stay once heard."""
     return [q for q in g["quests"] if q["loc"]==p["loc"] and q["key"] in p["rumors"] and q["key"] not in p["unlocked"]
-            and q.get("phase",1)<=g["round"]]
+            and q.get("phase",1)<=g["round"] and not lost(g,p,q)]
 
-def unlock(g,p,key):
+def unlock(g,p,key,pool):
     q=next((q for q in rumors(g,p) if q["key"]==key),None)
     require(q,"Dieses Gerücht kennst du hier nicht.")
     require(not missing(p,q),"Dir fehlen noch Hinweise oder Treasure.")
     p["hints"]-=q.get("price_hints",0)
     p["coins"]-=q.get("price_coins",0)
     p["unlocked"].append(key)
+    if q["kind"]=="bundle" and not q["cost"]:
+        explore(g,p,dict(action="take",key=key),pool)     # the clues were the whole price
     return "Der Nebel lichtet sich: „"+q["title"]+"“"
 
 # Black market in the bazaar: a targeted search, paid only with what you found on the way.
@@ -443,7 +454,7 @@ def tier(g):
 def bonus(g,p,q):
     """Basic lands on top of a quest in one of the five regions: 3 for exploring it, 1 for the first other quest of a journey."""
     loc=p["loc"]
-    if loc not in COLORS or q.get("kind")=="lands":
+    if loc not in COLORS or q.get("kind")=="lands" or not q["cost"]:
         return 0
     return 3 if q["key"]=="erkunde"+loc else int(not p["counts"].get(loc))
 
@@ -466,6 +477,10 @@ def fulfilled(g,me,p,q):
         return g.get("firsts",{}).get(q["loc"])==me
     if cond=="card":
         return any(c["name"].casefold()==q.get("card","").strip().casefold() for c in cards)
+    if cond=="compass":
+        return not treasures.found_compass(p)
+    if cond=="hunt":
+        return treasures.hunter(g,p)
     return True
 
 def quests(g,p,pool):
@@ -488,6 +503,10 @@ def quests(g,p,pool):
             continue
         if kind in ("sign","wild") and not any(v["kind"]==kind for v in pool.values()):
             continue
+        if kind in ("bundle","choice"):
+            left=treasures.find(pool,q["cards"])
+            if not (all if kind=="bundle" else any)(left):
+                continue
         if kind=="lands" and c not in COLORS:
             continue
         options.append(q.copy())
@@ -508,12 +527,12 @@ def gain(g,p,ids):
 def finish(g,p,chosen):
     o=p["offer"]
     require(o and len(chosen)<=o["take"] and len(set(chosen))==len(chosen)
-            and (o["q"].get("kind") !="relic" or chosen)
+            and (o["q"].get("kind") not in ("relic","choice") or chosen) and (o["q"].get("kind")!="bundle" or len(chosen)==o["take"])
             and all(i in o["ids"] for i in chosen),"Bitte höchstens die angezeigte Anzahl wählen.")
     gain(g,p,chosen)
     left=o["take"]-len(chosen)
     msg=""
-    if o["q"].get("kind") in ("market","guild","sphinx","relic"):
+    if o["q"].get("kind") in ("market","guild","sphinx","relic","choice"):
         pass                # black market, guild and Sphinx give nothing back for what you leave
     elif left and o["q"].get("kind")=="artifacts":
         p["coins"]+=left    # artefacts left in Koilos are melted down into Treasure
@@ -521,6 +540,8 @@ def finish(g,p,chosen):
         msg=reveal(g,p,p["loc"])   # a clue found on a quest can bring up a rumour right here
     p["offer"]=None
     p["last"]=chosen
+    if o["q"]["key"]=="schwarzmarkt" and chosen:
+        treasures.deal(g,p)
     return msg
 
 def explore(g,p,d,pool):
@@ -547,7 +568,7 @@ def explore(g,p,d,pool):
     if extra:
         p["lands"][loc]+=extra
         o.update(bonus=extra,lands={loc:extra})
-    if k!="erkunde"+loc:
+    if k!="erkunde"+loc and q["cost"]:
         p["counts"][loc]=p["counts"].get(loc,0)+1
     if q.get("gift"):
         extra=find_gift(g,p,q["gift"])
@@ -581,21 +602,24 @@ def start(g):
                  ap=g["ap"][tier(g)]+min(2,stats[i]["streak"])+int(p.get("rested",False)),rested=False)
         p["dawn"]=p["ap"]
     relics.prepare(g)
+    race.prepare(g)
     log(g,"Die Reise beginnt · Runde "+str(g["round"]))
 
 def close_travel(g):
     for p in g["players"].values():
-        o=p["offer"]
-        if o:
-            finish(g,p,o["ids"][:o["take"]])
+        while p["offer"]:       # a deal closed right now can bring a prize of its own
+            finish(g,p,p["offer"]["ids"][:p["offer"]["take"]])
         p.update(offer=None,riddle=None)
+    treasures.ring(g)
     g.update(shop=[],trades=[],bazaar=[],deadline=0,paused=0)
-    carousel.begin(g)
+    race.begin(g)
 
 def tick(g):
     now=time.time()
     if g["stage"]=="Karussell":
         return carousel.tick(g)
+    if g["stage"]=="Rennen":
+        return race.tick(g)
     if g["paused"] or g["stage"]!="Reise":
         return False
     moved=wander(g)
@@ -651,8 +675,9 @@ def special(g,me,p,d,pool):
         warp=bool(d.get("warp"))
         require(dest in g["places"] and dest!=loc,"Unbekanntes Ziel.")
         if warp:
-            require(p["ap"]>=1,"Für das Weltenwandeln fehlt dir ein Funke.")
-            p["ap"]-=1
+            cost=int(dest not in treasures.guided(g,p))
+            require(p["ap"]>=cost,"Für das Weltenwandeln fehlt dir ein Funke.")
+            p["ap"]-=cost
         else:
             require(dest in routes(g,loc),"Kein direkter Weg. Wandle zwischen den Welten.")
         p["loc"]=dest
@@ -681,6 +706,7 @@ def special(g,me,p,d,pool):
         dest=d["dest"]
         require(ship["loc"]==loc and "wetterlicht" not in p["flags"] and dest in g["places"] and dest!=loc,"Die Wetterlicht nimmt dich nicht mit.")
         p["flags"].append("wetterlicht")
+        g["flown"]=me
         p["loc"]=ship["loc"]=dest
         ship["next"]=time.time()+90
         p.update(src=loc,arrive=time.time()+WARP,trip=WARP,warp=False)
@@ -691,7 +717,7 @@ def special(g,me,p,d,pool):
     elif action=="market":
         return blackmarket(g,p,d,pool)
     elif action=="unlock":
-        return unlock(g,p,d["key"])
+        return unlock(g,p,d["key"],pool)
     elif action=="guild":
         return join_guild(g,p,pool)
     elif action=="counsel":
@@ -720,6 +746,13 @@ def special(g,me,p,d,pool):
         g["bazaar"].remove(i)
         gain(g,p,[i])
         log(g,p["name"]+" kauft im Basar.")
+        treasures.deal(g,p)
+    elif action=="cameo":
+        treasures.buy_cameo(g,p,d["card"],pool)
+    elif action=="herald":
+        treasures.hire(g,p,pool)
+    elif action=="shoot":
+        return treasures.shoot(g,me,p,d.get("at"))
     elif action=="shop":
         require(loc==g["npcs"]["haendler"]["loc"] and not g["shop"] and "shop" not in g["taken"],"Der Händler hat seine Waren schon ausgelegt.")
         free=[i for i,v in pool.items() if v["kind"]=="normal"]
@@ -808,13 +841,13 @@ def configure(g,d):
         require(d["loc"] in g["places"] and d["loc"]!=key,"Unbekannter Ort.")
         g["paths"][key]=[d["loc"]]
     elif d["action"]=="quest":
-        kinds=("lands","cards","rich","any","artifacts","wild","sign","fixed")
+        kinds=("lands","cards","rich","any","artifacts","wild","sign","fixed","bundle","choice","ruin")
         for k,v in (("price_hints",0),("price_coins",0),("near",1),("rarity","")):
             d.setdefault(k,v)
         require(d["rarity"] in ("","common","uncommon"),"Rarität prüfen.")
         require(d["loc"] in g["places"] and d["kind"] in kinds and d["limit"] in ("repeat","player","phase","global"),"Quest prüfen.")
         require(all(type(d[k])==int and 0<=d[k]<=100 for k in ("show","take","cost","phase","count","coins","hints","price_hints","price_coins","near")),"Ganze Zahlen von 0 bis 100 verwenden.")
-        require(1<=d["take"]<=d["show"]<=8 and d["cost"]>=1,"Gezeigte und wählbare Karten prüfen (1 bis 8).")
+        require(1<=d["take"]<=d["show"]<=8 and (d["cost"]>=1 or d["kind"]=="bundle"),"Gezeigte und wählbare Karten prüfen (1 bis 8).")
         require(1<=d["phase"]<=12,"Startrunde prüfen.")
         require(d["kind"]!="lands" or d["loc"] in COLORS,"Standardländer gibt es nur in den fünf Farbregionen.")
         cond=d.get("cond","")
@@ -828,6 +861,10 @@ def configure(g,d):
             q["need"]=""
         before=next((x for x in g["quests"] if x["key"]==d["key"]),{})
         q.update({k:before.get(k,QUEST_DEFAULTS[k]) for k in ("area","gift","rare","basics")} if before.get("loc")==d["loc"] else {})
+        q["cards"]=before.get("cards",[])
+        require(q["cards"] or q["kind"] not in ("bundle","choice"),"Diese Belohnung gibt es nur bei den eingebauten Quests.")
+        if q["kind"]=="bundle":
+            q.update(show=len(q["cards"]),take=len(q["cards"]))
         if q["kind"]=="fixed":
             require(q["fixed"] in g["cards"] and special_card(g["cards"][q["fixed"]]),"Wähle eine Legende oder Questkarte.")
             require(not any(x.get("fixed")==q["fixed"] for x in g["quests"] if x["key"]!=d["key"]),"Diese Legende ist schon an eine Quest gebunden.")
@@ -892,6 +929,8 @@ def act(g,me,admin,d):
             start(g)
         elif stage=="Reise":
             close_travel(g)
+        elif stage=="Rennen":
+            race.skip(g)
         elif stage=="Karussell":
             carousel.skip(g)
         elif stage=="Deckbau":
@@ -932,6 +971,9 @@ def act(g,me,admin,d):
         gain(g,t,random.sample(available,amount))
         log(g,"Abenteurergilde · "+t["name"]+" erhält "+str(amount)+" Karten.")
         return
+    if a in ("bet","cheer"):
+        require(p and not p["out"],"Du bist kein Teil dieses Rennens.")
+        return race.bet(g,me,p,d["runner"]) if a=="bet" else race.cheer(g,me,d["score"])
     if a=="recall":
         require(p and not p["out"],"Du bist nicht Teil dieser Erinnerung.")
         return carousel.pick(g,me,d["card"])
@@ -1002,6 +1044,10 @@ def view(g,me,admin):
              known=g["players"][me].get("known",[]) if me else sorted({k for t in g["players"].values() for k in t.get("known",[])}))
     for i in v["trophies"]:
         expose(i)
+    if g["stage"]=="Rennen":
+        v["race"]=race.show(g,me)
+        for i in v["race"]["prize"]:
+            expose(i)
     if g["stage"]=="Karussell":
         v["carousel"]=carousel.show(g,me)
         for group in v["carousel"]["groups"]:
@@ -1018,7 +1064,7 @@ def view(g,me,admin):
         v["p"]={k:value for k,value in p.items() if k not in ["riddle","history","heard","runes"]}
         v.update(routes=routes(g,p["loc"]),riddle={k:p["riddle"][k] for k in ("q","options","master")} if p.get("riddle") and p["loc"]=="V" else None,
                  master=master_open(p),
-                 quests=[{k:x for k,x in q.items() if k not in ("fixed","need")} for q in quests(g,p,pool)],
+                 quests=[{k:x for k,x in q.items() if k not in ("fixed","need","cards")} for q in quests(g,p,pool)],
                  rumors=[dict(key=q["key"],title=q["title"],price_hints=q["price_hints"],price_coins=q["price_coins"],
                               ready=not missing(p,q)) for q in rumors(g,p)],
                  trades=[t for t in g["trades"] if me in t["pair"]],
@@ -1035,7 +1081,14 @@ def view(g,me,admin):
                 expose(i)
         lands=carousel.owned(g,p)
         v["landstock"]=dict(n=lands,low=lands<carousel.LOW[tier(g)],need=carousel.LOW[tier(g)])
+        v["ring"]=g["honors"].get("ring")
         if g["stage"]=="Reise":
+            v["guided"]=treasures.guided(g,p)
+            v["herald"]=treasures.herald(g,p,pool)
+            if p["loc"]=="R":
+                v["grenzo"]=race.talk(g)
+            if p["loc"]=="W":
+                v["range"]=treasures.shooting(g,p)
             v["alive"]=relics.alive(g,me,p)
             if relics.mangara(g,me,p,p["loc"]):
                 found=relics.tokens(g,p,p["loc"])
@@ -1051,7 +1104,8 @@ def view(g,me,admin):
                 v["market"]=market(g,inventory(g))
             v["bazaar"]=list(g.get("bazaar",[]))
             v["prices"]={i:stall_price(g["cards"][i]) for i in v["bazaar"]}
-            for i in v["bazaar"]:
+            v["cameos"]=treasures.cameos(pool)
+            for i in v["bazaar"]+v["cameos"]:
                 expose(i)
         if p["loc"]==g["npcs"]["haendler"]["loc"]:
             v["shop"]=[g.get("slots",{}).get(i,i) for i in g["shop"]]

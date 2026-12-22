@@ -60,7 +60,9 @@ def lesson(g,pool,want,known):
     """What the academy teaches: a counterspell, a spell that draws cards, or a book from its shelves. Never the same card twice."""
     normal={i:v for i,v in pool.items() if v["kind"]=="normal" and v["name"] not in known}
     spells=[i for i,v in normal.items() if "U" in v["color"] and {"Counterspell","Card Draw"}&set(v["tags"])]
-    books=[i for i,v in normal.items() if "Artefakt" in v["tags"] and BOOK.search(v["name"])]
+    # Cards of kind "book" are kept for this shelf, the tomes of the normal pool stand next to them.
+    books=[i for i,v in pool.items() if v["name"] not in known and (v["kind"]=="book"
+           or v["kind"]=="normal" and "Artefakt" in v["tags"] and BOOK.search(v["name"]))]
     return distinct(g["cards"],(books or spells) if want=="book" else (spells or books),1)
 
 def sequence(seq=""):
