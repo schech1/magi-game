@@ -121,6 +121,35 @@ def unlock(g,p,key):
     p["unlocked"].append(key)
     return "Der Nebel lichtet sich: „"+q["title"]+"“"
 
+# Black market in the bazaar: a targeted search, paid only with what you found on the way.
+MARKET_COINS=1
+MARKET_HINTS=1
+MARKET_SHOW=2
+
+def market(g,pool):
+    """Which colours still have a free card for each role: {role: "WUB..."}."""
+    found={}
+    for v in pool.values():
+        if v["kind"]!="normal":
+            continue
+        for r in v["tags"]:
+            if r in ROLES:
+                found.setdefault(r,set()).update(ch for ch in v["color"] if ch in COLORS)
+    return {r:"".join(c for c in COLORS if c in found.get(r,())) for r in ROLES if found.get(r)}
+
+def blackmarket(g,p,d,pool):
+    role,color=d.get("role"),d.get("color")
+    require(p["loc"]=="H","Den Schwarzmarkt findest du nur im Basar.")
+    require(p["coins"]>=MARKET_COINS and p["hints"]>=MARKET_HINTS,"Der Händler will Treasure und einen Hinweis sehen.")
+    require(role in ROLES and color in COLORS,"Unbekannte Suche.")
+    hits=[i for i,v in pool.items() if v["kind"]=="normal" and role in v["tags"] and color in v["color"]]
+    require(hits,"So etwas hat der Schwarzmarkt gerade nicht.")
+    p["coins"]-=MARKET_COINS
+    p["hints"]-=MARKET_HINTS
+    ids=random.sample(hits,min(MARKET_SHOW,len(hits)))
+    q=dict(key="schwarzmarkt",title="Schwarzmarkt",kind="market",cost=0,take=1,show=len(ids))
+    p["offer"]=dict(id=code(6),ids=ids,q=q,paid=True,take=1,expires=0,sub=False,bonus=0)
+
 def tier(g):
     return min(g["round"]-1,2)
 
@@ -193,7 +222,9 @@ def finish(g,p,chosen):
     gain(g,p,chosen)
     left=o["take"]-len(chosen)
     msg=""
-    if left and o["q"].get("kind")=="artifacts":
+    if o["q"].get("kind")=="market":
+        pass                # the black market gives nothing back for what you leave
+    elif left and o["q"].get("kind")=="artifacts":
         p["coins"]+=left    # artefacts left in Koilos are melted down into Treasure
     elif left and clue(p):  # elsewhere what you leave behind teaches you something: one clue per quest
         msg=reveal(g,p,p["loc"])   # a clue found on a quest can bring up a rumour right here
@@ -375,6 +406,8 @@ def special(g,me,p,d,pool):
         p["riddle"]=None
         news=reveal(g,p,dest)
         return "Die Wetterlicht setzt dich in "+g["places"][dest]+" ab."+(" · "+news if news else "")
+    elif action=="market":
+        return blackmarket(g,p,d,pool)
     elif action=="unlock":
         return unlock(g,p,d["key"])
     elif action=="scout":
@@ -705,6 +738,8 @@ def view(g,me,admin):
             for i in p["offer"]["ids"]:
                 expose(i)
         if p["loc"]=="H":
+            if p["coins"]>=MARKET_COINS and p["hints"]>=MARKET_HINTS:
+                v["market"]=market(g,inventory(g))
             v["bazaar"]=list(g.get("bazaar",[]))
             for i in v["bazaar"]:
                 expose(i)

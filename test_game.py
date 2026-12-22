@@ -429,4 +429,52 @@ class Rumors(unittest.TestCase):
         self.assertEqual(p["hints"],1)
         self.assertIn("hidden",p["rumors"])
 
+class Market(unittest.TestCase):
+    def setUp(self):
+        game.TRAVEL=game.WARP=0
+        random.seed(7)
+        self.g=g=new(binder=demo())
+        self.me=join(g,dict(name="A",loc="G"))
+        self.other=join(g,dict(name="B",loc="G"))
+        start(g)
+        self.p=g["players"][self.me]
+
+    def do(self,action,who=None,**data):
+        return act(self.g,who or self.me,False,dict(action=action,**data))
+
+    def test_hidden_without_payment_or_elsewhere(self):
+        self.assertNotIn("market",view(self.g,self.me,False))
+        self.do("move",dest="H")
+        self.assertIn("market",view(self.g,self.me,False))
+        self.p["coins"]=0
+        self.assertNotIn("market",view(self.g,self.me,False))
+        with self.assertRaises(ValueError):
+            self.do("market",role="Ramp",color="G")
+
+    def test_buy_reserves_and_gives_nothing_back(self):
+        g,p=self.g,self.p
+        self.do("move",dest="H")
+        coins,hints=p["coins"],p["hints"]
+        m=view(g,self.me,False)["market"]
+        role=next(r for r,c in m.items() if "G" in c)
+        self.do("market",role=role,color="G")
+        o=p["offer"]
+        self.assertEqual((p["coins"],p["hints"]),(coins-1,hints-1))
+        self.assertTrue(o["paid"] and o["take"]==1 and o["ids"])
+        self.assertTrue(all(role in g["cards"][i]["tags"] and "G" in g["cards"][i]["color"] for i in o["ids"]))
+        self.assertFalse(set(o["ids"])&set(view(g,self.other,False)["cards"]))
+        self.do("pick",id=o["id"],ids=[])
+        self.assertEqual((p["coins"],p["hints"]),(coins-1,hints-1))
+        self.assertIsNone(p["offer"])
+
+    def test_missing_colour_is_refused(self):
+        g=self.g
+        for c in g["cards"].values():
+            if "Ramp" in c["tags"] and "W" in c["color"]:
+                c["tags"]=[t for t in c["tags"] if t!="Ramp"]
+        self.do("move",dest="H")
+        self.assertNotIn("W",view(g,self.me,False)["market"].get("Ramp",""))
+        with self.assertRaises(ValueError):
+            self.do("market",role="Ramp",color="W")
+
 if __name__=="__main__":unittest.main()

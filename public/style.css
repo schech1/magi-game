@@ -2594,3 +2594,60 @@ button:disabled .orb {
   height: 1.2em;
   vertical-align: -0.25em;
 }
+
+/* ── Schwarzmarkt im Basar ───────────────────────────────────────── */
+.talk.market .portrait {
+  border-color: #8a6bbf;
+  background: radial-gradient(#3a2a55, #0c0816);
+}
+.talk.market small svg {
+  width: 1.1em;
+  height: 1.1em;
+  vertical-align: -0.2em;
+}
+.wishes {
+  display: grid;
+  gap: 6px;
+  margin-top: 10px;
+}
+.wishes .wish {
+  text-align: left;
+  font-style: italic;
+}
+.wishes .wish:disabled {
+  opacity: 0.35;
+}
+.pentagram {
+  position: relative;
+  width: min(240px, 70vw);
+  aspect-ratio: 1;
+  margin: 8px auto 4px;
+}
+.pentagram svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: #b48cff88;
+  stroke-width: 0.8;
+  filter: drop-shadow(0 0 3px #b48cff66);
+}
+.pentagram .mana {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 46px;
+  height: 46px;
+  min-width: 0;
+  padding: 0;
+  border-radius: 50%;
+  border: 2px solid var(--tone);
+  background: radial-gradient(circle at 35% 30%, #fff8, var(--tone) 45%, #0008);
+  color: #0c0816;
+  font-weight: bold;
+  box-shadow: 0 0 10px var(--tone);
+}
+.pentagram .mana:disabled {
+  filter: grayscale(1) brightness(0.45);
+  box-shadow: none;
+}

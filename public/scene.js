@@ -12,6 +12,7 @@ let encounter = 0,
   sealsOpen = false,
   scrapFor = "",
   scrapIds = new Set(),
+  marketRole = "",
   seen = {};
 const phone = matchMedia("(hover: none) and (pointer: coarse)").matches;
 const lore = {
@@ -332,7 +333,7 @@ function reward(o) {
   return `<div class="curtain glory ${fresh && motion() ? "fresh" : ""}"><section class="reward">
  <div class="rays" aria-hidden="true"></div>
  <small class="kicker">${e(o.q.title)}</small><h2>Belohnung!</h2>
- <p class="pickline">${all ? "" : `Wähle bis zu ${o.take === 1 ? "eine Karte" : o.take + " Karten"} · <b>${n} / ${o.take}</b><small>Jede ausgelassene Karte bringt 1 Treasure.</small>`}</p>
+ <p class="pickline">${all ? "" : `Wähle bis zu ${o.take === 1 ? "eine Karte" : o.take + " Karten"} · <b>${n} / ${o.take}</b>${leftNote(o)}`}</p>
  <div class="commands centered top">${primary(claimLabel(o.take - n), "pick", { id: o.id })}</div>
  <div class="hand">${landsOnly ? stack(o.ids[0].slice(0, 7), o.ids.length, 'style="--i:0" data-chosen') : o.ids
    .map((i, j) =>
@@ -344,8 +345,57 @@ function reward(o) {
  ${bonus ? `<div class="bonus"><small>Dazu</small>${stack(bonus, o.bonus, `style="--i:${o.ids.length}" data-chosen`)}</div>` : ""}
  </section></div>`;
 }
-function claimLabel(left) {
-  return left > 0 ? `Annehmen · +${left} Treasure` : "Belohnung annehmen";
+function claimLabel(left, o = g.p.offer) {
+  const kind = o?.q?.kind;
+  if (left <= 0 || kind === "market") return "Belohnung annehmen";
+  if (kind === "artifacts") return `Annehmen · +${left} Treasure`;
+  return g.p.hints < (g.cap || 6) ? "Annehmen · +1 Hinweis" : "Belohnung annehmen";
+}
+function leftNote(o) {
+  if (o.q.kind === "market") return "";
+  if (o.q.kind === "artifacts") return "<small>Jede ausgelassene Karte bringt 1 Treasure.</small>";
+  return "<small>Lässt du etwas liegen, bekommst du 1 Hinweis.</small>";
+}
+// What the black market dealer understands when you ask for a role.
+const wishes = {
+  "Günstige Kreatur": "Ein flinker Mitstreiter, der kaum etwas kostet",
+  Spotremoval: "Etwas, das einen einzelnen Feind verschwinden lässt",
+  "Card Draw": "Wissen aus verbotenen Büchern",
+  Massremoval: "Ein Ende für alle auf dem Schlachtfeld",
+  Ramp: "Mehr Mana, schneller als die anderen",
+  Counterspell: "Ein Wort, das fremde Zauber erstickt",
+  "Große Kreatur": "Ein Koloss, der das Feld beherrscht",
+  Elf: "Verbündete aus den tiefen Wäldern",
+  Farbfixing: "Ein Weg zu fremden Farben",
+  "Artefakt/Verzauberung entfernen": "Ein Mittel gegen Gerät und Bann",
+  Bounce: "Etwas, das Feinde dorthin zurückschickt, woher sie kamen",
+  Discard: "Ein Flüstern, das dem Gegner Gedanken raubt",
+  "Friedhof zurückholen": "Ein Ruf an die Gefallenen",
+  Lebensgewinn: "Heiltränke und Segen",
+};
+function blackMarket() {
+  const m = g.market || {};
+  const price = `1 ${sprite("gold")} 1 ${sprite("clue")}`;
+  const head = `<div class="talk market"><div class="portrait">${sprite("hero", "#8a6bbf")}</div><div><h3>Der Schwarzmarkt</h3><small>Was suchst du? · ${price}</small></div></div>`;
+  if (!marketRole || !m[marketRole])
+    return `${head}<div class="wishes">${Object.keys(wishes)
+      .map((r) => btn(wishes[r], "mrole", { role: r }, "wish", !m[r]))
+      .join("")}</div>`;
+  const ring = ["W", "U", "B", "R", "G"];
+  const at = (i) => {
+    const a = -Math.PI / 2 + (i * 2 * Math.PI) / 5;
+    return [50 + 40 * Math.cos(a), 50 + 40 * Math.sin(a)];
+  };
+  const star = [0, 2, 4, 1, 3, 0].map((i) => at(i).join(",")).join(" ");
+  const names = { W: "Weiß", U: "Blau", B: "Schwarz", R: "Rot", G: "Grün" };
+  return `${head}<p class="flavor">„${e(wishes[marketRole])}“ – in welcher Farbe?</p>
+ <div class="pentagram"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="40"/><polyline points="${star}"/></svg>${ring
+   .map((c, i) => {
+     const [x, y] = at(i);
+     return `<button class="mana" style="left:${x}%;top:${y}%;--tone:${hue[c]}" data-action="market" data-body="${e(JSON.stringify({ role: marketRole, color: c }))}" ${m[marketRole].includes(c) ? "" : "disabled"} aria-label="${names[c]}">${c}</button>`;
+   })
+   .join("")}</div>
+ <div class="commands">${btn("Zurück", "mrole", { role: "" })}</div>`;
 }
 function npcPage(key) {
   const info = npcInfo[key],
@@ -428,6 +478,7 @@ function travel() {
   for (const [n, at] of entries(g.npcs || {}))
     if (at === c && n !== "norin") events.push({ key: "npc", n });
   if (lore[c] && specials(c, p)) events.push({ key: "local" });
+  if (c === "H" && g.market) events.push({ key: "market" });
   if (c === "H") events.push({ key: "exchange" });
   if (p.ready) events.unshift({ key: "finish" });
   else if (!p.ap) events.push({ key: "finish" });
@@ -454,7 +505,8 @@ function travel() {
     story = `<div class="talk rumor"><div class="portrait">${sprite("clue")}<i class="mist"></i></div><div><h3>${e(r.title)}</h3><small>Ein Gerücht · noch im Nebel</small></div></div>
  <p class="flavor">${r.ready ? "Was du weißt, reicht, um der Spur zu folgen." : "Dir fehlt noch ein Stück, um der Spur zu folgen."}</p>
  <div class="commands">${rich("Dem Gerücht folgen · " + price, "unlock", { key: r.key }, "primary", !r.ready)}</div>`;
-  } else if (q.key === "local") story = `<div class="special">${specials(c, p)}</div>`;
+  } else if (q.key === "market") story = blackMarket();
+  else if (q.key === "local") story = `<div class="special">${specials(c, p)}</div>`;
   else if (q.key === "exchange") story = exchange();
   else if (q.key === "npc") story = npcPage(q.n);
   else if (q.key === "empty")
@@ -832,6 +884,11 @@ function uiAction(a, d) {
     render();
     return true;
   }
+  if (a === "mrole") {
+    marketRole = d.role;
+    render();
+    return true;
+  }
   if (a === "cycle") {
     encounter += d.step;
     render();
@@ -870,6 +927,7 @@ function afterUpdate(action, v) {
     scrapIds = new Set();
   }
   if (action === "trade" || action === "accept") sealsOpen = false;
+  if (action === "market" || action === "move" || action === "board") marketRole = "";
   if (action === "take" && v.p?.offer?.paid) chime("reveal");
   if (action === "ready") {
     menuOpen = false;
