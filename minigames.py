@@ -2,14 +2,17 @@
 import random
 import re
 import game
-from world import COLORS, require, inventory, distinct, code
+from world import COLORS, require, inventory, distinct, in_tier
 
 # ── The cauldron: two cards of different colours go in, one card of both colours comes out.
-def ingredients(g,p):
+def offered(g,p):
+    """Everything a planeswalker may hold out to Agatha. She turns some of it down with a remark."""
     taken=game.busy(g)
-    return [i for i in p["cards"] if i not in taken and len(g["cards"][i]["color"])==1
-            and g["cards"][i]["kind"] in ("normal","guild") and not game.special_card(g["cards"][i])
-            and "Land" not in g["cards"][i]["tags"]]
+    return [i for i in p["cards"] if i not in taken and g["cards"][i]["kind"] in ("normal","guild")
+            and not game.special_card(g["cards"][i]) and "Land" not in g["cards"][i]["tags"]]
+
+def ingredients(g,p):
+    return [i for i in offered(g,p) if len(g["cards"][i]["color"])==1 and "Artefakt" not in g["cards"][i]["tags"]]
 
 def pair(a,b):
     return "".join(c for c in COLORS if c in a+b)
@@ -25,7 +28,7 @@ def brewable(g,p,pool):
     return "brew" not in p["flags"] and len(own)>1 and any(set(r)<=own for r in recipes(pool))
 
 def cauldron(g,p,pool):
-    return dict(used="brew" in p["flags"],cards=ingredients(g,p),recipes=recipes(pool))
+    return dict(used="brew" in p["flags"],cards=offered(g,p),recipes=recipes(pool))
 
 def brew(g,p,ids,pool):
     require(p["loc"]=="B","Agathas Kessel steht in Urborg.")
@@ -34,15 +37,17 @@ def brew(g,p,ids,pool):
     a,b=(g["cards"][i]["color"] for i in ids)
     require(a!=b,"Die beiden Karten müssen verschiedene Farben haben.")
     hits=[i for i,v in pool.items() if v["kind"]=="normal" and pair(v["color"],"")==pair(a,b)]
-    require(hits,"Für diese Mischung fehlt Agatha gerade das Rezept.")
-    out=distinct(g["cards"],hits,2)
-    if len({g["cards"][i]["name"] for i in out})==1:
-        out=out[:1]
+    require(hits,"Diesen Trank hat Agatha schon zu oft gebraut. Versuche es mit anderen Zutaten.")
+    # Two rarer cards make a rarer one, everything else a common. If that tier is used up, the other one steps in.
+    fine=all(in_tier(g["cards"][i],"uncommon") for i in ids)
+    same=[i for i in hits if in_tier(g["cards"][i],"uncommon")==fine]
+    out=distinct(g["cards"],same or hits,1)
     for i in ids:
         game.discard(g,p,i)
     p["flags"].append("brew")
-    q=dict(key="kessel",title="Agathas Seelenkessel",kind="brew",cost=0,take=1,show=len(out))
-    p["offer"]=dict(id=code(6),ids=out,q=q,take=1,sub=False,bonus=0)
+    game.gain(g,p,out)
+    if not same:
+        return "Agatha: Die edlen Seelen sind mir ausgegangen. Dieser Sud fällt bescheidener aus." if fine else "Agatha: Welch glücklicher Sud! Er ist edler als seine Zutaten."
 
 # ── The runes: repeat what the stones show. Every round adds one, a mistake ends the game.
 FIRST,LAST=3,8
@@ -79,11 +84,8 @@ def runes(g,me,p,guess,pool):
         r["over"]=True
         return "Die Runen erlöschen."
     msg="Richtig!"
-    if n==4:
-        msg="Vier Runen · "+("+1 Hinweis" if game.clue(p) else "dein Notizbuch ist voll")
-    if n==6:
-        p["coins"]+=1
-        msg="Sechs Runen · +1 Treasure"
+    if n in (4,6):
+        msg=("Vier" if n==4 else "Sechs")+" Runen · "+("+1 Hinweis" if game.clue(p) else "dein Notizbuch ist voll")
     if n==LAST:
         r["over"]=True
         game.feat(g,me,"Die Runen der Akademie",p["loc"])

@@ -508,7 +508,7 @@ def gain(g,p,ids):
 def finish(g,p,chosen):
     o=p["offer"]
     require(o and len(chosen)<=o["take"] and len(set(chosen))==len(chosen)
-            and (o["q"].get("kind") not in ("relic","brew") or chosen)
+            and (o["q"].get("kind") !="relic" or chosen)
             and all(i in o["ids"] for i in chosen),"Bitte höchstens die angezeigte Anzahl wählen.")
     gain(g,p,chosen)
     left=o["take"]-len(chosen)

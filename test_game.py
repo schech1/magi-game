@@ -1070,24 +1070,36 @@ class Minigames(unittest.TestCase):
         p["loc"]="B"
         v=view(g,self.ids[0],False)["cauldron"]
         self.assertEqual((set(v["cards"]),v["recipes"],v["used"]),({w,w2,u,r},["BR","WU"],False))
-        for bad in ([w,w2],[w],[w,w],[w,r],[w,u,r],"WU",None):
+        tome=next(i for i,c in inventory(g).items() if c["name"].startswith("Tome"))
+        game.gain(g,p,[tome])
+        self.assertIn(tome,view(g,self.ids[0],False)["cauldron"]["cards"])      # she looks at it and declines
+        for bad in ([w,w2],[w],[w,w],[w,r],[w,tome],[w,u,r],"WU",None):
             with self.assertRaises(ValueError):
                 self.do("brew",cards=bad)
-        self.assertEqual(len(p["cards"]),4)
+        self.assertEqual(len(p["cards"]),5)
         ap=p["ap"]
         self.do("brew",cards=[u,w])
-        o=p["offer"]
-        self.assertEqual(len({g["cards"][i]["name"] for i in o["ids"]}),2)
-        self.assertTrue(all(g["cards"][i]["color"]=="WU" for i in o["ids"]))
-        self.assertEqual((p["cards"],p["ap"]),([w2,r],ap))
+        self.assertIsNone(p["offer"])               # one card, no choice
+        self.assertEqual((p["cards"][:-1],p["ap"]),([w2,r,tome],ap))
+        self.assertEqual(g["cards"][p["cards"][-1]]["color"],"WU")
         self.assertIn(w,inventory(g))
-        with self.assertRaises(ValueError):
-            self.do("pick",id=o["id"],ids=[])       # the ingredients are gone, so something is taken out
-        self.do("pick",id=o["id"],ids=o["ids"][:1])
-        self.assertIn(o["ids"][0],p["cards"])
         self.assertNotIn("B",view(g,self.ids[0],False)["alive"])
         with self.assertRaises(ValueError):
             self.do("brew",cards=[w2,self.card("U")])
+
+    def test_rarity_of_the_brew(self):
+        g,p=self.g,self.p
+        p["loc"]="B"
+        gold=[c for c in g["cards"].values() if c["color"]=="WU"]
+        for a,b,left,expected in (("common","common",("common","rare"),"common"),("uncommon","rare",("common","rare"),"rare"),
+                                  ("common","rare",("common","rare"),"common"),("rare","rare",("common",),"common"),("common","common",("rare",),"rare")):
+            p.update(cards=[],flags=[])
+            for n,c in enumerate(gold):
+                c["rarity"]=left[n%len(left)]
+            w,u=self.card("W"),self.card("U")
+            g["cards"][w]["rarity"],g["cards"][u]["rarity"]=a,b
+            self.do("brew",cards=[w,u])
+            self.assertEqual(g["cards"][p["cards"][-1]]["rarity"],expected)
 
     def test_special_cards_stay_out_of_the_cauldron(self):
         w=self.card("W")
@@ -1107,7 +1119,7 @@ class Minigames(unittest.TestCase):
             self.assertNotIn("runes",v["p"])        # the rest of the sequence stays secret
             self.assertFalse(any(a==b for a,b in zip(v["circle"]["seq"],v["circle"]["seq"][1:])))
             self.do("runes",guess=v["circle"]["seq"])
-            self.assertEqual((p["hints"],p["coins"]),(int(n>=4),int(n>=6)))
+            self.assertEqual((p["hints"],p["coins"]),(int(n>=4)+int(n>=6),0))
         cards=[g["cards"][i] for i in p["offer"]["ids"]]
         self.assertEqual(len(cards),2)
         self.assertTrue("U" in cards[0]["color"] and {"Counterspell","Card Draw"}&set(cards[0]["tags"]))

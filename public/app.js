@@ -708,6 +708,8 @@ document.addEventListener("click", async (ev) => {
   }
   if (paying || uiAction(a, d)) return;
   if (a === "brew") {
+    const why = refusal(ingredients);
+    if (why) return decline(why);
     paying = true;
     try {
       await stew();

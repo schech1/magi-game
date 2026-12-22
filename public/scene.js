@@ -24,6 +24,7 @@ let encounter = 0,
   tribute = {},
   wish = { key: "", lands: {} },
   ingredients = [],
+  retort = "",
   rune = { guess: "", busy: false, shown: 0 },
   asking = null,
   paying = false,
@@ -410,12 +411,12 @@ function reward(o) {
 }
 function claimLabel(left, o = g.p.offer) {
   const kind = o?.q?.kind;
-  if (left <= 0 || ["market", "guild", "sphinx", "relic", "brew"].includes(kind)) return "Belohnung annehmen";
+  if (left <= 0 || ["market", "guild", "sphinx", "relic"].includes(kind)) return "Belohnung annehmen";
   if (kind === "artifacts") return `Annehmen · +${left} Treasure`;
   return g.p.hints < (g.cap || 6) ? "Annehmen · +1 Hinweis" : "Belohnung annehmen";
 }
 function leftNote(o) {
-  if (["market", "guild", "sphinx", "relic", "brew"].includes(o.q.kind)) return "";
+  if (["market", "guild", "sphinx", "relic"].includes(o.q.kind)) return "";
   if (o.q.kind === "artifacts") return "<small>Jede ausgelassene Karte bringt 1 Treasure.</small>";
   return "<small>Lässt du etwas liegen, bekommst du 1 Hinweis.</small>";
 }
@@ -601,20 +602,20 @@ document.addEventListener("focusout", (ev) => ev.target.dataset?.wish && balance
 // ── Agatha's cauldron ───────────────────────────────────────────
 const mixed = (a, b) => ["W", "U", "B", "R", "G"].filter((c) => (a + b).includes(c)).join("");
 function cauldronPage() {
-  const { used, cards, recipes } = g.cauldron;
+  const { used, cards } = g.cauldron;
   ingredients = ingredients.filter((i) => cards.includes(i));
-  const tint = ingredients.map((i) => hue[g.cards[i].color]),
-    first = ingredients.length === 1 ? g.cards[ingredients[0]].color : "";
-  const fits = (c) => recipes.some((r) => r.includes(c)) && (!first || recipes.includes(mixed(first, c)));
-  const able = new Set(cards.map((i) => g.cards[i].color)).size > 1;
+  const tint = ingredients.map((i) => hue[g.cards[i].color[0]] || "#8a93a8"),
+    able = cards.length > 1;
   const line = used
     ? "Geduld. Ein guter Sud will ruhen. Komm auf der nächsten Reise wieder zu mir."
-    : able
+    : retort
+      ? retort
+      : able
       ? "Komm ruhig näher. Zwei Farben gibst du mir, und eine Seele mit beiden steigt heraus."
       : "Mit leeren Händen? Bring mir zwei Karten verschiedener Farben, dann zeige ich dir etwas.";
   const row = (i) => {
     const on = ingredients.includes(i),
-      off = !on && (ingredients.length > 1 || !fits(g.cards[i].color));
+      off = !on && ingredients.length > 1;
     return `<button class="choose ingredient ${on ? "on" : ""}" data-action="ingredient" data-body="${e(JSON.stringify({ card: i }))}" aria-pressed="${on}" ${off ? "disabled" : ""}>${mini(i)}</button>`;
   };
   return `<div class="kettle ${tint.length ? "tinted" : ""}" style="--a:${tint[0] || "transparent"};--b:${tint[1] || tint[0] || "transparent"}"><img class="guff" src="/agatha.webp" width="768" height="512" alt="Agatha mit Hexenhut und langem rotem Haar rührt in ihrem eisernen Seelenkessel"><i class="brew"></i>${[0, 1, 2, 3].map((n) => `<i class="bubble" style="--n:${n}"></i>`).join("")}</div>
@@ -623,10 +624,41 @@ function cauldronPage() {
  ${
    used || !able
      ? ""
-     : `<p class="deal">Du gibst: zwei einfarbige Karten verschiedener Farben<br>Du bekommst: <b>eine Karte in beiden Farben</b>, zwei stehen zur Wahl</p>
+     : `<p class="deal">Du gibst: zwei einfarbige Karten verschiedener Farben<br>Du bekommst: <b>eine Karte in beiden Farben</b>. Zwei seltenere Zutaten ergeben eine seltenere Karte.</p>
  <p class="pickline">Zutaten · <b>${ingredients.length} / 2</b></p><div class="hand small sacrifices">${cards.map(row).join("")}</div>
  <div class="commands">${primary("In den Kessel werfen", "brew", {}, ingredients.length !== 2)}</div>`
  }`;
+}
+// Agatha has standards: what she will not brew, she hands back with a remark.
+const retorts = {
+  artifact: [
+    "Blech und Zahnräder? Ich braue Seelen, ich betreibe keine Schmiede.",
+    "Ein Artefakt. Wie rührend. Mein Kessel ist aus Eisen, er muss nicht auch noch welches essen.",
+  ],
+  empty: ["Diese Karte hat keine Farbe, und ohne Farbe hat sie mir auch nichts zu erzählen."],
+  gold: ["Diese Karte trägt bereits mehr als eine Seele. Ich vollende Werke, ich wiederhole sie nicht."],
+  same: [
+    "Welch langweiliges Rezept. Das ist unter meiner Würde.",
+    "Zweimal dieselbe Farbe? Das ist kein Zaubertrank, das ist eine Suppe.",
+  ],
+  used: ["Diesen Zaubertrank habe ich schon zu oft gebraut. Überrasche mich mit anderen Zutaten."],
+};
+function refusal([a, b]) {
+  const cards = [g.cards[a], g.cards[b]];
+  if (cards.some((c) => c.tags.includes("Artefakt"))) return "artifact";
+  if (cards.some((c) => !c.color)) return "empty";
+  if (cards.some((c) => c.color.length > 1)) return "gold";
+  if (cards[0].color === cards[1].color) return "same";
+  return g.cauldron.recipes.includes(mixed(cards[0].color, cards[1].color)) ? "" : "used";
+}
+function decline(why) {
+  retort = retorts[why][Math.floor(Math.random() * retorts[why].length)];
+  ingredients = [];
+  chime("fail");
+  render();
+  const sheet = $("location");
+  if (sheet) sheet.scrollTop = 0;
+  if (motion()) document.querySelector(".kettle")?.animate([{ translate: "0" }, { translate: "-6px" }, { translate: "5px" }, { translate: "-3px" }, { translate: "0" }], { duration: 320 });
 }
 // Both cards tumble into the brew, it takes their colours and boils over.
 async function stew() {
@@ -695,7 +727,7 @@ function runePage() {
         ? "Sieh hin und hör zu …"
         : "Jetzt du. Berühre die Steine in derselben Reihenfolge."
       : "Fünf Steine, fünf Stimmen. Sie singen dir etwas vor, und du antwortest.";
-  const steps = [4, 6, 8].map((k) => `<li class="${n > k || (over && n === last) ? "won" : ""}"><b>${k}</b>${{ 4: `1 ${sprite("clue")}`, 6: `1 ${sprite("gold")}`, 8: "Zauber oder Buch" }[k]}</li>`).join("");
+  const steps = [4, 6, 8].map((k) => `<li class="${n > k || (over && n === last) ? "won" : ""}"><b>${k}</b>${{ 4: `1 ${sprite("clue")}`, 6: `+1 ${sprite("clue")}`, 8: "Zauber oder Buch" }[k]}</li>`).join("");
   const stones = ["W", "U", "B", "R", "G"]
     .map((c, i) => {
       const a = -Math.PI / 2 + (i * 2 * Math.PI) / 5;
@@ -1478,6 +1510,7 @@ function uiAction(a, d) {
   chime(a);
   if (a === "ingredient") {
     ingredients = ingredients.includes(d.card) ? ingredients.filter((i) => i !== d.card) : [...ingredients, d.card].slice(0, 2);
+    retort = "";
     render();
     return true;
   }
@@ -1596,6 +1629,8 @@ function afterUpdate(action, v) {
   if (action === "move" || action === "board") {
     beforeMove = lastStep;
     encounter = 0;
+    ingredients = [];
+    retort = "";
     scrapFor = "";
   }
   if (action === "scrap") {
