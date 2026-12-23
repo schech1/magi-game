@@ -15,8 +15,10 @@ def diamond(g,c):
     return next((i for i,v in inventory(g).items() if v["name"]==card["name"]),"")
 
 def hand_over(p,i,title,line=""):
-    q=dict(key="relikt",title=title,line=line,kind="relic",cost=0,take=1,show=1)
-    p["offer"]=dict(id=game.code(6),ids=[i],q=q,take=1,sub=False,bonus=0)
+    """One card or a list of them, always taken as a whole."""
+    ids=i if isinstance(i,list) else [i]
+    q=dict(key="relikt",title=title,line=line,kind="relic",cost=0,take=len(ids),show=len(ids))
+    p["offer"]=dict(id=game.code(6),ids=ids,q=q,take=len(ids),sub=False,bonus=0)
 
 # Mangara of Corondor comes to a region once somebody has served it in every way.
 def services(g,c):
@@ -145,6 +147,9 @@ def alive(g,me,p):
         found.add(lamp.suspect(g,p))
     if any(rites.following(g,p,t)>=rites.GOAL and "kin"+t not in g["honors"] and treasures.free(g,x) for t,x in rites.KIN.items()):
         found.add("S")
+    d=lamp.dusty(g,p,inventory(g))
+    if d and not d["left"] and not d["wiped"]:
+        found.add("R")
     if rivals:
         found.add("A")
     if stock:

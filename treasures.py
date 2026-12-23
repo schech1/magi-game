@@ -43,18 +43,40 @@ def deal(g,p):
         won(g,p,"post",i,"Der Handelsposten",
             "Drei Geschäfte, dreimal gewonnen. Du hast ein vortreffliches Händchen fürs Geschäft, und ich sage das nicht zu jedem, der noch Geld hat.")
 
-CAMEOS=("Tigereye Cameo","Seashell Cameo","Drake-Skull Cameo","Bloodstone Cameo","Troll-Horn Cameo")
-CAMEO_COINS=2
+CAMEOS=("Tigereye Cameo","Seashell Cameo","Drake-Skull Cameo","Bloodstone Cameo","Troll-Horn Cameo","Pristine Talisman")
+RING="Aladdin's Ring"          # several copies, one for each planeswalker
+BOTTLE=("Bottle of Suleiman","Drifting Djinn")     # the djinn is inside
+CAMEO_COINS,BOTTLE_COINS=2,3
 def cameos(pool):
-    """Ali's jewellery stand: five brooches, each of them once, for the whole campaign."""
+    """Ali's jewellery stand: five brooches and a talisman, each of them once, for the whole campaign."""
     return [i for i in find(pool,CAMEOS) if i]
 
+def aladdin(p,pool):
+    """One of Aladdin's rings, for whoever has not bought one yet."""
+    return [] if "ring" in p["done"] else [i for i in find(pool,[RING]) if i]
+
+def bottle(pool):
+    """The bottle with the djinn in it. Ali sells them together or not at all."""
+    ids=find(pool,BOTTLE)
+    return ids if all(ids) else []
+
+def buy_bottle(g,p,pool):
+    ids=bottle(pool)
+    require(p["loc"]=="H" and ids,"Die Flasche ist schon verkauft.")
+    require(p["coins"]>=BOTTLE_COINS,"Nicht genug Treasure.")
+    p["coins"]-=BOTTLE_COINS
+    game.log(g,p["name"]+" kauft Suleimans Flasche.")
+    relics.hand_over(p,ids,"Suleimans Flasche","Kaum ist der Korken gezogen, gleitet ein Dschinn heraus. Er schaut sich um, seufzt und bleibt.")
+    deal(g,p)
+
 def buy_cameo(g,p,i,pool):
-    require(p["loc"]=="H" and i in cameos(pool),"Diese Brosche ist schon verkauft.")
+    require(p["loc"]=="H" and i in cameos(pool)+aladdin(p,pool),"Dieses Stück ist schon verkauft.")
     require(p["coins"]>=CAMEO_COINS,"Nicht genug Treasure.")
     p["coins"]-=CAMEO_COINS
+    if g["cards"][i]["name"]==RING:
+        p["done"].append("ring")
     game.gain(g,p,[i])
-    game.log(g,p["name"]+" kauft eine Brosche.")
+    game.log(g,p["name"]+" kauft Schmuck bei Ali.")
     deal(g,p)
 
 # ── The Brass Herald looks for the first planeswalker with a real tribe.

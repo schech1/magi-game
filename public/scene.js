@@ -405,6 +405,7 @@ const tales = {
   archiv: ["Vieles gerät hier in Vergessenheit. Zum Glück in alphabetischer Reihenfolge."],
   licht: ["Fällt das Licht durch dieses Prisma, weiß kein Land mehr, welche Farbe es einmal hatte."],
   brunnen: ["Nur wer Leben zu schenken weiß, hört den Brunnen flüstern."],
+  lampe: ["", "Der Staub fliegt, der Rauch steigt, ein Dschinn verschränkt die Arme. Drei Wünsche? Nein. Aber er kommt mit."],
   kookus: ["", "Der Dschinn fährt aus der Lampe, und die Hüter werfen sich zu Boden. Vor dir, nicht vor ihm. Ab heute ziehen alle fünf mit dir."],
   kampf: ["Die Tore gehen auf. Was herauskommt und noch steht, darfst du mitnehmen."],
   sippe: ["", "Yavimaya trägt deinen Ruf durch jede Wurzel. Einige kommen angerannt."],
@@ -555,7 +556,15 @@ const aliLines = {
   broke: "Kein Treasure? Dann bewundere die Auslage. Aber mit den Händen auf dem Rücken.",
   empty: "Ausverkauft! Wer gestern gezögert hat, weint heute. Neue Ware kommt mit der nächsten Reise.",
 };
-// Five brooches lie in velvet next to it, each of them once in the whole adventure.
+// Suleiman's bottle: Ali only hints at who lives in it.
+function flask(p) {
+  const i = g.bottle?.[0];
+  return i
+    ? `<p class="flavor">„Suleimans Flasche. Nicht schütteln, da wohnt jemand. Er treibt gern davon, wenn man ihn vernachlässigt. Der Stoische Champion wäre ganz vernarrt in ihn, falls er so etwas je zugeben würde.“</p>
+ <div class="stall velvet"><div class="counter"><div class="ware">${mini(i)}<button type="button" class="tag" data-action="bottle" data-body="{}" aria-label="Suleimans Flasche für 3 Treasure kaufen" ${p.coins < 3 ? "disabled" : ""}>${sprite("gold").repeat(3)}</button></div></div></div>`
+    : "";
+}
+// Brooches, a talisman and Aladdin's ring lie in velvet next to it, each piece once per customer or once at all.
 function jewels(p) {
   const left = g.cameos || [];
   return left.length
@@ -581,7 +590,7 @@ function stall() {
          })
          .join("")}</div></div>`
      : ""
- }${jewels(p)}`;
+ }${jewels(p)}${flask(p)}`;
 }
 // Mangara of Corondor, the diplomat, rewards those who served a region in every way.
 const gems = { W: "Schneediamant", U: "Himmelsdiamant", B: "Nachtdiamant", R: "Purpurdiamant", G: "Moosdiamant" };
@@ -872,6 +881,20 @@ function keepersPage() {
    : thief ? `<p class="deal">Finde, wen sie meinen, und frag nach der Lampe.</p>`
    : `<div class="commands">${primary("Wer war es?", "listen")}</div>`}`;
 }
+// Kookus is gone, his lamp stayed. It is dusty, and it is not empty.
+function polishPage() {
+  const { cost, left, wiped } = g.polish;
+  const [small, line, deal, buttons] = wiped
+    ? ["Du hast sie geputzt", "Du reibst und reibst. Sie glänzt längst, und niemand beschwert sich darüber. Wirklich niemand.", "Hier wohnt kein Dschinn mehr. Aber sauber ist es.", ""]
+    : !left
+      ? ["Einmal pro Planeswalker, ohne Funken", "An der Tülle hängt ein Zettel: Unbekannt verzogen. Bitte keine Wünsche einwerfen.", "Mitnehmen oder noch einmal putzen? Beides geht nicht.", primary("Die Lampe mitnehmen", "touch", { take: true }) + btn("Lieber putzen", "touch", { take: false })]
+      : [`${left === 1 ? "Ein Dschinn wohnt" : left + " Dschinns wohnen"} noch darin · einmal pro Planeswalker`, "Kookus ist ausgezogen? Endlich. Er hat geschnarcht. Putz die Lampe, sie ist eine Zumutung. Dann reden wir über meine Dienste.", "Du bekommst: <b>einen Mahamoti-Dschinn</b>",
+          rich("Die Lampe putzen " + orbs(cost), "take", { key: "lampe" }, "primary", g.p.ap < cost) + (g.p.ap < cost ? `<small class="lacking">Dafür reichen deine Funken nicht.</small>` : "")];
+  return `<img class="guff" src="/${left ? "lamp" : "lamp-empty"}.webp" width="768" height="512" alt="${left ? "Eine goldene Lampe steht auf einem Kissen, blauer Rauch steigt auf und formt einen Dschinn mit verschränkten Armen" : "Eine goldene Lampe steht still auf einem Kissen in einer dunklen Höhle"}">
+ <h3>Die verlassene Lampe</h3><small>${small}</small>
+ <p class="flavor">„${line}“</p>
+ <p class="deal">${deal}</p>${buttons ? `<div class="commands">${buttons}</div>` : ""}`;
+}
 function thiefPage() {
   const [name, , line] = thieves[g.thief];
   return `<img class="guff" src="/${g.thief}.webp" width="768" height="512" alt="${name}">
@@ -1069,6 +1092,7 @@ function bill(a, d) {
   if (a === "altar") return { title: "Der Altar von Urborg", verb: "Opfern", ap: g.altar?.cost, card: d.cards[0] };
   if (a === "champion") return { title: "Lehrstunde beim Champion", verb: "Tauschen", ap: g.champion?.cost, card: d.card };
   if (a === "cameo") return { title: name(d.card), verb: "Kaufen", coins: 2, card: d.card };
+  if (a === "bottle") return { title: "Suleimans Flasche", verb: "Kaufen", coins: 3, card: g.bottle?.[0] };
   if (a === "bazaar") return { title: name(d.card), verb: "Kaufen", coins: g.prices?.[d.card] || 1, card: d.card };
   if (a === "buy") return { title: name(d.card), verb: "Kaufen", coins: 2, card: d.card };
   if (a === "inspect") return { title: "Verdeckte Karte ansehen", verb: "Aufdecken", hints: 1, card: d.card };
@@ -1353,7 +1377,7 @@ function travel() {
  ${toll}
  <div class="commands">${ok ? primary("Reisen · 10 s", "move", { dest: k }) : ""}${rich("Weltenwandeln " + (guided ? sprite("compass") : orbs(1)), "move", { dest: k, warp: true }, ok ? "" : "primary", !p.ap && !guided)}${btn("Zurück", "dest", { k: c })}</div>`);
   }
-  const events = g.quests.filter((q) => !(g.grenzo && q.key === "grenzo") && !(g.keepers && q.key === "kookus")).map((q) => ({ key: "quest", q }));
+  const events = g.quests.filter((q) => !(g.grenzo && q.key === "grenzo") && !(g.keepers && q.key === "kookus") && !(g.polish && q.key === "lampe")).map((q) => ({ key: "quest", q }));
   if (g.dig) events.push({ key: "dig" });
   if (g.cauldron) events.push({ key: "cauldron" });
   if (g.altar) events.push({ key: "altar" });
@@ -1362,6 +1386,7 @@ function travel() {
   if (g.range) events.push({ key: "range" });
   if (g.mangara) events.unshift({ key: "mangara" });
   if (g.keepers) events.unshift({ key: "keepers" });
+  if (g.polish) events.unshift({ key: "polish" });
   if (g.grenzo) events.unshift({ key: "grenzo" });
   if (g.kin) events.unshift({ key: "kin" });
   if (g.champion) events.unshift({ key: "champion" });
@@ -1410,6 +1435,7 @@ function travel() {
   else if (q.key === "grenzo") story = grenzoPage();
   else if (q.key === "champion") story = championPage();
   else if (q.key === "keepers") story = keepersPage();
+  else if (q.key === "polish") story = polishPage();
   else if (q.key === "thief") story = thiefPage();
   else if (q.key === "cliffs") story = cliffsPage();
   else if (q.key === "kin") story = kinPage();
@@ -1436,7 +1462,7 @@ function travel() {
  <div class="commands">${rich("Annehmen " + orbs(t.cost), "take", { key: t.key }, "primary", p.ap < t.cost)}${p.ap < t.cost ? `<small class="lacking">${p.ap ? "Dafür reichen deine Funken nicht." : "Du hast keine Funken mehr."}</small>` : ""}</div>`;
   }
   return frame(
-    `<div class="dialogtop">${label}${page}</div>${["guff", "stall", "mangara", "dig", "cauldron", "runes", "range", "herald", "grenzo", "champion", "keepers", "thief", "kin", "altar"].includes(q.key) ? "" : vista(c)}${company(c)}${story}`,
+    `<div class="dialogtop">${label}${page}</div>${["guff", "stall", "mangara", "dig", "cauldron", "runes", "range", "herald", "grenzo", "champion", "keepers", "polish", "thief", "kin", "altar"].includes(q.key) ? "" : vista(c)}${company(c)}${story}`,
     q.key === "npc"
       ? "npc-" + q.n
       : q.key === "rumor"

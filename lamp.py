@@ -1,9 +1,10 @@
-"""The stolen lamp of Kookus. Four goblins in Shiv describe the thief, whoever listened can ask that figure for it."""
+"""The stolen lamp of Kookus. Four goblins in Shiv describe the thief, whoever listened can ask that figure for it.
+Once Kookus is out, everybody can polish the lamp once: more djinns live inside."""
 import random
 import game
 import relics
 import treasures
-from world import LAMP, require
+from world import DJINN, LAMP, require
 
 THIEVES={"agatha":"B","torsten":"W","ali":"H","guff":"H","champion":"A","tocasia":"D"}     # figure: where it can be found
 
@@ -24,6 +25,28 @@ def keepers(g,p,pool):
 def listen(g,p,pool):
     require(keepers(g,p,pool),"Hier sucht niemand eine Lampe.")
     p["briefed"]=True
+
+def dusty(g,p,pool):
+    """The lamp Kookus left behind in Shiv. Everybody may touch it once, whoever summoned Kookus already has.
+    Polishing brings a djinn. Without djinns the lamp can be taken along or polished for nothing."""
+    q=next((q for q in g["quests"] if q["key"]=="lampe"),None)
+    if not q or "kookus" not in g["taken"]:
+        return None
+    left=sum(c["name"]==DJINN and c["kind"]=="quest" for c in pool.values())
+    wiped="lampe" in p["flags"]
+    if ("lampe" in p["done"] and not wiped) or not (left or treasures.free(g,LAMP)):
+        return None
+    return dict(cost=q["cost"] if left else 0,left=left,wiped=wiped)
+
+def touch(g,p,pool,take):
+    d=dusty(g,p,pool)
+    require(p["loc"]=="R" and d and not d["left"] and not d["wiped"],"Die Lampe ist gerade nichts für dich.")
+    p["done"].append("lampe")
+    if not take:
+        p["flags"].append("lampe")      # the page keeps the answer until the journey ends
+        return
+    relics.hand_over(p,treasures.free(g,LAMP),"Die leere Lampe","Niemand mehr zu Hause. Dafür ist sie jetzt sehr leise und passt in jede Tasche.")
+    game.log(g,p["name"]+" nimmt die leere Lampe mit.")
 
 def suspect(g,p):
     """The place where this planeswalker can ask for the lamp right now, or nothing."""

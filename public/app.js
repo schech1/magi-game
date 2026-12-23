@@ -571,6 +571,7 @@ const conditions = {
   role: "Mindestens N Karten einer Rolle",
   compass: "Hat noch keinen Sternkompass selbst gefunden",
   hunt: "Besitzt Wälder, Gebirge und drei Bestien",
+  polish: "Kookus hat seine Lampe verlassen",
 };
 const limits = {
   repeat: "Wiederholbar",

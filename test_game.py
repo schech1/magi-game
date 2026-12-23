@@ -562,7 +562,7 @@ class Treasures(unittest.TestCase):
                 self.assertTrue(all(treasures.find(inventory(self.g),q["cards"])),q["title"])
             if q["kind"]=="choice" and q["key"]!="spiegelland":     # those lands are still to be bought
                 self.assertTrue(all(treasures.find(inventory(self.g),q["cards"])))
-        self.assertEqual(len(treasures.cameos(inventory(self.g))),5)
+        self.assertEqual(len(treasures.cameos(inventory(self.g))),6)
 
     def test_bundles(self):
         self.p["loc"]=self.q["loc"]="V"
@@ -620,12 +620,78 @@ class Treasures(unittest.TestCase):
         self.assertEqual(self.names(self.p),["Keeper of Kookus"]*4+["Kookus"])
         self.assertNotIn("kookus",self.keys(self.q))
         self.assertIsNone(view(self.g,self.ids[0],False)["keepers"])
+        self.assertNotIn("lampe",self.keys(self.p))         # one djinn is enough
+        self.assertIsNone(view(self.g,self.ids[0],False)["polish"])
+        self.q["loc"]="R"
+        self.assertIn("lampe",self.keys(self.q))
 
     def test_the_binder_stays_untouched(self):
-        self.assertFalse(any(c["name"]=="Aladdin's Lamp" for c in self.pool.values()))
-        binder=dict(self.pool)
-        new(binder=binder)
-        self.assertEqual(len(binder),len(self.pool))
+        lamps=lambda cards:sum(c["name"]=="Aladdin's Lamp" for c in cards.values())
+        self.assertEqual((lamps(self.pool),lamps(new(binder=self.pool)["cards"])),(1,1))
+        binder={i:c for i,c in self.pool.items() if c["name"]!="Aladdin's Lamp"}     # without the card there is a stand-in
+        self.assertEqual(lamps(new(binder=binder)["cards"]),1)
+        self.assertEqual(lamps(binder),0)
+
+    def test_polishing_the_lamp(self):
+        g=self.g
+        for p in (self.p,self.q):
+            p["loc"]="R"
+        g["round"]=2
+        self.assertNotIn("lampe",self.keys(self.p))
+        self.assertFalse(any(c["name"]=="Mahamoti Djinn" and c["kind"]=="normal" for c in g["cards"].values()))
+        g["taken"].append("kookus")
+        ap=self.p["ap"]
+        for n,p in enumerate((self.p,self.q)):
+            self.assertEqual(view(g,self.ids[n],False)["polish"],dict(cost=1,left=3-n,wiped=False))
+            self.do("take",n,key="lampe")
+            self.claim(n)
+            self.assertEqual(self.names(p),["Mahamoti Djinn"])
+            self.assertIsNone(view(g,self.ids[n],False)["polish"])
+        self.assertEqual(self.p["ap"],ap-1)
+
+    def test_the_empty_lamp(self):
+        g=self.g
+        for t in g["players"].values():
+            t.update(loc="R",ap=0)
+        g["round"]=2
+        used=[i for i,c in g["cards"].items() if c["name"]=="Mahamoti Djinn"]
+        gain(g,self.p,used)
+        g["taken"].append("kookus")
+        see=lambda n:view(g,self.ids[n],False)
+        self.assertEqual(see(0)["polish"],dict(cost=0,left=0,wiped=False))
+        self.assertIn("R",see(0)["alive"])
+        self.do("touch",0,take=False)
+        self.assertTrue(see(0)["polish"]["wiped"])
+        with self.assertRaises(ValueError):
+            self.do("touch",0,take=True)            # only once
+        self.do("touch",1,take=True)
+        self.claim(1)
+        self.assertEqual(self.names(self.q),["Aladdin's Lamp"])
+        self.assertIsNone(see(0)["polish"])
+        with self.assertRaises(ValueError):
+            self.do("touch",2,take=True)            # it is gone
+
+    def test_bottle_and_ring(self):
+        g,p,q=self.g,self.p,self.q
+        p.update(loc="H",coins=3)
+        q.update(loc="H",coins=6)
+        see=lambda n:view(g,self.ids[n],False)
+        rings=lambda n:[i for i in see(n)["cameos"] if g["cards"][i]["name"]=="Aladdin's Ring"]
+        self.assertEqual([g["cards"][i]["name"] for i in see(0)["bottle"]],["Bottle of Suleiman"])
+        self.assertFalse(any(c["name"]=="Drifting Djinn" for c in see(0)["cards"].values()))     # only a hint
+        self.do("bottle")
+        self.claim()
+        self.assertEqual((self.names(p),p["coins"]),(["Bottle of Suleiman","Drifting Djinn"],0))
+        self.assertEqual(see(1)["bottle"],[])
+        with self.assertRaises(ValueError):
+            self.do("bottle",1)
+        first=rings(1)[0]
+        self.do("cameo",1,card=first)
+        self.assertEqual(rings(1),[])               # one for each planeswalker
+        self.assertEqual(len(rings(0)),1)
+        self.assertNotEqual(rings(0),[first])
+        with self.assertRaises(ValueError):
+            self.do("cameo",1,card=rings(0)[0])
 
     def test_fighters(self):
         self.p["loc"]="A"
@@ -794,7 +860,7 @@ class Treasures(unittest.TestCase):
         self.q["coins"]=20
         self.do("bazaar",card=g["bazaar"][0])
         self.do("cameo",card=treasures.cameos(inventory(g))[0])
-        self.assertEqual(len(treasures.cameos(inventory(g))),4)
+        self.assertEqual(len(treasures.cameos(inventory(g))),5)
         self.assertIsNone(self.p["offer"])
         role,cols=next(iter(market(g,inventory(g)).items()))
         self.do("market",role=role,color=cols[0])

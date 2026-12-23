@@ -45,7 +45,7 @@ QUEST_DEFAULTS = dict(tag="", need="", count=0, coins=0, hints=0, fixed="", phas
                       # Unlocking: clues and treasure are spent once, the quest then stays open for that player.
                       # It shows up as a rumour as soon as at most `near` of the price is missing.
                       price_hints=0, price_coins=0, near=1)
-CONDITIONS = ("", "role", "color", "artifacts", "lands", "allcolors", "first", "card", "compass", "hunt")
+CONDITIONS = ("", "role", "color", "artifacts", "lands", "allcolors", "first", "card", "compass", "hunt", "polish")
 NPCS = ["haendler", "norin", "wetterlicht"]
 
 RAMOS = ["Skull of Ramos", "Eye of Ramos", "Heart of Ramos", "Tooth of Ramos", "Horn of Ramos"]
@@ -56,6 +56,7 @@ CYCLING_LANDS = ["Secluded Steppe", "Lonely Sandbar", "Barren Moor", "Forgotten 
 
 # The keepers of Kookus wait for it in Shiv.
 LAMP = "Aladdin's Lamp"
+DJINN = "Mahamoti Djinn"      # who else lives in it
 
 def default_quests():
     out = []
@@ -84,6 +85,7 @@ def default_quests():
            cond="role", need="Lebensgewinn", count=4)
     bundle(["Kookus"]+["Keeper of Kookus"]*4, key="kookus", loc="R", title="Kookus und seine Hüter", cost=2, limit="global", phase=2,
            cond="card", card=LAMP)
+    bundle([DJINN], key="lampe", loc="R", title="Die verlassene Lampe", cost=1, limit="player", phase=2, cond="polish")
     bundle(["Rhox", "Krosan Warchief", "Contested Cliffs"], key="jagd", loc="G", title="Jagd an den umkämpften Klippen", cost=3,
            limit="global", cond="hunt", also="R")
     add(key="grenzo", loc="R", title="Grenzos Verlies", kind="ruin", cost=1, show=2, take=1, limit="player")

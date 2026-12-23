@@ -25,6 +25,7 @@
 | Jagd an den umkämpften Klippen | Llanowar und Shiv | 3 | Rhox, Krosan Warchief und Contested Cliffs | einmal am Tisch, mit Wald, Gebirge und 3 Bestien |
 | Die gestohlene Lampe | beim Dieb | 0 | Aladdin's Lamp | einmal am Tisch, ab Runde 2, nach dem Gespräch mit den Hütern |
 | Kookus und seine Hüter | Shiv | 2 | Kookus und alle vier Keeper of Kookus | einmal am Tisch, ab Runde 2, gegen Aladdin's Lamp |
+| Die verlassene Lampe | Shiv | 1 | Mahamoti Djinn | einmal pro Spieler, sobald Kookus beschworen ist, 3 Exemplare, nicht für den Besitzer von Kookus |
 | Der Sonnenkelch | zufälliger Ort | 1 | Sol Grail | einmal am Tisch, ab Runde 2 |
 | vier Himmelsrichtungen | siehe unten | 0 | je ein Star Compass | einmal am Tisch, 2 Hinweise |
 
@@ -35,6 +36,8 @@ Eine Quest erscheint nur, solange ihre Karten im Bestand und frei sind. Mehrere 
 **Der Steinkreis:** Sobald du deine Henge of Ramos hast, leuchtet er in Yavimaya einmal auf der Weltkarte auf. Erst dann erscheint dort die Quest.
 
 **Die Hüter von Kookus** stehen in Shiv, jemand hat ihre Lampe gestohlen. Fragst du nach, beschreiben sie den Dieb, ohne den Namen zu nennen. Es ist jedes Mal zufällig Agatha, Torsten, Ali, Guff, der Stoische Champion oder Tocasia. Nur wer mit den Goblins gesprochen hat, kann dort nach der Lampe fragen und bekommt sie geschenkt. Wer die Lampe zurückbringt, gibt sie ab und bekommt Kookus samt seinen vier Hütern. Die Lampe lässt sich auch tauschen.
+
+**Die verlassene Lampe** bleibt danach in Shiv stehen. Wer sie für 1 Funken putzt, bekommt einen Mahamoti Djinn. Drei wohnen darin, nur hier sind sie zu haben. Sind alle ausgezogen, kannst du die Lampe ohne Funken mitnehmen oder sie trotzdem putzen, dann gibt es nur einen Spruch. Jeder hat nur einen Versuch mit der Lampe. Wer Kookus beschworen hat, geht leer aus.
 
 **Die Klippen** zeigen in Llanowar und Shiv schon vorher, was dir für die Jagd noch fehlt.
 

@@ -490,6 +490,8 @@ def fulfilled(g,me,p,q):
         return not treasures.found_compass(p)
     if cond=="hunt":
         return treasures.hunter(g,p)
+    if cond=="polish":      # the lamp stands in Shiv once Kookus has left it
+        return "kookus" in g["taken"]
     return True
 
 def quests(g,p,pool):
@@ -592,7 +594,8 @@ def explore(g,p,d,pool):
     if limit=="global":
         require(k not in g["taken"],"Ein anderer Planeswalker war schneller.")
         g["taken"].append(k)
-        if k=="kookus":     # the lamp stays with the djinn
+        if k=="kookus":     # the lamp stays in Shiv, its finder has had a djinn
+            p["done"].append("lampe")
             for i in [i for i in p["cards"] if g["cards"][i]["name"]==LAMP][:1]:
                 discard(g,p,i)
         log(g,p["name"]+" hat „"+q["title"]+"“ vollendet.")
@@ -790,6 +793,8 @@ def special(g,me,p,d,pool):
         return lamp.listen(g,p,pool)
     elif action=="lamp":
         return lamp.fetch(g,me,p)
+    elif action=="touch":
+        return lamp.touch(g,p,pool,bool(d.get("take")))
     elif action=="champion":
         return cycling.trade(g,p,d["pack"],d["card"],pool)
     elif action=="runes":
@@ -813,6 +818,8 @@ def special(g,me,p,d,pool):
         treasures.deal(g,p)
     elif action=="cameo":
         treasures.buy_cameo(g,p,d["card"],pool)
+    elif action=="bottle":
+        treasures.buy_bottle(g,p,pool)
     elif action=="herald":
         treasures.hire(g,p,pool)
     elif action=="shoot":
@@ -1156,6 +1163,7 @@ def view(g,me,admin):
             if p["loc"]=="R":
                 v["grenzo"]=race.talk(g)
                 v["keepers"]=lamp.keepers(g,p,pool)
+                v["polish"]=lamp.dusty(g,p,pool) if p["loc"]=="R" else None
             if p["loc"] in ("G","R") and any(q["key"]=="jagd" and q["key"] not in g["taken"] and all(treasures.find(pool,q["cards"])) for q in g["quests"]):
                 v["cliffs"]=treasures.tracks(g,p)
             if p["loc"]=="S":
@@ -1194,8 +1202,9 @@ def view(g,me,admin):
                 v["market"]=market(g,inventory(g))
             v["bazaar"]=list(g.get("bazaar",[]))
             v["prices"]={i:stall_price(g["cards"][i]) for i in v["bazaar"]}
-            v["cameos"]=treasures.cameos(pool)
-            for i in v["bazaar"]+v["cameos"]:
+            v["cameos"]=treasures.cameos(pool)+treasures.aladdin(p,pool)
+            v["bottle"]=treasures.bottle(pool)[:1]      # what is inside stays Ali's hint
+            for i in v["bazaar"]+v["cameos"]+v["bottle"]:
                 expose(i)
         if p["loc"]==g["npcs"]["haendler"]["loc"]:
             v["shop"]=[g.get("slots",{}).get(i,i) for i in g["shop"]]

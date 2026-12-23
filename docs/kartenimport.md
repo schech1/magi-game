@@ -31,7 +31,7 @@ Zu jeder Karte werden Scryfall-Daten gespeichert: exakter Druck, Oracle-Text, Ty
 | legend | feste Belohnung, einmal am Tisch |
 | sign | Petschafte in der Tolarianischen Akademie |
 
-Der aktuelle Bestand: 1041 `normal`, 153 `quest`, 8 `sign` und 6 `book`. Hedron Archive (8) und Mana Prism (7) stehen als `quest`, obwohl sie in `cardpool.csv` noch vorkommen. Vor einem neuen Import als `normal` müssen sie dort heraus. Yavimayas Wurzeln fehlt, bis Karten der Art `wild` da sind. Welche Quest welche Karte gibt, steht unter [Quests](spielelemente/quests.md). Zugeordnet wird über den englischen Namen, neue Exemplare zählen nach dem Import von selbst. Etwa dreißig Einzelstücke der Art `quest` haben noch keine Quest und tauchen bis dahin nicht auf.
+Der aktuelle Bestand: 1035 `normal`, 162 `quest`, 8 `sign` und 7 `book`. Mana Prism (7) steht als `quest`, obwohl es in `cardpool.csv` noch vorkommt. Vor einem neuen Import als `normal` muss es dort heraus. Welche Quest welche Karte gibt, steht unter [Quests](spielelemente/quests.md). Zugeordnet wird über den englischen Namen, neue Exemplare zählen nach dem Import von selbst. Etwa dreißig Einzelstücke der Art `quest` haben noch keine Quest und tauchen bis dahin nicht auf.
 
 Welche Rolle in welcher Farbe fehlt, zeigt die [Rollenmatrix](rollenmatrix.md). Nach einem Import mit `py tools/role_matrix.py` neu erstellen.
 
