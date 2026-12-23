@@ -1,6 +1,7 @@
 // Grenzo's goblin race: bets, a drum to tap and four chariots on one small canvas.
 // The canvas survives redraws of the page. Its clock is taken from the server once per race, so the beat never jumps.
 const runners = ["Rote Mütze", "Hörnerhelm", "Augenklappe", "Federbusch"];
+const teamColors = ["#fc6756", "#6db9ff", "#83dc81", "#ffcb5c"];
 const runnerLong = ["mit der roten Mütze", "mit dem Hörnerhelm", "mit der Augenklappe", "mit dem Federbusch"];
 const TW = 192,
   TH = 128,
@@ -28,7 +29,7 @@ function racePhase() {
     t = raceTime();
   return r.settled ? "result" : !r.go ? "bet" : t < 0 ? "ready" : t < r.cheer ? "run" : "home";
 }
-const runnerFace = (n) => `<span class="runner" style="background-position:66.667% ${(n / 3) * 100}%"></span>`;
+const runnerFace = (n) => `<img class="runner" src="/racer${n}.webp" width="112" height="112" alt="">`;
 const prizeName = (i) => e(g.cards[i]?.name_de || g.cards[i]?.name || "");
 function racePage() {
   const r = g.race,
@@ -51,7 +52,7 @@ function racePage() {
   if (phase === "bet") {
     const prize = r.prize.map(prizeName).join(" und ");
     if (playing && mine === undefined)
-      body = `<div class="runners">${runners.map((name, n) => `<button type="button" data-action="bet" data-body='{"runner":${n}}'>${runnerFace(n)}<b>${name}</b></button>`).join("")}</div>
+      body = `<div class="runners">${runners.map((name, n) => `<button type="button" style="--team:${teamColors[n]}" data-action="bet" data-body='{"runner":${n}}'>${runnerFace(n)}<b>${name}</b></button>`).join("")}</div>
  <p class="deal">${g.p.coins ? `Setze 1 Treasure. Gewinnt dein Goblin, bekommst du <b>3 Treasure</b>.` : "Ohne Treasure feuerst du nur für die Ehre an."}${prize && g.p.coins ? `<br>Wer von den Gewinnern am besten trommelt, bekommt dazu <b>${prize}</b>.` : ""}</p>
  <div class="commands centered">${btn("Nur zuschauen", "bet", { runner: -1 })}</div>`;
     else body = `${fan ? `<p class="call">Dein Goblin: <b>${runners[mine]}</b></p>` : ""}<p class="deal">${r.placed.length} von ${Object.values(g.players).filter((x) => !x.out).length} haben gewählt.${prize && !playing ? `<br>Hauptpreis: <b>${prize}</b>` : ""}</p>`;
@@ -75,13 +76,13 @@ function racePage() {
  <p class="deal">Tippe auf die Trommel, wenn sich der Ring schließt.</p>`;
   else if (fan) body = `<p class="call">Dein Goblin: <b>${runners[mine]}</b></p>`;
   return `<main class="racing"><section class="frame"><small class="kicker">Shiv · Grenzos Rennbahn</small><h2>${title}</h2>
- <div class="racetrack"><i class="track"></i><b class="starter" data-count></b></div>
+ <div class="racetrack"><i class="racecanvas"></i><b class="starter" data-count></b></div>
  <p class="flavor">„${line}“</p>${body}</section>${g.admin ? `<div class="commands centered">${phaseButton()}</div>` : ""}</main>`;
 }
 // Grenzo between two races, in Shiv.
 function grenzoPage() {
   const q = g.quests.find((x) => x.key === "grenzo");
-  return `<img class="guff" src="/grenzo.webp" width="768" height="512" alt="Grenzo, ein alter Goblin mit Schlüsselbund und grüner Seelenflamme, grinst vor seinen Kerkerzellen">
+  return `<img class="guff" src="/grenzo.webp" width="288" height="192" alt="Grenzo, ein alter Goblin mit Schlüsselbund und grüner Seelenflamme, grinst vor seinen Kerkerzellen">
  <h3>Grenzo</h3><small>Nach der Reise lässt er vier Goblins um die Wette fahren</small>
  ${g.grenzo.map((t) => `<p class="flavor">„${e(t)}“</p>`).join("")}
  ${q ? `<p class="deal">Unten im <b>Verlies</b> sitzen seine Rennfahrer bis zum nächsten Start. Was er ihnen abgenommen hat, verletzt oder zerstört. Du siehst zwei Zauber und behältst einen.</p><div class="commands">${rich("Ins Verlies steigen " + orbs(q.cost), "take", { key: "grenzo" }, "primary", g.p.ap < q.cost)}</div>` : ""}`;
@@ -99,14 +100,28 @@ function place(n, t) {
   }
   return x;
 }
+// Alternate normal and mirrored tiles so the painted edges meet seamlessly.
+function scrollTrack(c, ground, y, h, offset) {
+  const tile = Math.floor(offset / TW);
+  for (let i = 0; i < 2; i++) {
+    const flipped = (tile + i) % 2;
+    c.save();
+    c.translate(TW * (i + flipped) - (offset % TW), y);
+    if (flipped) c.scale(-1, 1);
+    c.drawImage(ground, 0, y * 2, TW * 2, h * 2, 0, 0, TW, h);
+    c.restore();
+  }
+}
 function paintRace() {
-  const slot = document.querySelector(".racetrack > .track");
+  const slot = document.querySelector(".racetrack > .racecanvas");
   if (slot) {
     if (!track) {
       track = document.createElement("canvas");
-      track.width = TW;
-      track.height = TH;
-      track.className = "track";
+      // Draw in the original course coordinates with two art pixels per unit.
+      track.width = TW * 2;
+      track.height = TH * 2;
+      track.getContext("2d").scale(2, 2);
+      track.className = "racecanvas";
       track.setAttribute("role", "img");
       track.setAttribute("aria-label", "Vier Goblins in Streitwagen auf der Rennbahn von Shiv");
     }
@@ -117,6 +132,7 @@ function paintRace() {
   const c = track.getContext("2d"),
     ground = artOf("track"),
     cars = artOf("chariots"),
+    ghost = artOf("wisp"),
     r = g.race,
     t = Math.max(-9, raceTime()),
     now = performance.now();
@@ -125,11 +141,18 @@ function paintRace() {
   const blown = r.blast && t > BANG,
     run = Math.max(0, blown ? BANG : Math.min(t, r.run + 3)),
     way = run < 2 ? 40 * run * run * 0.5 : 80 * (run - 1);
-  // sky, hills and crowd, track: the closer, the faster
-  for (const [y, h, speed] of [[0, 39, 0.08], [39, 15, 0.6], [54, 74, 1.3]]) {
-    const x = Math.round(way * speed) % TW;
-    c.drawImage(ground, x, y, TW - x, h, 0, y, TW - x, h);
-    if (x) c.drawImage(ground, 0, y, x, h, TW - x, y, x, h);
+  // Keep the skyline and the spectators together, scroll the sand below the fence.
+  const distance = Math.round(way * 1.3);
+  scrollTrack(c, ground, 0, 54, Math.round(way * 0.045));
+  scrollTrack(c, ground, 54, TH - 54, distance);
+  for (let n = 0; n < 4; n++) {
+    const y = 54 + n * 19;
+    c.fillStyle = n === r.bets[g.me] ? "#ffed8e40" : "#290d2826";
+    c.fillRect(0, y, TW, 19);
+    c.fillStyle = "#ffeba688";
+    if (n) for (let x = -(distance % 12); x < TW; x += 12) c.fillRect(x, y, 7, 0.5);
+    c.fillStyle = teamColors[n];
+    c.fillRect(0, y + 1, 2, 16);
   }
   // the finish crosses the noses exactly when the race ends
   const line = Math.round(138 + (r.run - t) * 104);
@@ -140,7 +163,7 @@ function paintRace() {
     }
   const mine = r.bets[g.me];
   for (let n = 0; n < 4; n++) {
-    const goal = place(n, blown ? BANG : t);
+    const goal = !r.go ? 4 + n * 42 : place(n, blown ? BANG : t);
     race.at[n] = race.at[n] === undefined ? goal : race.at[n] + (goal - race.at[n]) * 0.06;
     let x = Math.round(race.at[n]),
       y = 39 + 19 * n;
@@ -150,35 +173,40 @@ function paintRace() {
     if (blown) {
       const up = (t - BANG) * 14;
       c.globalAlpha = Math.max(0, Math.min(1, (t - BANG - 0.5) * 2));
-      c.drawImage(cars, 144, 32 * n, 48, 32, x + Math.round(4 * Math.sin(t * 3 + n)), Math.round(y - Math.min(up, 26)), 48, 32);
+      if (ghost) c.drawImage(ghost, x + 12 + Math.round(4 * Math.sin(t * 3 + n)), Math.round(y - Math.min(up, 26)), 26, 26);
       c.globalAlpha = 1;
       continue;
     }
-    c.fillStyle = "#0005";
-    c.fillRect(x + 4, 39 + 19 * n + 30, 40, 2);
+    c.fillStyle = "#27112588";
+    c.fillRect(x + 10, 39 + 19 * n + 30, 34, 2);
+    // Two gallop frames per driver. Anchor the boar's nose at x + 46.
     const frame = t > 0 ? Math.floor(now / 110 + n) % 2 : 0;
     if (fall) {
       const s = (t - fall[1]) / 1.8;
       c.save();
       c.translate(x + 24, y + 22);
       c.rotate(s < 0.6 ? -0.9 * Math.sin((s / 0.6) * Math.PI) : 0);
-      c.drawImage(cars, 0, 32 * n, 48, 32, -24, -22, 48, 32);
+      c.drawImage(cars, 0, 64 * n, 96, 64, -17, -16, 39, 26);
       c.restore();
       for (let k = 0; k < 7; k++) {
         c.fillStyle = s > 0.55 ? ["#50c490", "#a8f8bc"][k % 2] : ["#dca454", "#f0c878"][k % 2];
         c.fillRect(Math.round(x + 24 + Math.cos(k * 2.4 + s * 9) * 22), Math.round(y + 18 + Math.sin(k * 1.7 + s * 7) * 12), 2, 2);
       }
-    } else c.drawImage(cars, 48 * frame, 32 * n, 48, 32, x, y, 48, 32);
+    } else c.drawImage(cars, 96 * frame, 64 * n, 96, 64, x + 7, y + 6, 39, 26);
     if (t > 0.3 && !fall && frame) {
       c.fillStyle = "#f0c878aa";
-      c.fillRect(x - 5 - (now % 5 | 0), y + 27, 3, 2);
-      c.fillRect(x - 1, y + 29, 2, 1);
+      c.fillRect(x + 2 - (now % 5 | 0), y + 27, 3, 2);
+      c.fillRect(x + 6, y + 29, 2, 1);
     }
     if (n === mine) {
-      const top = y - 5 + Math.round(Math.sin(now / 180));
-      for (let k = 0; k < 4; k++) {
-        c.fillStyle = "#ffe08a";
-        c.fillRect(x + 8 + k, top + k, 7 - 2 * k, 1);
+      const top = y + 1 + Math.round(Math.sin(now / 180));
+      c.fillStyle = "#28132c";
+      c.fillRect(x + 12, top - 1, 11, 1);
+      for (let k = 0; k < 5; k++) {
+        c.fillStyle = "#28132c";
+        c.fillRect(x + 12 + k, top + k, 11 - 2 * k, 1);
+        c.fillStyle = k ? "#ffcf42" : "#fffbd7";
+        c.fillRect(x + 13 + k, top + k, 9 - 2 * k, 1);
       }
     }
   }

@@ -446,8 +446,118 @@ body:not([data-place=""])[data-place] #sky i {
       0 -14px 40px #000a;
     transition: top 0.28s cubic-bezier(0.2, 0.9, 0.3, 1);
   }
+  /* Inside a place the sheet takes the whole screen below the header. */
   .playing .journey > #location.tall {
-    top: 64px;
+    top: 60px;
+  }
+  .playing .journey > #location.fixed .grip {
+    visibility: hidden;
+    height: 14px;
+    min-height: 0;
+  }
+  #location > :is(.grip, .dialogtop) {
+    touch-action: none;
+  }
+  #location.tall .grip:before {
+    background: #fff;
+    box-shadow: 0 0 0 1px #0a1020b0, 0 1px 8px #000;
+  }
+  #location.fixed > .trek {
+    margin-block: auto;
+    scale: 1.12;
+  }
+  .waiting {
+    color: var(--dim);
+    font: 15px/1.2 var(--read);
+    white-space: nowrap;
+  }
+  .roam {
+    display: block;
+    margin-top: 10px;
+    text-align: center;
+  }
+  #location.tall > :not(.vista, .grip, .commands) {
+    position: relative;
+    z-index: 1;
+  }
+  #location.tall > .dialogtop {
+    margin: 0 0 34px;
+    padding: 0;
+    border: 0;
+  }
+  .tomap {
+    min-height: 44px;
+    padding: 0 16px 0 12px;
+    font-size: 20px;
+    border-radius: 22px;
+  }
+  #location.tall > .dialogtop :is(.tomap, .paging) {
+    background: #0b1320d9;
+    border: 1px solid #ffffff2b;
+  }
+  #location.tall .paging {
+    border-radius: 24px;
+  }
+  #location.tall .paging .arrow {
+    background: none;
+  }
+  #location.tall > .place {
+    margin-bottom: 16px;
+    font: 700 38px/1 Grenze, serif;
+    text-shadow:
+      0 2px 0 #0a1020,
+      0 0 22px #0a1020;
+  }
+  #location.tall > .place small {
+    font: 15px/1.2 var(--read);
+  }
+  /* One encounter fills the page: large portrait, title, story. */
+  #location.tall.solo > .talk {
+    flex-direction: column;
+    justify-content: center;
+    gap: 22px;
+    margin: auto 0 0;
+    text-align: center;
+  }
+  #location.tall.solo > .talk .portrait {
+    width: clamp(96px, 22svh, 190px);
+    border-radius: 22px;
+    box-shadow:
+      0 0 0 6px color-mix(in srgb, var(--tone) 12%, transparent),
+      0 0 70px color-mix(in srgb, var(--tone) 45%, transparent),
+      0 16px 34px #0009;
+  }
+  #location.tall.solo > .talk h3 {
+    margin-bottom: 8px;
+    font-size: clamp(32px, 9.5vw, 44px);
+    line-height: 1;
+    text-wrap: balance;
+  }
+  #location.tall.solo > .talk small {
+    font-size: 16px;
+  }
+  #location.tall.solo > .flavor {
+    max-width: 34em;
+    margin: 20px auto 0;
+    font-size: 18px;
+    line-height: 1.5;
+    text-align: center;
+    text-wrap: pretty;
+  }
+  #location.tall.solo > :is(h3, p:not(.flavor)) {
+    text-align: center;
+    text-wrap: balance;
+  }
+  #location.tall.solo > .dests {
+    justify-content: center;
+    margin-top: 18px;
+  }
+  #location.tall.solo:not(:has(> .commands)) {
+    padding-bottom: 18svh;
+  }
+  #location.tall.solo > h3 {
+    margin-top: auto;
+    font-size: 38px;
   }
   #location > * {
     flex-shrink: 0;
@@ -495,9 +605,24 @@ body:not([data-place=""])[data-place] #sky i {
     bottom: auto;
   }
 }
+@media (max-aspect-ratio: 11/10) and (max-height: 740px) {
+  #location.tall:has(> .pentagram) > .dialogtop {
+    margin-bottom: 8px;
+  }
+  #location.tall:has(> .pentagram) > .place {
+    margin-bottom: 8px;
+    font-size: 30px;
+  }
+  #location.tall > .pentagram {
+    width: clamp(252px, 40svh, 296px);
+  }
+  #location.tall > .pentagram + .commands {
+    position: static;
+  }
+}
 @media (max-aspect-ratio: 11/10) and (max-height: 700px) {
   .playing:not(.tv) {
-    --map: min(100vw, calc(100svh - 326px));
+    --map: min(100vw, calc(100svh - 290px));
   }
 }
 @media (max-width: 360px) {
@@ -1006,4 +1131,82 @@ button.sleeve:is(:hover, :focus-visible) {
 .handchip.on {
   border-color: var(--gold);
   background: #ffcf6b1f;
+}
+
+/* ── Fächer der gedruckten Mana-Kartei und Sammelrunde ────────────── */
+.traytag {
+  align-self: flex-start;
+  border-radius: 7px;
+  background: var(--tray, #9aa1a8);
+  color: #1b1822;
+  padding: 2px 9px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.traytag i {
+  white-space: nowrap;
+  font-style: normal;
+  font-weight: 500;
+}
+.traytag[data-tray="Weiß"] {
+  --tray: #ece4cf;
+}
+.traytag[data-tray="Blau"] {
+  --tray: #7fb2e8;
+}
+.traytag[data-tray="Schwarz"] {
+  background: #3a3542;
+  box-shadow: inset 0 0 0 1px #ffffff55;
+  color: #fff;
+}
+.traytag[data-tray="Rot"] {
+  --tray: #ef8a72;
+}
+.traytag[data-tray="Grün"] {
+  --tray: #84c58a;
+}
+.traytag[data-tray="Gold"] {
+  --tray: #e3bd5c;
+}
+.tour {
+  margin: 12px 0;
+}
+.picks {
+  display: grid;
+  gap: 6px;
+  margin-top: 10px;
+}
+.pick {
+  display: grid;
+  grid-template-columns: 124px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 2px 10px;
+  border: 1.5px solid #ffffff2e;
+  border-radius: 12px;
+  background: #ffffff0d;
+  padding: 7px 12px;
+  text-align: left;
+}
+.pick .traytag {
+  grid-row: span 2;
+  white-space: normal;
+  align-self: center;
+  justify-self: start;
+}
+.pick b {
+  grid-area: 1 / 2;
+}
+.pick small {
+  grid-area: 2 / 2;
+  margin: 0;
+}
+.pick .dest {
+  grid-area: 1 / 3 / span 2;
+  color: var(--gold);
+}
+.pick.on {
+  opacity: 0.45;
+}
+.pick.on b {
+  text-decoration: line-through;
 }

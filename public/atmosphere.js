@@ -159,7 +159,7 @@ function mist(c, t) {
 /* ── Panorama of a place ─────────────────────────────────────────── */
 let vistaCanvas = null,
   vistaPlace = "";
-const vista = (k) => (coords()[k] ? `<div class="vista" aria-hidden="true"><i data-vista="${e(k)}"></i></div>` : "");
+const vista = (k, cls = "") => (coords()[k] ? `<div class="vista ${cls}" aria-hidden="true"><i data-vista="${e(k)}"></i></div>` : "");
 function openVista() {
   const slot = document.querySelector("[data-vista]");
   if (!slot) return;
@@ -169,6 +169,7 @@ function openVista() {
   drawVista(motion() ? performance.now() / 1000 : 20);
 }
 function drawVista(t) {
+  drawScene();
   if (!world?.complete || !vistaCanvas?.isConnected || !g) return;
   const w = vistaCanvas.clientWidth,
     h = vistaCanvas.clientHeight;
@@ -184,6 +185,55 @@ function drawVista(t) {
   c.imageSmoothingEnabled = false;
   c.drawImage(world, x, y, W, H, 0, 0, W, H);
   if (lifeCanvas) c.drawImage(lifeCanvas, x / 3, y / 3, W / 3, H / 3, 0, 0, W, H);
+}
+
+/* ── Arrival: the place fills the screen once ────────────────────── */
+// Remembered per room, so a reload does not repeat it.
+const greeted = () => localStorage.getItem("greeted" + room) || "";
+let scene = null;
+function drawScene() {
+  if (!world?.complete || !scene?.canvas.isConnected) return;
+  const { canvas, k, hero } = scene,
+    w = canvas.clientWidth,
+    h = canvas.clientHeight;
+  if (!w || !h) return;
+  const W = Math.round(300 * Math.max(1, w / 520)),
+    H = Math.round((W * h) / w);
+  if (canvas.width !== W || canvas.height !== H) Object.assign(canvas, { width: W, height: H });
+  const [px, py] = coords()[k].map((n) => (n / 100) * 1254),
+    x = clamp(px - W / 2, 0, 1254 - W),
+    y = clamp(py - H * 0.66, 0, 1254 - H);
+  const c = canvas.getContext("2d");
+  c.imageSmoothingEnabled = false;
+  c.drawImage(world, x, y, W, H, 0, 0, W, H);
+  if (lifeCanvas) c.drawImage(lifeCanvas, x / 3, y / 3, W / 3, H / 3, 0, 0, W, H);
+  hero.style.left = ((px - x) / W) * 100 + "%";
+  hero.style.top = ((py - y) / H) * 100 + "%";
+}
+function landfall(k) {
+  const start = greeted().split(":")[0] !== String(g.round);
+  localStorage.setItem("greeted" + room, `${g.round}:${k}`);
+  $("landfall")?.remove();
+  if (!sheeted.matches || g.p.offer || !coords()[k]) return;
+  const el = document.createElement("button");
+  el.id = "landfall";
+  el.type = "button";
+  el.style.setProperty("--tone", tone(k));
+  const motes = Array.from({ length: 18 }, (_, i) => `<i style="left:${Math.round(hash(i, 21) * 100)}%;top:${Math.round(38 + hash(i, 22) * 60)}%;animation-delay:${(-hash(i, 23) * 5).toFixed(2)}s;scale:${(0.6 + hash(i, 24)).toFixed(2)}"></i>`).join("");
+  el.innerHTML = `<span class="view"><canvas></canvas><span class="hero">${walker(g.me)}</span></span><span class="motes">${motes}</span>
+ <span class="words"><small>${start ? "Deine Reise beginnt" : "Du erreichst"}</small><b>${loc(k)}</b><span class="rule">${sprite("gem", tone(k))}</span><em>${e(lore[k]?.[0] || "Ein unbekannter Ort.")}</em></span>`;
+  document.body.appendChild(el);
+  scene = { canvas: el.querySelector("canvas"), hero: el.querySelector(".hero"), k };
+  drawScene();
+  chime("reveal");
+  const leave = () => {
+    if (el.classList.contains("gone")) return;
+    el.classList.add("gone");
+    if (motion()) $("location")?.animate([{ translate: "0 75%" }, { translate: "0 0" }], { duration: 620, easing: "cubic-bezier(.2,.9,.3,1)" });
+    setTimeout(() => el.remove(), motion() ? 520 : 0);
+  };
+  el.addEventListener("click", leave);
+  setTimeout(leave, 4200);
 }
 
 /* ── A portal between the worlds ─────────────────────────────────── */

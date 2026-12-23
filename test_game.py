@@ -1,9 +1,11 @@
 import random
+import re
 import unittest
 import unittest.mock
 import sqlite3
 import time
 from game import *
+import cards
 import game
 import race
 import relics
@@ -524,6 +526,62 @@ class Collection(unittest.TestCase):
     def test_special_quests_hidden_without_cards(self):
         p=self.g["players"][self.ids[0]]
         p["loc"]="S"
+
+class Slots(unittest.TestCase):
+    """Compartments of the printed card trays follow from what is printed on the card."""
+    def test_slot(self):
+        for args,want in ((("R","Creature",3),"Rot 3"),(("W","Instant",0),"Weiß 1"),(("BG","Creature",2),"Gold 2"),
+                          (("","Artifact",9),"Grau 6"),(("","Land",0),"Grau L"),(("G","Creature",6.0),"Grün 6")):
+            self.assertEqual(cards.slot(*args),want)
+
+    def test_every_card_has_a_slot(self):
+        for c in game.collection().values():
+            self.assertRegex(c["pocket"],r"^((Weiß|Blau|Schwarz|Rot|Grün|Gold|Grau) [1-6]|Grau L)( [A-Z]–[A-Z])? · \w+ #")
+
+    def pool(self,size,seed=1):
+        """Copies as in the real binder, thinned out or multiplied."""
+        real=[(re.sub(r" [A-Z]–[A-Z]$","",c["pocket"].split(" · ")[0]),c["name"]) for c in game.collection().values()]
+        rng=random.Random(seed)
+        return [rng.choice(real) for _ in range(size)]
+
+    def test_a_pool_of_any_size_fits(self):
+        for size in (0,1,50,400,1212,1500,2500,6000,20000):
+            pool=self.pool(size)
+            trays=cards.plan(pool)
+            places=cards.labels(pool)
+            with self.subTest(size=size):
+                self.assertEqual(sum(s["count"] for t in trays.values() for x in t for s in x),size)
+                for colour,parts in trays.items():
+                    for tray in parts:
+                        self.assertTrue(tray)
+                        self.assertLessEqual(sum(cards.notches(s["count"]) for s in tray),cards.NOTCHES)
+                for key,name in pool:      # the label names a section that really holds the letter
+                    text=places[key,cards.initial(name)]
+                    self.assertTrue(text.startswith(key))
+                    if text!=key:
+                        self.assertTrue(text[-3]<=cards.initial(name)<=text[-1])
+
+    def test_one_huge_letter_fills_several_trays(self):
+        trays=cards.plan([("Rot 1","Shock")]*900)["Rot"]
+        self.assertGreater(len(trays),2)
+        self.assertEqual(sum(s["count"] for t in trays for s in t),900)
+
+    def test_letters_only_where_the_compartment_is_full(self):
+        self.assertEqual(cards.labels([("Rot 1","Shock"),("Rot 1","Ember")])["Rot 1","S"],"Rot 1")
+        many=[("Rot 1",n) for n in ("Ember","Shock") for _ in range(25)]
+        self.assertEqual({cards.labels(many)["Rot 1",x] for x in "ES"},{"Rot 1 A–F","Rot 1 G–Z"})
+
+    def test_initials(self):
+        self.assertEqual([cards.initial(n) for n in ("Éowyn","Ætherling","+2 Mace","shock")],["E","A","A","S"])
+
+    def test_a_running_game_follows_the_pool(self):
+        g=game.new()
+        i=next(iter(g["cards"]))
+        want=g["cards"][i]["pocket"]
+        g["cards"][i]["pocket"]="Rot 9"
+        self.assertTrue(game.upgrade(g))
+        self.assertEqual(g["cards"][i]["pocket"],want)
+        self.assertFalse(game.upgrade(g))
 
 class Treasures(unittest.TestCase):
     """Fixed quest cards from the real binder: they appear, they are given once, they run out."""

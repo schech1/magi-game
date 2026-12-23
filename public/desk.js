@@ -3,11 +3,29 @@ let handTo = "";
 const loaded = new Set(); // pictures already seen are not lazy again, so nothing flickers after a tap
 document.addEventListener("load", (ev) => ev.target.matches?.(".handcard img") && loaded.add(ev.target.getAttribute("src")), true);
 const cardCount = (n) => n + (n === 1 ? " Karte" : " Karten");
-const byPocket = (a, b) => (g.cards[a]?.pocket || "").localeCompare(g.cards[b]?.pocket || "", "de", { numeric: true }) || (g.cards[a]?.name || a).localeCompare(g.cards[b]?.name || b, "de");
+// Printed trays in the order they stand on the table. A pocket reads "Rot 3 · ICE #123", or
+// "Rot 2 G–M · ICE #123" when letter dividers split the compartment. See cards.plan.
+const trays = ["Weiß", "Blau", "Schwarz", "Rot", "Grün", "Gold", "Grau"];
+function slotOf(i) {
+  const pocket = g.cards[i]?.pocket || "",
+    [, tray, divider, part] = pocket.match(/^(\S+) ([L1-6])(?: ([A-Z]–[A-Z]))?(?= · |$)/) || [];
+  if (!trays.includes(tray)) return { tray: "", name: "", rest: pocket || "Ohne Fach", rank: 99 };
+  return { tray, name: `${tray} ${divider}`, part: part || "", rest: pocket.split(" · ").slice(1).join(" · "), rank: trays.indexOf(tray) * 10 + (+divider || 0) };
+}
+// Within a compartment the cards stand in alphabetical order.
+const byPocket = (a, b) => {
+  const x = slotOf(a),
+    y = slotOf(b);
+  return x.rank - y.rank || (x.tray ? 0 : x.rest.localeCompare(y.rest, "de", { numeric: true })) || (g.cards[a]?.name || a).localeCompare(g.cards[b]?.name || b, "de");
+};
+const slotTag = (i) => {
+  const s = slotOf(i);
+  return `${s.tray ? `<span class="traytag" data-tray="${s.tray}">${s.name}${s.part ? ` <i>${s.part}</i>` : ""}</span>` : ""}<small>${e(s.rest)}</small>`;
+};
 function tile(i, button, state = "", pocket = false) {
   const c = g.cards[i];
   const face = loaded.has(picture(i)) ? mini(i) : mini(i).replace("<img ", '<img loading="lazy" ');
-  return `<div class="handcard ${state}">${face}<b>${e(c?.name || i)}</b>${pocket ? `<small>${e(c?.pocket || "Ohne Fach")}</small>` : ""}${button}</div>`;
+  return `<div class="handcard ${state}">${face}<b>${e(c?.name || i)}</b>${pocket ? slotTag(i) : ""}${button}</div>`;
 }
 // What still has to change hands with one player.
 function dealings(player, cards, sent) {
@@ -43,6 +61,31 @@ function handover(way, side, player, ids) {
     .join("");
   return `<div class="handhead"><h3>${way === "in" ? "Zurück an die Spielleitung" : side === "host" ? "Ausgeben" : "Neue Karten"} · ${ids.length}</h3>${open.length > 1 ? btn(`Alle ${open.length} ${word.toLowerCase()}`, "hand", data(open, { all: true })) : ""}</div><div class="handcards">${tiles}</div>`;
 }
+// One walk along the trays for everybody: each card goes behind the player's number in the hand-out tray.
+const picked = new Set(JSON.parse(sessionStorage.getItem("picked") || "[]"));
+let tourOpen = false;
+// The security policy forbids inline handlers; toggle does not bubble, so it is caught on the way down.
+document.addEventListener("toggle", (ev) => ev.target.isConnected && ev.target.matches?.(".tour") && (tourOpen = ev.target.open), true);
+const pickKey = (i, player) => [room, player, i].join(":");
+function togglePick(key) {
+  if (!picked.delete(key)) picked.add(key);
+  sessionStorage.setItem("picked", JSON.stringify([...picked]));
+}
+function pickTour(jobs) {
+  const list = jobs
+    .flatMap(([id, , d], n) => d.out.filter((i) => !(i in g.returns) && !confirmed("out", i).includes("host")).map((i) => ({ i, id, n: n + 1 })))
+    .sort((a, b) => byPocket(a.i, b.i) || a.n - b.n);
+  if (!list.length) return "";
+  const left = list.filter((x) => !picked.has(pickKey(x.i, x.id))).length;
+  const rows = list
+    .map(({ i, id, n }) => {
+      const key = pickKey(i, id),
+        on = picked.has(key);
+      return `<button class="pick ${on ? "on" : ""}" aria-pressed="${on}" data-action="gather" data-body="${e(JSON.stringify({ key }))}">${slotTag(i)}<b>${e(g.cards[i]?.name || i)}</b><span class="dest">→ ${n} ${who(id)}</span></button>`;
+    })
+    .join("");
+  return `<details class="tour" ${tourOpen ? "open" : ""}><summary>Sammelrunde · ${left ? `noch ${cardCount(left)}` : "alles gezogen"}</summary><p>Geh die Laden einmal von links nach rechts durch. Steck jede Karte in der Lade Ausgabe hinter die Nummer des Spielers und tippe sie hier ab.</p><div class="picks">${rows}</div></details>`;
+}
 // The game master deals with one player at a time, as at the table.
 function hostDesk() {
   const jobs = entries(g.players).map(([id, t]) => [id, t, dealings(id, t.cards, t.sent)]);
@@ -51,9 +94,9 @@ function hostDesk() {
   if (!handTo) return "";
   const [, t, d] = jobs.find(([id]) => id === handTo);
   const chips = jobs
-    .map(([id, x, y]) => {
+    .map(([id, x, y], n) => {
       const text = [y.in.length && y.in.length + " zurück", y.out.length && y.out.length + " ausgeben", g.stage === "Ende" && x.cards.length && x.cards.length + " einfordern"].filter(Boolean).join(" · ");
-      return `<button class="handchip ${id === handTo ? "on" : ""}" aria-pressed="${id === handTo}" data-action="handto" data-body="${e(JSON.stringify({ id }))}">${figure(id, true)}<span><b>${who(id)}</b><small>${text || "Alles erledigt"}</small></span></button>`;
+      return `<button class="handchip ${id === handTo ? "on" : ""}" aria-pressed="${id === handTo}" data-action="handto" data-body="${e(JSON.stringify({ id }))}">${figure(id, true)}<span><b>${n + 1} · ${who(id)}</b><small>${text || "Alles erledigt"}</small></span></button>`;
     })
     .join("");
   const demand = t.cards.length
@@ -66,7 +109,7 @@ function hostDesk() {
   };
   return panel(
     "Kartenübergabe",
-    `<p>Eine Übergabe gilt, sobald du und der Spieler sie bestätigt habt.</p><div class="handchips">${chips}</div>
+    `<p>Eine Übergabe gilt, sobald du und der Spieler sie bestätigt habt.</p>${pickTour(jobs)}<div class="handchips">${chips}</div>
  ${lost.length ? lost.map((i) => tile(i, btn("Erhalten", "hand", { player: g.returns[i].player, cards: [i], way: "in", side: "host", force: true }), "", true)).join("") : ""}
  ${d.in.length ? handover("in", "host", handTo, d.in) : ""}
  ${d.out.length ? handover("out", "host", handTo, d.out) : ""}

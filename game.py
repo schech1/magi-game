@@ -8,7 +8,7 @@ WARP=2     # seconds of a planeswalk to any place, costs one spark
 from world import (COLORS, RING, BIOMES, PLACES, PATHS, ROLES, TAGS, NPCS, QUEST_DEFAULTS, BASICS, CONDITIONS, CLUE_CAP, require, code,
                    inventory, demo, reward, distinct, in_tier, ley, routes, default_quests, LAMP)
 from tournament import standings, match, draw, advance, result
-from cards import collection
+from cards import collection, pockets
 import sphinx
 import relics
 import minigames
@@ -83,6 +83,13 @@ def upgrade(g):
     if "dig" not in g:
         relics.prepare(g)
         fresh=True
+    if not g.get("demo"):       # the printed trays are divided anew when the card pool changes
+        now=pockets()
+        for c in g["cards"].values():
+            here=now.get((c["name"],c.get("set"),c.get("number"),c.get("foil")))
+            if here and c["pocket"]!=here:
+                c["pocket"]=here
+                fresh=True
     return fresh
 
 def modernize(g):

@@ -1,6 +1,6 @@
 # Funkenreise · Übergabe an den nächsten Agenten
 
-Stand 22. Dezember 2026. Gearbeitet wird auf `master` in [schech1/magi-game](https://github.com/schech1/magi-game). Die LAN-Installation auf 192.168.1.249:8787 wurde seit dem Umbau „Funkenreise“ nicht aktualisiert.
+Stand 22. Dezember 2026. Gearbeitet wird auf `master` in [schech1/magi-game](https://github.com/schech1/magi-game). Die LAN-Installation auf 192.168.1.249:8787 läuft seit dem 23. Dezember 2026 mit `v20261223154419` (`funkenreise-v41`), Vorgänger ist `v20261223111120`.
 
 ## Was dem Nutzer wichtig ist
 
@@ -51,6 +51,7 @@ Stand 22. Dezember 2026. Gearbeitet wird auf `master` in [schech1/magi-game](htt
 - Aktionspunkte heißen Funken und erscheinen als glühende Kugeln (`orbs` in app.js). Intern heißt das Feld weiter `ap`.
 - Die Farbregionen liegen auf einem Ring (`world.RING`, WUBRG). Reisen zu Nachbarn ist kostenlos und dauert 10 Sekunden (`game.TRAVEL`). Weltenwandeln (`move` mit `warp`) erreicht jeden Ort in 2 Sekunden (`game.WARP`) und kostet einen Funken. In der Zeit läuft die Figur sichtbar über die Karte, auch bei den anderen Spielern, und der Server lehnt andere Aktionen mit „Du bist noch unterwegs.“ ab.
 - Reisen haben kein festes Zeitlimit. Die Spielleitung startet mit `omen` den Endspurt (Dauer `g["minutes"]`), alle sehen „Das Jahr neigt sich dem Ende zu“. Die eigene Figur hat einen pulsierenden Ring und ein „Du“-Schild.
+- Hochformat auf dem Handy: Es ist entweder die Karte zu sehen oder der Ort (`tall` in scene.js, `sheeted` erkennt das Hochformat). Bei der Ankunft füllt das Ortsbild einmal den Bildschirm (`landfall` in atmosphere.js, gemerkt in `greeted`), danach öffnet sich das große Fenster. „‹ Karte“ oder der Griff führt zurück, beim Reisen erscheint die Karte von selbst. Im Querformat und am Laptop stehen Karte und Ort weiter nebeneinander.
 - Mitspieler leuchten auf der Karte in der Farbe, von der sie die meisten Karten haben (`game.tint`). Der eigene Ring pulsiert dezent alle 3,2 s.
 - Beim Reisen läuft die eigene Figur im Dialog von Ort zu Ort. Die Lupe auf Karten ist ein Augen-Symbol.
 - Belohnung: Man darf weniger Karten wählen als erlaubt. Liegengelassenes bringt einen Hinweis pro Quest, in Koilos ein Treasure pro Karte (`game.finish`). Hinweise sind auf sechs begrenzt (`world.CLUE_CAP`, `game.clue`). Jeder neu entdeckte Ort bringt einen Hinweis. Auswahl und Annehmen stehen oben, ein Pfeil unten rechts zeigt weiteren Inhalt an.
@@ -63,6 +64,7 @@ Stand 22. Dezember 2026. Gearbeitet wird auf `master` in [schech1/magi-game](htt
 - Die Währung heißt in der Oberfläche „Treasure“. Die Karte zeigt die kostenlosen Wege vom Standort.
 - Handel aus der Ferne nur, wenn beide ein Petschaft besitzen. Ohne Petschaft nur gemeinsam im Bazaar of Baghdad. Handelsangebote laufen als animierte Bahnen zwischen zwei Figuren.
 - Wandernde NPCs in `g["npcs"]` (`game.wander`): Fahrender Händler (Laden ist dort, wo er steht), Norin der Vorsichtige (flieht, wenn jemand ankommt, einmal +1 Hinweis), die Wetterlicht (einmal pro Reise kostenlos zu jedem Ort). Andere Planeswalker stehen als Figuren auf der Karte und im Ortsdialog.
+- Mana-Kartei: gedruckte Laden für den Kartenpool, Lade = Farbe, Fach = Manawert (`cards.slot`, vorn in `pocket`). `cards.plan` teilt volle Fächer mit den Buchstaben D G N Q S T und legt bei Platzmangel weitere Laden an. `game.upgrade` gleicht `pocket` in laufenden Räumen mit der Datenbank ab. `pickTour` in desk.js ist die Sammelrunde über alle Spieler. Das Modell ist ein 3D-Build auf claude.ai, die Druckdateien liegen lokal in output/mana-kartei (nicht in Git).
 - Lagerfächer sieht nur die Spielleitung. Neue Abenteuer werden nur am Laptop erstellt, mit Namen. Die Leitung spielt bei Bedarf per Handy über den QR-Code mit.
 - Der Demo-Binder besteht aus echten Karten (Commons und Uncommons) aus [demo_cards.json](demo_cards.json), erzeugt mit `python3 tools/scryfall_demo.py`. Bilder kommen vom Scryfall-CDN, Handys brauchen also Internet. Beim Binder-Import sucht der Browser die Bilder per Namen über die Scryfall-API. Räume, die vor dieser Umstellung angelegt wurden, behalten die erfundenen Karten.
 - Alte Räume werden beim Laden durch `game.upgrade` ergänzt.

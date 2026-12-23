@@ -87,6 +87,17 @@ body {
   #location > .vista + * {
     margin-top: 0;
   }
+  /* Inside a place the picture is only a glow behind the name and takes no room. */
+  #location.tall > .vista.mast {
+    position: absolute;
+    inset: 0 0 auto;
+    height: 200px;
+    max-height: none;
+    margin: 0;
+    border-radius: 0;
+    pointer-events: none;
+    mask-image: linear-gradient(#000 30%, #0009 60%, transparent);
+  }
 }
 @media (max-width: 850px) and (min-aspect-ratio: 11/10) {
   .vista {
@@ -94,9 +105,162 @@ body {
   }
 }
 [data-bust] {
-  width: 100% !important;
-  margin: 0 !important;
+  width: 100%;
+  height: auto;
   display: block;
+  image-rendering: pixelated;
+}
+
+/* ── Ankunft: der Ort füllt einmal den Bildschirm ─────────────────── */
+#landfall {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  overflow: hidden;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  color: #fff6da;
+  background: linear-gradient(color-mix(in srgb, var(--tone) 24%, #0a1020), #070b16 85%);
+  animation: landfall 0.5s ease-out;
+  transition: opacity 0.5s ease-in;
+}
+#landfall.gone {
+  opacity: 0;
+  pointer-events: none;
+}
+#landfall .view {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 68%;
+  isolation: isolate;
+  mask-image: linear-gradient(#000 62%, transparent);
+  transform-origin: 50% 66%;
+  animation: approach 4.8s cubic-bezier(0.15, 0.7, 0.3, 1) both;
+}
+#landfall canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+#landfall .view:before,
+#landfall .view:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+#landfall .view:before {
+  background: var(--shade);
+  mix-blend-mode: multiply;
+}
+#landfall .view:after {
+  background: radial-gradient(ellipse at 50% 55%, transparent 45%, #050812b0);
+}
+#landfall .hero {
+  position: absolute;
+  z-index: 1;
+  width: 62px;
+  transform: translate(-50%, -88%);
+  filter: drop-shadow(0 5px 3px #0009);
+}
+#landfall .hero svg {
+  display: block;
+  width: 100%;
+}
+#landfall .motes i {
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  background: var(--tone);
+  box-shadow: 0 0 12px 2px var(--tone);
+  animation: mote 5s linear infinite;
+}
+#landfall .words {
+  position: absolute;
+  inset: 63% 26px auto;
+  display: grid;
+  justify-items: center;
+  text-align: center;
+}
+#landfall .words > * {
+  animation: words 0.8s 0.35s cubic-bezier(0.2, 0.8, 0.3, 1) both;
+}
+#landfall small {
+  font: 21px/1 Jersey, monospace;
+  color: #f3ead2;
+}
+#landfall b {
+  margin-top: 8px;
+  font: 700 clamp(46px, 15vw, 84px) / 0.92 Grenze, serif;
+  color: color-mix(in srgb, var(--tone) 55%, #fffaf0);
+  text-shadow:
+    0 3px 0 #0a1020,
+    0 0 44px var(--tone);
+  text-wrap: balance;
+  animation-delay: 0.5s;
+}
+#landfall .rule {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: min(74%, 300px);
+  margin: 16px 0 14px;
+  animation: rule 0.9s 0.8s ease-out both;
+}
+#landfall .rule:before,
+#landfall .rule:after {
+  content: "";
+  flex: 1;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--tone));
+}
+#landfall .rule:after {
+  rotate: 180deg;
+}
+#landfall .rule svg {
+  width: 18px;
+}
+#landfall em {
+  max-width: 30em;
+  font: 17px/1.45 var(--read);
+  color: #e6e3da;
+  text-wrap: pretty;
+  animation-delay: 1s;
+}
+@keyframes landfall {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes approach {
+  from {
+    transform: scale(1.5);
+  }
+}
+@keyframes words {
+  from {
+    opacity: 0;
+    translate: 0 22px;
+  }
+}
+@keyframes rule {
+  from {
+    opacity: 0;
+    scale: 0 1;
+  }
+}
+@keyframes mote {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  30% {
+    opacity: 0.9;
+  }
+  to {
+    transform: translate(14px, -190px);
+  }
 }
 
 /* ── Weltenwandeln ──────────────────────────────────────────────── */
@@ -123,7 +287,7 @@ body {
 /* ── Figur wählen ───────────────────────────────────────────────── */
 .looks {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 8px;
   margin: 6px 0 16px;
 }
@@ -131,16 +295,27 @@ body {
   display: grid;
   justify-items: center;
   gap: 2px;
-  padding: 8px 2px 5px;
+  padding: 3px 3px 5px;
   border: 1px solid #ffffff22;
   border-radius: 12px;
   background: #ffffff0a;
 }
-.look svg {
-  width: 40px;
+.look-art {
+  position: relative;
+  width: min(100%, 88px);
+}
+.look-art img {
+  border-radius: 9px;
+}
+.look-art svg {
+  position: absolute;
+  width: 40%;
+  right: -3px;
+  bottom: -2px;
+  filter: drop-shadow(0 1px 2px #090617);
 }
 .look small {
-  font: 13px/1.2 var(--read);
+  font: clamp(10px, 3vw, 13px)/1.2 var(--read);
 }
 .look.on {
   border-color: var(--gold);
@@ -490,7 +665,7 @@ body {
   }
 }
 .tv #more,
-body:has(.zoomview) #more {
+body:has(.zoomview, #landfall) #more {
   display: none;
 }
 

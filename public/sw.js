@@ -1,4 +1,4 @@
-const version = "funkenreise-v38";
+const version = "funkenreise-v45";
 self.addEventListener("install", (ev) =>
   ev.waitUntil(
     caches
@@ -13,6 +13,19 @@ self.addEventListener("install", (ev) =>
           "/desk.js",
           "/title.webp",
           "/world.webp",
+          "/hero.webp",
+          "/knight.webp",
+          "/mage.webp",
+          "/elf.webp",
+          "/goblin.webp",
+          "/necro.webp",
+          "/dwarf.webp",
+          "/leonin.webp",
+          "/haendler.webp",
+          "/wetterlicht.webp",
+          "/norin.webp",
+          "/sphinx.webp",
+          "/koilos.webp",
           "/guff.webp",
           "/ali.webp",
           "/mangara.webp",
@@ -30,8 +43,17 @@ self.addEventListener("install", (ev) =>
           "/keepers.webp",
           "/lamp.webp",
           "/lamp-empty.webp",
+          "/arena.webp",
+          "/shrine.webp",
+          "/timegate.webp",
+          "/excavation.webp",
+          "/racer0.webp",
+          "/racer1.webp",
+          "/racer2.webp",
+          "/racer3.webp",
           "/track.webp",
           "/chariots.webp",
+          "/wisp.webp",
           "/drums.webp",
           "/jersey-10.woff2",
           "/grenze-gotisch.woff2",

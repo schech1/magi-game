@@ -80,6 +80,7 @@ function announce(title, line) {
 function toast(s) {
   $("toast").hidden = false;
   $("toast").textContent = s;
+  $("toast").classList.toggle("norin", String(s).startsWith(npcInfo.norin.name));
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => ($("toast").hidden = true), 4200);
 }
@@ -355,7 +356,7 @@ function specials(c, p) {
       coins: ["1 Treasure", 1, "gold"],
       hints: ["1 Hinweis", 1, "clue"],
     };
-    const head = `<div class="talk"><div class="portrait">${sprite("sword")}</div><div><h3>Die Plünderer von Koilos</h3><small>Sie nehmen Karten und geben dir etwas dafür.</small></div></div>`;
+    const head = `${encounterArt("koilos", "Zwei Plünderer im Licht der Kristalle", !!scrapFor)}<h3>Die Plünderer von Koilos</h3><small>Sie nehmen Karten und geben dir etwas dafür.</small>`;
     if (!spare.length) return head + "<p>Du hast nichts, was sie gebrauchen könnten.</p>";
     if (!scrapFor || !deals[scrapFor])
       return `${head}<p>Was willst du haben?</p><div class="barter">${entries(deals)

@@ -21,7 +21,7 @@ function lustPicker(list) {
   const [c0, t0] = parts(dueling.wish);
   const chip = (x, on, wish, inner, cls = "") =>
     `<button type="button" class="lust ${cls} ${on ? "on" : ""}" ${colors[x] ? `style="--tone:${hue[x]}" aria-label="${lustNames[x]} Karte"` : ""} data-action="lust" data-body="${e(JSON.stringify({ part: x }))}" aria-pressed="${on}" ${on || list.includes(wish) ? "" : "disabled"}>${inner}</button>`;
-  return `<p class="pickline">Was willst du? Farbe, Rolle oder beides.</p><div class="lusts">${["W", "U", "B", "R", "G"].map((c) => chip(c, c === c0, wishOf(c, t0), sprite("gem", hue[c]))).join("")}</div>
+  return `<p class="pickline">Was willst du? Farbe, Rolle oder beides.</p><div class="lusts">${["W", "U", "B", "R", "G"].map((c) => chip(c, c === c0, wishOf(c, t0), manaSymbol(c))).join("")}</div>
  <div class="lusts">${list.filter((w) => !w.includes("|") && !colors[w]).map((t) => chip(t, t === t0, wishOf(c0, t), e(t), "word")).join("")}</div>
  ${dueling.wish ? `<p class="deal">Du verlangst: <b>${e(oneOf(dueling.wish))}</b></p>` : ""}`;
 }
@@ -45,7 +45,7 @@ function duelResult(m) {
 }
 function duelPage() {
   const { used, poor, mine, rivals, dares } = g.arena;
-  const head = (small) => `<div class="talk"><div class="portrait">${sprite("sword")}</div><div><h3>Duell in der Arena</h3><small>${small}</small></div></div>`;
+  const head = (small) => `${encounterArt("arena", "Zwei Duellantinnen im Sand der Arena von Estark", !!m || dares.length > 0 || Object.keys(rivals).length > 0)}<h3>Duell in der Arena</h3><small>${small}</small>`;
   const duels = myDuels(g),
     m = duels.find((x) => !x.winner),
     results = duels.filter((x) => x.winner).map(duelResult).join("");

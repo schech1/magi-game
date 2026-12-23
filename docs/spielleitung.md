@@ -28,6 +28,23 @@ Im Tab Leitung steht oben die Kartenübergabe. Wähle den Spieler, der gerade be
 2. Dann die nach Lagerfach sortierte Ausgabe: Du tippst „Übergeben“, der Spieler „Erhalten“. Die Foil-Fragen der Sphinx hängen daran.
 3. „Karten einfordern“ holt eine Karte zurück. Sie verschwindet sofort aus dem Inventar. War sie schon ausgegeben, bestätigt ihr danach die Rückgabe. Am Spielende forderst du so alle Karten ein.
 
+### Mana-Kartei
+
+Die gedruckte Kartei hat sieben Laden für die Karten und eine für die Ausgabe. Das Fach steht auf der Karte selbst: Die Lade ist die Farbe, die Nummer der Manawert. „Rot 3“ heißt also rote Lade, hinter Trenner 3. In jedem Fach stehen die Karten alphabetisch nach englischem Namen.
+
+- Fach 1 enthält auch Manawert 0, Fach 6 alles ab 6.
+- Mehrfarbige Karten stehen in Gold, farblose in Grau. Es zählt die Farbe der Karte, nicht die Farbidentität.
+- Alle Länder stehen in Grau hinter „L“, auch farbige.
+- Volle Fächer sind mit gelben Buchstaben-Trennern geteilt. „Rot 2 G–M“ heißt: rote Lade, Bereich 2, hinter dem gelben G. „Rot 2 A–F“ steht direkt hinter der 2. Es zählt der erste Buchstabe des englischen Namens.
+
+„Sammelrunde“ in der Kartenübergabe listet alle offenen Karten aller Spieler in der Reihenfolge der Laden. Geh die Laden einmal durch, steck jede Karte in der Lade Ausgabe hinter die Nummer des Spielers und tippe sie ab. Die Nummer steht vor dem Namen. Das Abtippen merkt sich nur dieser Browser-Tab, die Übergabe bestätigt ihr danach wie gewohnt.
+
+**Wenn der Kartenpool wächst oder schrumpft:** Nach dem Import rechnet die App die Aufteilung neu aus, auch für laufende Abenteuer. `python3 cards.py slots` zeigt, welche Laden und Trenner du brauchst, in welche Kerbe jeder Trenner kommt und welche Karten dahinter stehen.
+
+- Reicht eine Lade nicht, steht dort „Lade Rot 1 von 2“. Druck die Platte dieser Farbe noch einmal und steck die Lade neben die erste. Die Fächer laufen durch.
+- Fehlen Buchstaben, druck die letzte Platte aus `3-buchstaben-6-platten.3mf` nach. Sie enthält einen Satz D, G, N, Q, S und T.
+- Die Rechnung nimmt 0,7 mm je Karte in Hülle an. Mit dickeren Hüllen änderst du `CARD_MM` in [cards.py](../cards.py).
+
 Eine getauschte Karte lässt sich erst neu ausgeben, wenn der frühere Besitzer sie zurückgegeben hat. Spieler bestätigen nach der Reise auf der Startseite, während der Reise im Inventar. Spielst du selbst mit, genügt für deine eigenen Karten eine Bestätigung. Kann ein Spieler nicht bestätigen, etwa mit leerem Akku, schließt du die Übergabe unter „Spieler kann nicht bestätigen?“ allein ab. Das steht dann im Verlauf.
 
 In der Spielerliste korrigierst du Funken, Treasure und Hinweise und weist freie Karten per ID zu. Im Deckbau kannst du außerdem als Nothilfe bis zu vier günstige Kreaturen einer Farbe aus dem normalen Pool ergänzen. Das ist unabhängig von Commodore Guff.

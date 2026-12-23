@@ -10,17 +10,20 @@
     py cards.py special "Sphinx's Revelation"   mark as special: it glitters and cannot be lost ("-" at the end removes it)
     py cards.py special                         list special cards
     py cards.py roles                           role list with counts
+    py cards.py slots                           what to print and where each card goes in the card trays
 
 Card-level data (identity, roles, rarity, special) is stored per oracle card, so all printings share it.
 Re-importing refreshes Scryfall data and auto roles, but keeps manual roles, overrides and special marks.
 """
 import csv
 import json
+import math
 import os
 import re
 import sqlite3
 import sys
 import time
+import unicodedata
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -205,6 +208,116 @@ def import_csv(path, kind="normal", con=None, fetch=scryfall, original=original_
 def identity(card):
     return card["identity_override"] if card["identity_override"] is not None else card["color_identity"]
 
+TRAYS = dict(W="Weiß", U="Blau", B="Schwarz", R="Rot", G="Grün")
+
+def slot(colors, types, mana):
+    """Compartment in the printed trays, readable from the card itself: tray by colour, divider by mana value.
+    Lands and colourless cards share the grey tray, divider 1 also holds mana value 0, divider 6 everything above."""
+    if "Land" in types.split():
+        return "Grau L"
+    tray = "Gold" if len(colors) > 1 else TRAYS.get(colors, "Grau")
+    return f"{tray} {min(max(int(mana or 0), 1), 6)}"
+
+# The printed trays are modules: every colour has as many as its cards need, all with the same loose dividers.
+LETTERS = "DGNQST"  # letter dividers, one print plate is one set; "G" starts the cards from G on
+NOTCHES = 30        # usable notches in a tray, 7 mm apart
+CARD_MM = 0.7       # a sleeved card, on the safe side
+WISH, MOST = 30, 45 # cards behind one divider: split above WISH if there is room, add a tray above MOST
+
+def notches(count):
+    """Notches that a divider and the cards behind it take up, leaning at 12 degrees."""
+    return max(1, math.ceil((count*CARD_MM+1.6)/math.cos(math.radians(12))/7))
+
+def initial(name):
+    c = unicodedata.normalize("NFD", name.replace("Æ", "A"))[:1].upper()
+    return c if "A" <= c <= "Z" else "A"
+
+def pack(sections):
+    """Fill trays from front to back. Only a section larger than a whole tray runs on into the next."""
+    full = next(n for n in range(1000, 0, -1) if notches(n) <= NOTCHES)
+    trays, free = [[]], NOTCHES
+    for s in sections:
+        rest = s["count"]
+        while notches(rest) > free:
+            if trays[-1]:
+                trays.append([])
+                free = NOTCHES
+            else:
+                trays[-1].append(dict(s, count=full))
+                rest -= full
+                free = 0
+        trays[-1].append(dict(s, count=rest))
+        free -= notches(rest)
+    return trays
+
+def split(s):
+    """The section cut in two at the letter divider that halves it best, or None."""
+    cuts = [(abs(2*sum(n for c, n in s["letters"].items() if c < x)-s["count"]), x) for x in LETTERS
+            if any(c < x for c in s["letters"]) and any(c >= x for c in s["letters"])]
+    if not cuts:
+        return None
+    x = min(cuts)[1]
+    parts = []
+    for first, last, keep in ((s["first"], chr(ord(x)-1), lambda c: c < x), (x, s["last"], lambda c: c >= x)):
+        letters = {c: n for c, n in s["letters"].items() if keep(c)}
+        parts.append(dict(slot=s["slot"], first=first, last=last, letters=letters, count=sum(letters.values())))
+    return parts
+
+def plan(copies):
+    """Trays for a card pool of any size. Takes (slot, name) for every copy, returns {colour: [tray, ...]},
+    each tray a list of sections with slot, first and last letter and count."""
+    slots = {}
+    for key, name in copies:
+        letters = slots.setdefault(key, {})
+        letters[initial(name)] = letters.get(initial(name), 0)+1
+    result = {}
+    for colour in [*TRAYS.values(), "Gold", "Grau"]:
+        start = [dict(slot=k, first="A", last="Z", letters=slots[k], count=sum(slots[k].values()))
+                 for k in sorted(slots, key=lambda k: (k[-1] != "L", k)) if k.split()[0] == colour]
+        if not start:
+            continue
+        limit = len(pack(start))
+        while True:
+            sections, blocked = start, []
+            while True:
+                big = max((s for s in sections if s["count"] > WISH and s not in blocked), key=lambda s: s["count"], default=None)
+                if not big:
+                    break
+                i = sections.index(big)
+                parts = split(big)
+                wider = parts and sections[:i]+parts+sections[i+1:]
+                if wider and len(pack(wider)) <= limit:
+                    sections = wider
+                else:
+                    blocked.append(big)
+            if not any(s["count"] > MOST and split(s) for s in blocked):
+                break
+            limit += 1
+        result[colour] = pack(sections)
+    return result
+
+def label(section):
+    """What the game master reads: "Rot 3", or "Rot 2 G–M" when letter dividers split the compartment."""
+    whole = section["first"] == "A" and section["last"] == "Z"
+    return section["slot"]+("" if whole else f" {section['first']}–{section['last']}")
+
+def labels(copies):
+    """Label for every (slot, initial letter) of the pool."""
+    return {(s["slot"], chr(c)): label(s) for trays in plan(copies).values() for t in trays for s in t
+            for c in range(ord(s["first"]), ord(s["last"])+1)}
+
+def printing(trays):
+    """Shopping list for the printer: trays by colour, number dividers and letter dividers."""
+    dividers = {}
+    for t in trays.values():
+        seen = set()
+        for s in (s for x in t for s in x):
+            key = s["slot"].split()[1] if s["first"] == "A" else s["first"]
+            if (s["slot"], key) not in seen:
+                seen.add((s["slot"], key))
+                dividers[key] = dividers.get(key, 0)+1
+    return {c: len(t) for c, t in trays.items()}, dividers
+
 def roles_of(con, oracle_id):
     return [r for (r,) in con.execute(
         "SELECT cr.role FROM card_roles cr JOIN roles r ON r.name=cr.role WHERE cr.oracle_id=? AND cr.source!='removed' "
@@ -221,6 +334,7 @@ def collection(path=DB):
             JOIN printings p USING(scryfall_id) JOIN cards c USING(oracle_id)
             ORDER BY s.kind, p.set_code, CAST(p.collector_number AS INTEGER), p.collector_number, s.foil""").fetchall()
         cards = {}
+        place = labels([(slot(r["colors"], r["types"], r["cmc"]), r["name"]) for r in rows for _ in range(r["quantity"])])
         for r in rows:
             tags = roles_of(con, r["oracle_id"])
             for english, german in (("Creature", "Kreatur"), ("Land", "Land"), ("Artifact", "Artefakt")):
@@ -230,7 +344,7 @@ def collection(path=DB):
                         special=bool("special" in r.keys() and r["special"]) or r["kind"] in ("legend", "quest"),
                         mana=int(r["cmc"] or 0), type=r["type_line"], rarity=("rarity_override" in r.keys() and r["rarity_override"]) or r["rarity"], foil=bool(r["foil"]),
                         set=r["set_code"].upper(), number=r["collector_number"], img="/img/"+r["scryfall_id"]+".jpg",
-                        pocket=f"{r['set_code'].upper()} #{r['collector_number']}{' · Foil' if r['foil'] else ''}")
+                        pocket=f"{place[slot(r['colors'], r['types'], r['cmc']), initial(r['name'])]} · {r['set_code'].upper()} #{r['collector_number']}{' · Foil' if r['foil'] else ''}")
             if CYCLING.search(r["oracle_text"] or ""):
                 base["cycles"] = True
             if RAISES.search(r["oracle_text"] or ""):
@@ -240,6 +354,15 @@ def collection(path=DB):
         return cards or None
     finally:
         con.close()
+
+_pockets = {}
+def pockets(path=DB):
+    """Current compartment of every printing in stock. Follows the database, so a running game keeps up with the pool."""
+    stamp = (str(path), Path(path).stat().st_mtime_ns) if Path(path).is_file() else None
+    if _pockets.get("stamp") != stamp or not stamp:
+        cards = (collection(path) or {}).values() if stamp else ()
+        _pockets.update(stamp=stamp, map={(c["name"], c["set"], c["number"], c["foil"]): c["pocket"] for c in cards})
+    return _pockets["map"]
 
 def image_url(scryfall_id, path=DB):
     if not Path(path).is_file():
@@ -334,6 +457,31 @@ def main(args):
                 LEFT JOIN printings p ON p.oracle_id=cr.oracle_id LEFT JOIN stock s ON s.scryfall_id=p.scryfall_id
                 GROUP BY r.name ORDER BY r.position"""):
             print(f"{role}: {n} Karten, {copies} Exemplare")
+    elif cmd == "slots":
+        rows = con.execute("""SELECT s.quantity, c.name, c.colors, c.types, c.cmc FROM stock s
+            JOIN printings p USING(scryfall_id) JOIN cards c USING(oracle_id)""").fetchall()
+        copies = [(slot(r["colors"], r["types"], r["cmc"]), r["name"]) for r in rows for _ in range(r["quantity"])]
+        trays, place = plan(copies), labels(copies)
+        count, dividers = printing(trays)
+        names = {}
+        for key, name in copies:
+            behind = names.setdefault(place[key, initial(name)], {})
+            behind[name] = behind.get(name, 0)+1
+        print(f"{len(copies)} Karten. Das brauchst du:")
+        print("  Laden: "+", ".join(f"{n}x {c}" for c, n in count.items())+", 1x Ausgabe")
+        print("  Zahlen-Trenner: "+", ".join(f"{dividers[d]}x {d}" for d in "L123456" if d in dividers)+", dazu 1 bis 8 für die Ausgabe")
+        print("  Buchstaben-Trenner: "+(", ".join(f"{dividers[d]}x {d}" for d in LETTERS if d in dividers) or "keine"))
+        for colour, parts in trays.items():
+            for n, tray in enumerate(parts, 1):
+                used = sum(notches(s["count"]) for s in tray)
+                print(f"\n=== Lade {colour}{f' {n} von {len(parts)}' if len(parts) > 1 else ''} · {sum(s['count'] for s in tray)} Karten · {used} von {NOTCHES} Kerben belegt")
+                at = 1
+                for s in tray:
+                    divider = s["slot"].split()[1] if s["first"] == "A" else s["first"]
+                    print(f"\n{label(s)} · {s['count']} {'Karte' if s['count'] == 1 else 'Karten'} · Trenner {divider} in Kerbe {at}")
+                    at += notches(s["count"])
+                    for name, k in sorted(names[label(s)].items()):
+                        print(f"  {k}x {name}")
     else:
         raise SystemExit("Unbekannter Befehl. py cards.py help")
 
