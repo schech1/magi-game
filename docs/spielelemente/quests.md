@@ -2,14 +2,15 @@
 
 | Quest | Ort | Funken | Karten | Häufigkeit |
 |---|---|---|---|---|
-| Erkunde … | jeder Ort | 1 | alle 3, dazu 1 Treasure, in den Farbregionen auch 3 Standardländer | einmal pro Spieler |
+| Erkunde … | Farbregionen, Caves of Koilos, Tocasia's Dig Site | 1 | alle 3, dazu 1 Treasure, in den Farbregionen auch 3 Standardländer | einmal pro Spieler |
 | günstige Quest | jede Farbregion | 1 | 2 von 4 | wiederholbar |
 | Expedition | jede Farbregion | 2 | 3 von 6 | wiederholbar, 2 Hinweise zum Freischalten |
 | Feilschen im Basar | Bazaar of Baghdad | 2 | 3 von 6, dazu 1 Treasure | wiederholbar |
 | Tief in den Höhlen von Koilos | Caves of Koilos | 1 | 2 von 4 Artefakten | wiederholbar |
+| Die Kämpfer von Estark | Arena von Estark | 1 | 2 von 4 Kreaturen aller Farben | wiederholbar |
 | Relikte der Thran | Tocasia's Dig Site | 2 | 3 von 6 Artefakten, mindestens ein Rare dabei | wiederholbar, 2 Hinweise zum Freischalten |
 
-**Erkunden** gibt es im ganzen Spiel nur einmal pro Ort und Spieler, ohne Auswahl. Zwischen den Farbregionen findest du Karten der Nachbarregionen, im Basar beliebige, an Tocasia's Dig Site Artefakte. An der Dig Site bekommst du zusätzlich eine Archaeological Dig, in den Caves of Koilos eine Henge of Ramos. Von beiden besonderen Karten gibt es acht Stück.
+**Erkunden** gibt es im ganzen Spiel nur einmal pro Ort und Spieler, ohne Auswahl. In den Caves of Koilos findest du schwarze und rote Karten, an Tocasia's Dig Site Artefakte. An der Dig Site bekommst du zusätzlich eine Archaeological Dig, in den Caves of Koilos eine Henge of Ramos. Von beiden besonderen Karten gibt es acht Stück.
 
 ## Quests für besondere Karten
 
@@ -21,8 +22,9 @@
 | Der Steinkreis | Yavimaya | 1 | ein Ramos-Artefakt deiner Wahl, jedes nur einmal | einmal pro Spieler, mit Henge of Ramos |
 | Das Land unter dem Spiegel | Reflecting Pool | 1 | ein Land mit Cycling deiner Wahl, solange der Vorrat reicht | einmal pro Spieler, sobald solche Länder im Bestand sind |
 | Der Brunnen der verlorenen Träume | Reflecting Pool | 0 | Well of Lost Dreams | einmal am Tisch, mit 4 Karten der Rolle Lebensgewinn |
-| Jagd an den umkämpften Klippen | Llanowar | 3 | Rhox, Krosan Warchief und Contested Cliffs | einmal am Tisch, mit Wald, Gebirge und 3 Bestien |
-| Kookus und seine Hüter | Shiv | 3 | Kookus und alle vier Keeper of Kookus | einmal am Tisch, ab Runde 2 |
+| Jagd an den umkämpften Klippen | Llanowar und Shiv | 3 | Rhox, Krosan Warchief und Contested Cliffs | einmal am Tisch, mit Wald, Gebirge und 3 Bestien |
+| Die gestohlene Lampe | beim Dieb | 0 | Aladdin's Lamp | einmal am Tisch, ab Runde 2, nach dem Gespräch mit den Hütern |
+| Kookus und seine Hüter | Shiv | 2 | Kookus und alle vier Keeper of Kookus | einmal am Tisch, ab Runde 2, gegen Aladdin's Lamp |
 | Der Sonnenkelch | zufälliger Ort | 1 | Sol Grail | einmal am Tisch, ab Runde 2 |
 | vier Himmelsrichtungen | siehe unten | 0 | je ein Star Compass | einmal am Tisch, 2 Hinweise |
 
@@ -31,6 +33,14 @@ Eine Quest erscheint nur, solange ihre Karten im Bestand und frei sind. Mehrere 
 **Die Sternkompasse:** Der hohe Norden liegt in Benalia, der ferne Osten in der Tolarianischen Akademie, der tiefe Süden in den Caves of Koilos und der wilde Westen in Llanowar. Jeder findet nur einen selbst, danach bekommst du die anderen Gerüchte nicht mehr zu hören. Weitere Kompasse gibt es nur im Tausch. Ein Kompass zeigt nach Hause: Weltenwandeln in dein Startgebiet kostet dich keine Funken mehr, so oft du willst. Mit allen vier gilt das für jeden Ort.
 
 **Der Steinkreis:** Sobald du deine Henge of Ramos hast, leuchtet er in Yavimaya einmal auf der Weltkarte auf. Erst dann erscheint dort die Quest.
+
+**Die Hüter von Kookus** stehen in Shiv, jemand hat ihre Lampe gestohlen. Fragst du nach, beschreiben sie den Dieb, ohne den Namen zu nennen. Es ist jedes Mal zufällig Agatha, Torsten, Ali, Guff, der Stoische Champion oder Tocasia. Nur wer mit den Goblins gesprochen hat, kann dort nach der Lampe fragen und bekommt sie geschenkt. Wer die Lampe zurückbringt, gibt sie ab und bekommt Kookus samt seinen vier Hütern. Die Lampe lässt sich auch tauschen.
+
+**Die Klippen** zeigen in Llanowar und Shiv schon vorher, was dir für die Jagd noch fehlt.
+
+**Der Ruf der Sippe:** In Yavimaya rufst du einmal pro Reise für 1 Funken Elfen, Goblins, Zombies, Soldaten oder Bestien. Dafür brauchst du schon drei Kreaturen des Volkes. Du siehst vier und behältst zwei. Wer als Erstes acht Kreaturen eines Volkes hat, bekommt dort ohne Funken den Schatz: Priest of Titania, Goblin Marshal, Bad Moon, Crusade oder Ravenous Baloth.
+
+**Der Altar von Urborg:** Du opferst eine Kreatur und 1 Funken und wählst zwei von vier schwarzen Karten, die Kreaturen aus dem Friedhof holen. Das geht beliebig oft. Wer stattdessen drei Kreaturen desselben Volkes auf einmal gibt, bekommt für 1 Funken Patriarch's Bidding. Das geht nur einmal am Tisch.
 
 **Der Stoische Champion** steht in der Arena von Estark. Einmal pro Reise gibst du ihm 1 Funken und eine deiner Karten und wählst ein Paket aus vier Karten: 2 Stoic Champion, 2 Lightning Rift, 2 Warped Researcher, 2 Invigorating Boon oder 1 Astral Slide. Den Rest füllen Karten mit Cycling, zuerst in der Farbe des Pakets und in deiner stärksten anderen Farbe. Die Hauptkarten gibt es nur bei ihm.
 

@@ -70,6 +70,7 @@ def result(g,me,admin,d):
     require(m and m["pair"][1] and (admin or me in m["pair"]),"Keine Partie.")
     require(m["round"]==g["round"] and not m.get("closed") and
             ((m["kind"]=="Arena" and g["stage"]=="Reise") or g["stage"]==m["kind"]),"Partie abgeschlossen.")
+    require("prize" not in m,"Der Einsatz ist schon vergeben.")
     win=d["winner"]
     require(win in m["pair"] or win=="draw" and m["kind"]=="Swiss","Bei Gleichstand erneut spielen.")
     if admin and d.get("override"):
@@ -80,5 +81,8 @@ def result(g,me,admin,d):
         if prev and prev[0]!=me and prev[1]==win:
             m.update(winner=win,proposal=None)
         else:
+            if prev and prev[0]!=me:
+                m["disputed"]=True
             m["proposal"]=[me,win]
+    return m
 

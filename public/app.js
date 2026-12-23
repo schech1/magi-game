@@ -371,13 +371,7 @@ function specials(c, p) {
  <div class="commands">${primary("Abgeben für " + label, "scrap", { resource: scrapFor }, scrapIds.size !== need)}${btn("Zurück", "scrapfor", { resource: "" })}</div>`;
   }
   if (c === "V") return sphinxPage(p);
-  if (c === "A") {
-    const rivals = entries(g.players).filter(
-      ([i, t]) => i !== g.me && t.loc === "A",
-    );
-    return `<div class="talk"><div class="portrait">${sprite("sword")}</div><div><h3>Arena von Estark</h3><small>Ein Duell pro Reise, ohne Turnierpunkte. Beide müssen hier sein.</small></div></div>
- <div class="row">${rivals.map(([player, t]) => btn(t.name + " herausfordern", "arena", { player })).join("") || "<p>Niemand da, den du fordern könntest.</p>"}</div>${games("Arena")}`;
-  }
+  if (c === "A") return duelPage() + (g.admin ? referee() : "");
   if (c === "P") return shrine(p);
   return "";
 }
@@ -485,6 +479,11 @@ function games(kind) {
     })
     .join("");
 }
+// The game master can settle a duel nobody confirms.
+function referee() {
+  const open = g.games.filter((m) => m.kind === "Arena" && m.round === g.round && !m.closed && !m.winner && m.stakes);
+  return open.length ? fold("Spielleitung: Duell entscheiden", open.map((m) => m.pair.map((winner) => btn(g.players[winner].name, "result", { id: m.id, winner, override: true })).join("")).join("")) : "";
+}
 function ladder() {
   const rows = byRank(),
     most = Math.max(1, ...rows.map(([, s]) => s.points));
@@ -553,6 +552,7 @@ const kinds = {
   fixed: "Legendäre Karte",
   bundle: "Feste Questkarten (nur eingebaute Quests)",
   ruin: "Schaden und Zerstörung in Rot oder Schwarz",
+  fighters: "Kreaturen aller Farben",
   choice: "Eine von mehreren Questkarten (nur eingebaute Quests)",
 };
 const tiers = {

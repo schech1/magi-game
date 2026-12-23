@@ -34,6 +34,8 @@ QUEST_DEFAULTS = dict(tag="", need="", count=0, coins=0, hints=0, fixed="", phas
                       # Outside the five regions: colours the cards come from, a card everybody finds once,
                       # and rare cards that are certain to be shown.
                       area="", gift="", rare=0,
+                      # A second place where the same quest can be taken.
+                      also="",
                       # Fixed quest cards by name: a "bundle" hands over all of them, a "choice" one.
                       cards=[],
                       # Chance in percent that one of the cards is a basic land of the region.
@@ -52,6 +54,9 @@ RAMOS = ["Skull of Ramos", "Eye of Ramos", "Heart of Ramos", "Tooth of Ramos", "
 CYCLING_LANDS = ["Secluded Steppe", "Lonely Sandbar", "Barren Moor", "Forgotten Cave", "Tranquil Thicket",
                  "Drifting Meadow", "Remote Isle", "Polluted Mire", "Smoldering Crater", "Slippery Karst"]
 
+# The keepers of Kookus wait for it in Shiv.
+LAMP = "Aladdin's Lamp"
+
 def default_quests():
     out = []
     def add(**q):
@@ -61,14 +66,13 @@ def default_quests():
         add(key="erkunde"+c, loc=c, title="Erkunde "+PLACES[c], kind="cards", cost=1, show=3, take=3, limit="player", coins=1, rarity="common")
         add(key="streif"+c, loc=c, title=cheap, kind="cards", cost=1, show=4, take=2, rarity="common", basics=BASIC_CHANCE)
         add(key="expedition"+c, loc=c, title=rich, kind="rich", cost=2, show=6, take=3, price_hints=2, rarity="uncommon", basics=BASIC_CHANCE)
-    # Exploring works everywhere. Between the regions you find what the neighbours left behind, but no basic lands.
-    for c, kind, area in (("H", "any", ""), ("S", "cards", "GW"), ("V", "cards", "WU"),
-                          ("A", "cards", "UB"), ("X", "cards", "BR"), ("D", "artifacts", "")):
+    # Outside the five regions only the two ruins can be explored. Every other place has something of its own.
+    for c, kind, area in (("X", "cards", "BR"), ("D", "artifacts", "")):
         add(key="erkunde"+c, loc=c, title="Erkunde "+PLACES[c], kind=kind, cost=1, show=3, take=3, limit="player", coins=1,
             rarity="common", area=area, gift={"D":"Archaeological Dig","X":"Henge of Ramos"}.get(c,""))
     add(key="schein", loc="U", title="Der Bibliotheksschein", kind="sign", cost=1, show=4, take=1, limit="player")
-    add(key="wurzeln", loc="S", title="Yavimayas Wurzeln", kind="wild", cost=2, show=2, take=2, limit="player")
     add(key="feilschen", loc="H", title="Feilschen im Basar", kind="any", cost=2, show=6, take=3, coins=1, rarity="uncommon")
+    add(key="kampf", loc="A", title="Die Kämpfer von Estark", kind="fighters", cost=1, show=4, take=2, rarity="common")
     add(key="koilos", loc="X", title="Tief in den Höhlen von Koilos", kind="artifacts", cost=1, show=4, take=2, rarity="uncommon")
     add(key="relikte", loc="D", title="Relikte der Thran", kind="artifacts", cost=2, show=6, take=3, price_hints=2, rarity="uncommon", rare=1)
     # Quests for fixed quest cards. They only appear when the cards are in the binder.
@@ -78,10 +82,11 @@ def default_quests():
     bundle(["Ash Barrens", "Evolving Wilds", "Mana Prism"], key="licht", loc="P", title="Das gebrochene Licht", cost=2, limit="player")
     bundle(["Well of Lost Dreams"], key="brunnen", loc="P", title="Der Brunnen der verlorenen Träume", cost=0, limit="global",
            cond="role", need="Lebensgewinn", count=4)
-    bundle(["Kookus"]+["Keeper of Kookus"]*4, key="kookus", loc="R", title="Kookus und seine Hüter", cost=3, limit="global", phase=2)
+    bundle(["Kookus"]+["Keeper of Kookus"]*4, key="kookus", loc="R", title="Kookus und seine Hüter", cost=2, limit="global", phase=2,
+           cond="card", card=LAMP)
     bundle(["Rhox", "Krosan Warchief", "Contested Cliffs"], key="jagd", loc="G", title="Jagd an den umkämpften Klippen", cost=3,
-           limit="global", cond="hunt")
-    add(key="grenzo", loc="R", title="Grenzos Giftschrank", kind="ruin", cost=1, show=2, take=1, limit="player")
+           limit="global", cond="hunt", also="R")
+    add(key="grenzo", loc="R", title="Grenzos Verlies", kind="ruin", cost=1, show=2, take=1, limit="player")
     for loc, title in (("W", "Der hohe Norden"), ("U", "Der ferne Osten"), ("X", "Der tiefe Süden"), ("G", "Der wilde Westen")):
         bundle(["Star Compass"], key="kompass"+loc, loc=loc, title=title, cost=0, limit="global", cond="compass", price_hints=2)
     bundle(["Sol Grail"], key="sonnenkelch", loc="V", title="Der Sonnenkelch", cost=1, limit="global", phase=2)   # game.new() hides it anywhere
@@ -248,6 +253,8 @@ def reward(g,p,quest,pool):
     elif kind=="fixed":
         require(quest.get("fixed") in pool,"Diese Belohnung ist bereits vergeben.")
         ids=[quest["fixed"]]
+    elif kind=="fighters":  # whatever can stand in the sand, lions included
+        fill(lambda v:"Creature" in v.get("type",""))
     elif kind in ("any","artifacts"):
         def fits(v):
             return kind=="any" or "Artefakt" in v["tags"] or "Artifact" in v.get("type","")

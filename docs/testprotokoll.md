@@ -1,12 +1,12 @@
 # Tests und Grenzen
 
-Stand 22. Dezember 2026.
+Stand 23. Dezember 2026.
 
 ## Geprüft
 
-- **Regeltests:** `python3 -m unittest test_game`, 111 Tests. Sie decken unter anderem Angebote und Reservierung, Reisen und Weltenwandeln, Endspurt, Gerüchte, Schwarzmarkt, Gilde, NPC-Rat, Sphinx, Mangara, Ausgrabung, Kessel, Runen, Zeitstrudel, Handel, Rückgabe und Swiss mit verschiedenen Spielerzahlen ab.
+- **Regeltests:** `python3 -m unittest test_game`, 125 Tests. Sie decken unter anderem Angebote und Reservierung, Reisen und Weltenwandeln, Endspurt, Gerüchte, Schwarzmarkt, Gilde, NPC-Rat, Sphinx, Mangara, Ausgrabung, Kessel, Runen, Zeitstrudel, Handel, Rückgabe und Swiss mit verschiedenen Spielerzahlen ab.
 - **Tischtest:** `python3 tabletest.py` spielt gegen einen laufenden Server mit acht gleichzeitigen Spielern drei Runden bis zum Sieger. Ohne legendäre Karte im Bestand entfällt der Wettlauf um sie.
-- **Im Browser auf Handygröße:** Reise, Weltenwandeln, Endspurt, Gerücht, Schwarzmarkt, Alis Stand, Tocasias Ausgrabung, Agathas Kessel, die Runen bis zur Belohnung und mit Fehler, Mangara, graue Orte und Quests, Bezahlabfrage, Schrein, Portal, Nebel, Zeitstrudel (auch in der Fernsehansicht mit acht Spielern), Gilde und die drei Fragen der Sphinx. Meisterfrage und ihr Preis sind nur durch Regeltests geprüft.
+- **Im Browser auf Handygröße:** Reise, Weltenwandeln, Endspurt, Gerücht, Schwarzmarkt, Alis Stand, Tocasias Ausgrabung, Duelle zwischen zwei Spielern, Ruf der Sippe, Altar, Hüter von Kookus, Klippen, Kämpfer von Estark, Agathas Kessel, die Runen bis zur Belohnung und mit Fehler, Mangara, graue Orte und Quests, Bezahlabfrage, Schrein, Portal, Nebel, Zeitstrudel (auch in der Fernsehansicht mit acht Spielern), Gilde und die drei Fragen der Sphinx. Meisterfrage und ihr Preis sind nur durch Regeltests geprüft.
 
 ## Nicht geprüft
 

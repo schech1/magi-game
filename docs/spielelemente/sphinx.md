@@ -11,7 +11,7 @@ Im Visitarium stellt die Sphinx pro Reise drei kostenlose Fragen. Eine offene Fr
 
 Die Meisterfrage kostet einen Funken, einen Versuch gibt es pro Reise. Die ersten zwei Spieler, die sie schaffen, erhalten je eine Sphinx's Revelation, alle weiteren eine seltene Karte.
 
-Die meisten Fragen handeln von euch: Zauber einer Farbe, Kreaturen, Artefakte, größte Bibliothek, wer zuerst an einem Ort war, wer Guffs Hilfe brauchte oder wer der Rätselmeister ist. Ab Runde 2 kommen Duelle und ausgegebene Foils dazu. Etwa ein Viertel sind Fragen zu Karten aus eurem Pool. Bei Gleichstand zählt jede richtige Antwort. Sobald es das Länder-Karussell gibt, fragt sie auch nach bereisten Ländern.
+Die meisten Fragen handeln von euch: Zauber einer Farbe, Kreaturen, Artefakte, größte Bibliothek, wer zuerst an einem Ort war, wer Guffs Hilfe brauchte oder wer der Rätselmeister ist. Nach dem ersten Duell in der [Arena](arena.md) fragt sie nach dem letzten Sieger und dem größten Duellanten. Ab Runde 2 kommen Turnierpartien und ausgegebene Foils dazu. Etwa ein Viertel sind Fragen zu Karten aus eurem Pool. Bei Gleichstand zählt jede richtige Antwort. Sobald es das Länder-Karussell gibt, fragt sie auch nach bereisten Ländern.
 
 ## Am Spieltisch
 

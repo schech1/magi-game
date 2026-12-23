@@ -3640,3 +3640,60 @@ button.tile:not(:disabled):hover { filter: brightness(1.08); }
   inset: 0;
   background: linear-gradient(118deg, #0000 34%, #ffffff4d 34% 42%, #0000 42% 46%, #ffffff33 46% 49%, #0000 49%);
 }
+
+/* ── Duelle ─────────────────────────────────────────────────────── */
+.lusts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 6px 0 12px;
+}
+.lust {
+  display: grid;
+  place-items: center;
+  min-width: 52px;
+  min-height: 48px;
+  padding: 4px 12px;
+  border: 1px solid #ffffff24;
+  border-radius: 12px;
+  background: #0003;
+  color: inherit;
+  font: inherit;
+  font-size: 15px;
+}
+.lust svg {
+  width: 28px;
+  height: 28px;
+}
+.lust.on {
+  border-color: #ffd98a;
+  background: #ffd98a2e;
+  box-shadow: 0 0 0 1px #ffd98a;
+}
+.lust:disabled {
+  opacity: 0.28;
+}
+.beats {
+  margin: 8px 0;
+  padding: 0;
+  list-style: none;
+  line-height: 1.6;
+}
+.aside {
+  opacity: 0.75;
+}
+
+/* ── Ruf der Sippe, umkämpfte Klippen ───────────────────────────── */
+.kin .choose > small {
+  display: block;
+  font-size: 12px;
+}
+.wants {
+  margin: 10px 0;
+  padding: 0;
+  list-style: none;
+  line-height: 1.7;
+}
+.wants .done {
+  color: #9fd88a;
+}

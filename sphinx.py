@@ -88,11 +88,14 @@ def about_players(g,me):
                 seen.setdefault(c["name"],(label(c),set()))[1].add(i)
     for name,(title,travellers) in seen.items():
         who("reise"+name,f"Wer hat „{title}“ bereist?",travellers)
+    if g.get("victor"):
+        who("arenasieger","Wer verließ die Arena zuletzt als Sieger?",[g["victor"]])
+        most("duellant","Wer ist der größte Duellant der Arena?",{i:sum(m["winner"]==i and "prize" in m for m in g["games"]) for i in players})
     if g["round"]>1:
         stats=standings(g)
         wins={i:sum(m["kind"]=="Swiss" and m["winner"]==i and bool(m["pair"][1]) for m in g["games"]) for i in players}
-        most("siege","Wer hat die meisten Duelle gewonnen?",wins)
-        most("niederlagen","Wer hat die meisten Duelle verloren?",{i:stats[i]["losses"] for i in players})
+        most("siege","Wer hat im Turnier die meisten Partien gewonnen?",wins)
+        most("niederlagen","Wer hat im Turnier die meisten Partien verloren?",{i:stats[i]["losses"] for i in players})
         # Foils count once they have been handed out, so everyone had a chance to see them.
         foils={}
         for i,t in players.items():

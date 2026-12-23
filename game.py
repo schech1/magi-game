@@ -6,7 +6,7 @@ import json
 TRAVEL=10  # seconds a planeswalker walks to a neighbouring place
 WARP=2     # seconds of a planeswalk to any place, costs one spark
 from world import (COLORS, RING, BIOMES, PLACES, PATHS, ROLES, TAGS, NPCS, QUEST_DEFAULTS, BASICS, CONDITIONS, CLUE_CAP, require, code,
-                   inventory, demo, reward, distinct, in_tier, ley, routes, default_quests)
+                   inventory, demo, reward, distinct, in_tier, ley, routes, default_quests, LAMP)
 from tournament import standings, match, draw, advance, result
 from cards import collection
 import sphinx
@@ -15,6 +15,9 @@ import minigames
 import treasures
 import carousel
 import cycling
+import rites
+import lamp
+import duel
 import race
 from pathlib import Path
 
@@ -27,10 +30,11 @@ def new(title="",binder=None):
     """A fresh campaign. Uses the card database when there is one, otherwise the demo binder."""
     pool=binder if binder is not None else collection()
     g=dict(players={},stage="Lobby",round=1,total=3,minutes=5,ap=[16,12,16],
-                tie=True,places=PLACES.copy(),paths=PATHS.copy(),cards=pool or demo(),demo=not pool,
+                tie=True,places=PLACES.copy(),paths=PATHS.copy(),cards=dict(pool or demo()),demo=not pool,
                 quests=default_quests(),taken=[],shop=[],returns={},games=[],log=[],trades=[],
                 clock=0,paused=0,deadline=0,rev=0,winner=None,layout=LAYOUT,title=title.strip()[:48] or "Schatten über Dominaria")
     next(q for q in g["quests"] if q["key"]=="sonnenkelch")["loc"]=random.choice(list(g["places"]))
+    lamp.steal(g)
     upgrade(g)
     return g
 
@@ -493,7 +497,7 @@ def quests(g,p,pool):
     options=[]
     for q in g["quests"]:
         k=q["key"]
-        if q["loc"]!=c or q.get("phase",1)>g["round"]:
+        if c not in (q["loc"],q.get("also")) or q.get("phase",1)>g["round"]:
             continue
         limit=q.get("limit","repeat")
         if (limit=="player" and k in p["done"]) or (limit=="phase" and k in p["flags"]) or (limit=="global" and k in g["taken"]):
@@ -537,7 +541,7 @@ def finish(g,p,chosen):
     gain(g,p,chosen)
     left=o["take"]-len(chosen)
     msg=""
-    if o["q"].get("kind") in ("market","guild","sphinx","relic","choice"):
+    if o["q"].get("kind") in ("market","guild","sphinx","relic","choice","rite"):
         pass                # black market, guild and Sphinx give nothing back for what you leave
     elif left and o["q"].get("kind")=="artifacts":
         p["coins"]+=left    # artefacts left in Koilos are melted down into Treasure
@@ -588,6 +592,9 @@ def explore(g,p,d,pool):
     if limit=="global":
         require(k not in g["taken"],"Ein anderer Planeswalker war schneller.")
         g["taken"].append(k)
+        if k=="kookus":     # the lamp stays with the djinn
+            for i in [i for i in p["cards"] if g["cards"][i]["name"]==LAMP][:1]:
+                discard(g,p,i)
         log(g,p["name"]+" hat „"+q["title"]+"“ vollendet.")
         feat(g,next(i for i,t in g["players"].items() if t is p),q["title"],loc)
     if k not in p["deeds"]:
@@ -611,6 +618,7 @@ def start(g):
     log(g,"Die Reise beginnt · Runde "+str(g["round"]))
 
 def close_travel(g):
+    duel.close(g)
     for p in g["players"].values():
         while p["offer"]:       # a deal closed right now can bring a prize of its own
             finish(g,p,p["offer"]["ids"][:p["offer"]["take"]])
@@ -635,7 +643,7 @@ def tick(g):
 
 
 def busy(g):
-    return {i for t in g["trades"] for i in t["ids"]}
+    return {i for t in g["trades"] for i in t["ids"]}|duel.locked(g)
 
 def tint(g,p):
     """The colour a planeswalker owns most cards of, for their glow on the map."""
@@ -772,6 +780,16 @@ def special(g,me,p,d,pool):
         return relics.dig(g,me,p,d["tile"])
     elif action=="brew":
         return minigames.brew(g,p,d["cards"],pool)
+    elif action=="kin":
+        return rites.call(g,p,d["tribe"],pool)
+    elif action=="heirloom":
+        return rites.heirloom(g,p,d["tribe"],pool)
+    elif action=="altar":
+        return rites.sacrifice(g,p,d["cards"],pool)
+    elif action=="listen":
+        return lamp.listen(g,p,pool)
+    elif action=="lamp":
+        return lamp.fetch(g,me,p)
     elif action=="champion":
         return cycling.trade(g,p,d["pack"],d["card"],pool)
     elif action=="runes":
@@ -835,11 +853,9 @@ def special(g,me,p,d,pool):
     elif action=="answer":
         return answer(g,p,d["answer"],pool)
     elif action=="arena":
-        other=d["player"]
-        require(me!=other and loc==players[other]["loc"]=="A" and "arena" not in p["flags"]+players[other]["flags"],"Beide müssen in der Arena sein und noch kein Duell haben.")
-        match(g,me,other,"Arena")
-        for i in (me,other):
-            players[i]["flags"].append("arena")
+        return duel.dare(g,me,d)
+    elif action=="reply":
+        return duel.reply(g,me,d)
     elif action=="trade":
         other=d["player"]
         b=players[other]
@@ -887,7 +903,7 @@ def configure(g,d):
         require(d["loc"] in g["places"] and d["loc"]!=key,"Unbekannter Ort.")
         g["paths"][key]=[d["loc"]]
     elif d["action"]=="quest":
-        kinds=("lands","cards","rich","any","artifacts","wild","sign","fixed","bundle","choice","ruin")
+        kinds=("lands","cards","rich","any","artifacts","wild","sign","fixed","bundle","choice","ruin","fighters")
         for k,v in (("price_hints",0),("price_coins",0),("near",1),("rarity","")):
             d.setdefault(k,v)
         require(d["rarity"] in ("","common","uncommon"),"Rarität prüfen.")
@@ -1003,7 +1019,9 @@ def act(g,me,admin,d):
         log(g,t["name"]+" ist ausgestiegen.")
         return
     if a=="result":
-        return result(g,me,admin,d)
+        m=result(g,me,admin,d)
+        duel.settle(g,m)
+        return ""
     if a=="aid":
         require(admin and g["stage"]=="Deckbau","Nur im Deckbau durch die Spielleitung möglich.")
         t=g["players"][d["player"]]
@@ -1137,18 +1155,36 @@ def view(g,me,admin):
             v["herald"]=treasures.herald(g,p,pool)
             if p["loc"]=="R":
                 v["grenzo"]=race.talk(g)
+                v["keepers"]=lamp.keepers(g,p,pool)
+            if p["loc"] in ("G","R") and any(q["key"]=="jagd" and q["key"] not in g["taken"] and all(treasures.find(pool,q["cards"])) for q in g["quests"]):
+                v["cliffs"]=treasures.tracks(g,p)
+            if p["loc"]=="S":
+                v["kin"]=rites.kin(g,p,pool)
+                for x in v["kin"]["tribes"]:
+                    expose(x["card"])
             if p["loc"]=="A":
+                v["arena"]=duel.arena(g,me,p)
+                for i in v["arena"]["mine"]+[t["stake"] for t in v["arena"]["dares"] if t["legendary"]]:
+                    expose(i)
+                for m in g["games"]:
+                    if m["kind"]=="Arena" and me in m["pair"] and m["round"]==g["round"]:
+                        for i in list(m.get("stakes",{}).values())+[m.get("prize","")]:
+                            expose(i)
                 v["champion"]=cycling.champion(g,p,pool)
                 for x in (v["champion"] or dict(packs=[]))["packs"]:
                     expose(x["card"])
             if p["loc"]=="W":
                 v["range"]=treasures.shooting(g,p)
+            if lamp.suspect(g,p)==p["loc"]:
+                v["thief"]=g["thief"]
             v["alive"]=relics.alive(g,me,p)
             if relics.mangara(g,me,p,p["loc"]):
                 found=relics.tokens(g,p,p["loc"])
                 v["mangara"]=dict(wants=RING[p["loc"]],cards=found,ready=relics.sealed(found))
             if p["loc"]=="B":
                 v["cauldron"]=minigames.cauldron(g,p,pool)
+                v["altar"]=rites.altar(g,p,pool)
+                expose((v["altar"] or {}).get("secret",""))
             if p["loc"]=="U":
                 v["circle"]=minigames.circle(p)
             if p["loc"]=="D":

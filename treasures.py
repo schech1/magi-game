@@ -105,12 +105,18 @@ def guided(g,p):
     n=compasses(g,p)
     return list(g["places"]) if n>=4 else [p["home"]] if n else []
 
-def hunter(g,p):
-    """Forests, mountains and three beasts: ready for the hunt at the contested cliffs."""
+BEASTS=3
+def tracks(g,p):
+    """What the hunt at the contested cliffs asks for: forests, mountains and three beasts."""
     cards=[g["cards"][i] for i in p["cards"]]
     def owns(c,word):
         return p["lands"][c]>0 or any("Land" in x["tags"] and word in x.get("type","") for x in cards)
-    return owns("G","Forest") and owns("R","Mountain") and sum("Creature" in x.get("type","") and "Beast" in x["type"].split() for x in cards)>=3
+    return dict(forest=owns("G","Forest"),mountain=owns("R","Mountain"),need=BEASTS,
+                beasts=sum("Creature" in x.get("type","") and "Beast" in x["type"].split() for x in cards))
+
+def hunter(g,p):
+    t=tracks(g,p)
+    return t["forest"] and t["mountain"] and t["beasts"]>=BEASTS
 
 # ── The shooting range of Benalia: three shots, the target shrinks, once per campaign.
 SHOTS=3

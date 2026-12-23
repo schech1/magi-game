@@ -6,6 +6,9 @@ import time
 from game import *
 import game
 import race
+import relics
+import lamp
+import rites
 import server
 
 class Campaign(unittest.TestCase):
@@ -220,7 +223,7 @@ class Campaign(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.do("bazaar",1,card=card)
         keys=[q["key"] for q in quests(g,self.p,inventory(g))]
-        self.assertEqual(keys,["erkundeH","feilschen"])
+        self.assertEqual(keys,["feilschen"])
         g["stage"]="Swiss"; g["round"]=2
         start(g)
         self.assertEqual(len(g["bazaar"]),8)
@@ -481,7 +484,7 @@ class Collection(unittest.TestCase):
         self.assertEqual(woodland["color"],"G")
         self.assertIn("Land",woodland["tags"])
         self.assertTrue(any(c["foil"] for c in cards))
-        self.assertTrue(all(c["img"].startswith("/img/") and c["rarity"] and c["set"] for c in cards))
+        self.assertTrue(all((c["img"].startswith("/img/") or c.get("placeholder")) and c["rarity"] and c["set"] for c in cards))
         self.assertTrue(all(t in ROLES+["Kreatur","Land","Artefakt"] for c in cards for t in c["tags"]))
         research=next(c for c in cards if c["name"]=="Compulsive Research")
         self.assertNotIn("Discard",research["tags"])
@@ -588,11 +591,132 @@ class Treasures(unittest.TestCase):
     def test_kookus_comes_with_all_keepers(self):
         self.p["loc"]=self.q["loc"]="R"
         self.assertNotIn("kookus",self.keys(self.p))
+        self.assertIsNone(view(self.g,self.ids[0],False)["keepers"])
         self.g["round"]=2
+        self.assertNotIn("kookus",self.keys(self.p))
+        see=lambda n=0:view(self.g,self.ids[n],False)
+        self.assertEqual((see()["keepers"]["lamp"],see()["keepers"]["thief"]),(False,""))
+        home=lamp.THIEVES[self.g["thief"]]
+        self.p["loc"]=self.q["loc"]=home
+        self.assertNotIn("thief",see())
+        with self.assertRaises(ValueError):
+            self.do("lamp")
+        self.p["loc"]="R"
+        self.do("listen")
+        self.assertEqual(see()["keepers"]["thief"],self.g["thief"])
+        self.assertIn(home,see()["alive"])
+        self.p["loc"]=home
+        self.assertEqual(see()["thief"],self.g["thief"])
+        self.assertNotIn("thief",see(1))        # who has not talked to the goblins knows nothing
+        ap=self.p["ap"]
+        self.do("lamp")
+        self.claim()
+        self.assertEqual((self.names(self.p),self.p["ap"]),(["Aladdin's Lamp"],ap))
+        self.assertNotIn("thief",see())
+        self.p["loc"]="R"
+        self.assertTrue(view(self.g,self.ids[0],False)["keepers"]["lamp"])
         self.do("take",key="kookus")
         self.claim()
         self.assertEqual(self.names(self.p),["Keeper of Kookus"]*4+["Kookus"])
         self.assertNotIn("kookus",self.keys(self.q))
+        self.assertIsNone(view(self.g,self.ids[0],False)["keepers"])
+
+    def test_the_binder_stays_untouched(self):
+        self.assertFalse(any(c["name"]=="Aladdin's Lamp" for c in self.pool.values()))
+        binder=dict(self.pool)
+        new(binder=binder)
+        self.assertEqual(len(binder),len(self.pool))
+
+    def test_fighters(self):
+        self.p["loc"]="A"
+        self.do("take",key="kampf")
+        o=self.claim()
+        self.assertEqual((len(o["ids"]),o["take"]),(4,2))
+        self.assertTrue(all("Creature" in self.g["cards"][i]["type"] for i in o["ids"]))
+        self.assertIn("kampf",self.keys(self.p))
+
+    def of(self,tribe):
+        return lambda c:c["kind"]=="normal" and "Creature" in c["type"] and tribe in c["type"].split()
+
+    def test_call_of_the_kin(self):
+        g,p=self.g,self.p
+        p["loc"]="S"
+        self.give(p,self.of("Elf"),2)
+        with self.assertRaises(ValueError):
+            self.do("kin",tribe="Elf")
+        self.give(p,self.of("Elf"),1)
+        with self.assertRaises(ValueError):
+            self.do("kin",tribe="Goblin")
+        ap=p["ap"]
+        self.do("kin",tribe="Elf")
+        o=self.claim()
+        self.assertEqual((len(o["ids"]),len(p["cards"]),p["ap"]),(4,5,ap-1))
+        self.assertTrue(all("Elf" in g["cards"][i]["type"].split() for i in o["ids"]))
+        with self.assertRaises(ValueError):
+            self.do("kin",tribe="Elf")
+        self.assertTrue(view(g,self.ids[0],False)["kin"]["used"])
+
+    def test_heirlooms_go_to_the_first(self):
+        g,p,q=self.g,self.p,self.q
+        self.assertTrue(all(x["free"] and x["left"] for x in rites.kin(g,p,inventory(g))["tribes"]))
+        p["loc"]=q["loc"]="S"
+        self.give(p,self.of("Zombie"),7)
+        with self.assertRaises(ValueError):
+            self.do("heirloom",tribe="Zombie")
+        self.give(p,self.of("Zombie"),1)
+        self.give(q,self.of("Zombie"),8)
+        self.assertIn("S",relics.alive(g,self.ids[0],p))
+        self.do("heirloom",tribe="Zombie")
+        self.claim()
+        self.assertIn("Bad Moon",self.names(p))
+        with self.assertRaises(ValueError):
+            self.do("heirloom",1,tribe="Zombie")
+
+    def test_altar(self):
+        g,p=self.g,self.p
+        p["loc"]="B"
+        self.give(p,self.of("Goblin"),4)
+        self.give(p,lambda c:c["kind"]=="normal" and "Sorcery" in c["type"],1)
+        self.assertEqual(len(view(g,self.ids[0],False)["altar"]["cards"]),4)
+        with self.assertRaises(ValueError):
+            self.do("altar",cards=[p["cards"][-1]])
+        victim,ap=p["cards"][0],p["ap"]
+        self.do("altar",cards=[victim])
+        self.assertNotIn(victim,p["cards"])
+        o=self.claim()
+        self.assertEqual((p["ap"],o["take"]),(ap-1,2))
+        self.assertTrue(all(g["cards"][i]["raises"] for i in o["ids"]))
+        self.assertNotIn("Patriarch's Bidding",self.names(p))
+
+    def test_the_patriarch_wants_one_tribe(self):
+        g,p=self.g,self.p
+        p["loc"]=self.q["loc"]="B"
+        self.give(p,self.of("Goblin"),3)
+        self.give(p,lambda c:self.of("Soldier")(c) and "Goblin" not in c["type"],1)
+        goblins,soldier=p["cards"][:3],p["cards"][3]
+        for wrong in (goblins[:2]+[soldier],goblins[:2],[goblins[0]]*3):
+            with self.assertRaises(ValueError):
+                self.do("altar",cards=wrong)
+        self.assertEqual(len(p["cards"]),4)
+        ap=p["ap"]
+        self.do("altar",cards=goblins)
+        self.claim()
+        self.assertEqual((len(p["cards"]),p["ap"]),(2,ap-1))
+        self.assertIn("Patriarch's Bidding",self.names(p))
+        self.assertEqual(view(g,self.ids[0],False)["altar"]["secret"],"")
+        self.give(self.q,self.of("Elf"),3)
+        with self.assertRaises(ValueError):
+            self.do("altar",1,cards=self.q["cards"][:3])
+
+    def test_the_cliffs_lie_between_two_regions(self):
+        self.give(self.p,self.of("Beast"),3)
+        self.p["lands"].update(G=1,R=1)
+        for loc in "GR":
+            self.p["loc"]=loc
+            self.assertIn("jagd",self.keys(self.p))
+            self.assertEqual(view(self.g,self.ids[0],False)["cliffs"]["beasts"],3)
+        self.do("take",key="jagd")
+        self.assertNotIn("cliffs",view(self.g,self.ids[0],False))
 
     def test_well_needs_life(self):
         self.p["loc"]="P"
@@ -759,6 +883,154 @@ class Treasures(unittest.TestCase):
         self.assertEqual((got["cards"],got["cost"],got["take"]),(cards,3,5))
         with self.assertRaises(ValueError):
             configure(g,dict(q,action="quest",key="neu"))
+
+class Duels(unittest.TestCase):
+    """Challenges in the arena: what is asked for, who gets it, and that nobody loses a card twice."""
+    @classmethod
+    def setUpClass(cls):
+        cls.pool=game.collection()
+
+    do,claim,give,names=Treasures.do,Treasures.claim,Treasures.give,Treasures.names
+
+    def setUp(self):
+        Treasures.setUp(self)
+        self.a,self.b=self.ids[:2]
+        self.p["loc"]=self.q["loc"]="A"
+        self.give(self.p,lambda c:c["kind"]=="normal" and c["color"]=="G" and "Creature" in c["type"],2)
+        self.give(self.q,lambda c:c["kind"]=="normal" and c["color"]=="R" and "Creature" in c["type"],2)
+        self.give(self.q,lambda c:c["kind"]=="normal" and c["color"]=="U" and "Creature" in c["type"],2)
+
+    def arena(self,n=0):
+        return view(self.g,self.ids[n],False)["arena"]
+
+    def fight(self,winner):
+        m=self.g["games"][-1]
+        self.do("result",0,id=m["id"],winner=winner)
+        self.assertNotIn("prize",m)
+        self.do("result",1,id=m["id"],winner=winner)
+        return m
+
+    def test_winner_gets_what_was_asked_for(self):
+        g,p,q=self.g,self.p,self.q
+        self.assertIn("R",self.arena()["rivals"][self.b]["wishes"])
+        self.assertNotIn("W",self.arena()["rivals"][self.b]["wishes"])
+        with self.assertRaises(ValueError):
+            self.do("arena",player=self.b,wish="W")
+        self.do("arena",player=self.b,wish="R")
+        t=self.arena(1)["dares"][0]
+        with self.assertRaises(ValueError):
+            self.do("reply",0,id=t["id"],wish="R")       # nobody accepts a challenge of their own
+        self.do("reply",1,id=t["id"],wish="G")
+        before=(set(p["cards"]),set(q["cards"]))
+        m=self.fight(self.a)
+        self.claim()
+        prize=m["prize"]
+        self.assertEqual(g["cards"][prize]["color"],"R")
+        self.assertEqual((set(p["cards"]),set(q["cards"])),(before[0]|{prize},before[1]-{prize}))
+        with self.assertRaises(ValueError):
+            self.do("result",id=m["id"],winner=self.b,override=True)
+        with self.assertRaises(ValueError):
+            self.do("arena",player=self.b,wish="R")      # once per journey
+        self.assertEqual(self.arena()["rivals"],{})
+        asked={x["key"]:x["right"] for x in game.sphinx.about_players(g,self.ids[2])}
+        self.assertEqual((asked["arenasieger"],asked["duellant"]),([self.a],[self.a]))
+
+    def test_colour_and_role_together(self):
+        g,q=self.g,self.q
+        q["cards"]=[]
+        self.give(q,lambda c:c["kind"]=="normal" and c["color"]=="R" and "Creature" not in c["type"],3)
+        self.give(q,lambda c:c["kind"]=="normal" and c["color"]=="R" and "Günstige Kreatur" in c["tags"],1)
+        self.give(q,lambda c:c["kind"]=="normal" and c["color"]=="U" and c["tags"] and "Günstige Kreatur" not in c["tags"],1)
+        wanted=q["cards"][3]
+        asks=self.arena()["rivals"][self.b]["wishes"]
+        self.assertIn("R|Günstige Kreatur",asks)
+        self.assertNotIn("U|Günstige Kreatur",asks)
+        with self.assertRaises(ValueError):
+            self.do("arena",player=self.b,wish="U|Günstige Kreatur")
+        self.do("arena",player=self.b,wish="R|Günstige Kreatur")
+        self.do("reply",1,id=self.arena(1)["dares"][0]["id"],wish="G")
+        self.assertEqual(self.fight(self.a)["prize"],wanted)
+
+    def test_one_duel_of_each_kind(self):
+        g,p,q=self.g,self.p,self.q
+        for t,name in ((p,"Crusade"),(q,"Bad Moon")):
+            self.give(t,lambda c:c["kind"]=="quest" and c["name"]==name,1)
+        cards=(p["cards"][-1],q["cards"][-1])
+        self.do("arena",player=self.b,wish="R")
+        self.do("reply",1,id=self.arena(1)["dares"][0]["id"],wish="G")
+        self.fight(self.a)
+        self.claim()
+        rival=self.arena()["rivals"][self.b]
+        self.assertEqual((rival["wishes"],rival["shiny"]),([],True))
+        self.do("arena",player=self.b,card=cards[0])
+        self.do("reply",1,id=self.arena(1)["dares"][0]["id"],card=cards[1])
+        self.fight(self.b)
+        self.claim(1)
+        self.assertEqual(self.arena()["used"],[True,True])
+        asked={x["key"]:x["right"] for x in game.sphinx.about_players(g,self.ids[2])}
+        self.assertEqual((asked["arenasieger"],asked["duellant"]),([self.b],[self.a,self.b]))
+
+    def test_lands_and_glittering_cards_are_safe(self):
+        g,q=self.g,self.q
+        q["cards"]=[]
+        self.give(q,lambda c:c["kind"]=="quest" and c["color"]=="R",3)
+        self.give(q,lambda c:c["kind"]=="normal" and "Land" in c["tags"],3)
+        self.assertEqual(self.arena()["rivals"],{})
+        with self.assertRaises(ValueError):
+            self.do("arena",player=self.b,wish="R")
+
+    def test_legendary(self):
+        g,p,q=self.g,self.p,self.q
+        shiny=lambda name:lambda c:c["kind"]=="quest" and c["name"]==name
+        self.give(p,shiny("Crusade"),1)
+        crusade=p["cards"][-1]
+        with self.assertRaises(ValueError):
+            self.do("arena",player=self.b,card=crusade)  # the other side has nothing that glitters
+        self.give(q,shiny("Bad Moon"),1)
+        moon=q["cards"][-1]
+        with self.assertRaises(ValueError):
+            self.do("arena",player=self.b,card=p["cards"][0])
+        self.do("arena",player=self.b,card=crusade)
+        t=self.arena(1)["dares"][0]
+        self.assertIn(crusade,view(g,self.b,False)["cards"])
+        with self.assertRaises(ValueError):
+            self.do("reply",1,id=t["id"],wish="G")
+        self.do("reply",1,id=t["id"],card=moon)
+        self.assertLessEqual({crusade,moon},game.busy(g))
+        self.fight(self.b)
+        self.claim(1)
+        self.assertLessEqual({"Bad Moon","Crusade"},set(self.names(q)))
+        self.assertNotIn(crusade,p["cards"])
+        self.assertFalse(game.busy(g))
+
+    def test_decline_and_walk_away(self):
+        self.do("arena",player=self.b,wish="R")
+        self.do("reply",1,id=self.arena(1)["dares"][0]["id"],no=True)
+        self.assertEqual(self.arena()["dares"],[])
+        self.do("arena",player=self.b,wish="R")
+        t=self.arena(1)["dares"][0]
+        self.p["loc"]="H"
+        with self.assertRaises(ValueError):
+            self.do("reply",1,id=t["id"],wish="G")
+        self.assertEqual(self.g["games"],[])
+
+    def test_end_of_the_journey(self):
+        for told,disputed in ((True,False),(True,True),(False,False)):
+            with self.subTest(told=told,disputed=disputed):
+                self.setUp()
+                self.do("arena",player=self.b,wish="R")
+                self.do("reply",1,id=self.arena(1)["dares"][0]["id"],wish="G")
+                m=self.g["games"][-1]
+                if told:
+                    self.do("result",id=m["id"],winner=self.a)
+                if disputed:
+                    self.do("result",1,id=m["id"],winner=self.b)
+                    told=False
+                n=len(self.p["cards"])
+                game.close_travel(self.g)
+                self.assertEqual(len(self.p["cards"])-n,int(told))
+                self.assertEqual(bool(m.get("closed")),not told)
+                self.assertEqual(self.g["dares"],[])
 
 class Cycling(unittest.TestCase):
     """The Stoic Champion's packs, played with the real binder."""
@@ -1217,13 +1489,15 @@ class Specials(unittest.TestCase):
 
     def test_explore_everywhere(self):
         self.p["ap"]=20
-        for loc in "HSVAXD":
+        for loc in "HSVAP":
+            self.assertFalse(any(q["key"]=="erkunde"+loc for q in self.g["quests"]))
+        for loc in "XD":
             self.p["loc"]=loc
             before=(len(self.p["cards"]),sum(self.p["lands"].values()),self.p["coins"])
             act(self.g,self.id,False,dict(action="take",key="erkunde"+loc))
             o=self.p["offer"]
             self.assertEqual(len(o["ids"]),3)
-            colours={"S":"GW","V":"WU","A":"UB","X":"BR"}.get(loc)
+            colours={"X":"BR"}.get(loc)
             for i in o["ids"]:
                 c=self.g["cards"][i]
                 if colours:
@@ -1340,6 +1614,9 @@ class Relics(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.do("dig",tile=0)
         self.assertEqual(len(g["dig"]["bag"]),9)
+        rest=sorted(g["dig"]["bag"],key=lambda x:x=="diamond")      # the last diamond may not be left to somebody who has one
+        self.assertEqual(rest.count("diamond"),2)
+        g["dig"]["bag"]=rest[:5]+[rest[7]]+rest[5:7]+[rest[8]]
         for p in self.ps:
             p.update(loc="D",hints=0)
         tile=0
@@ -1376,17 +1653,21 @@ class Relics(unittest.TestCase):
             self.assertTrue(min(5,count)-1<=len(owners)<=min(5,count) and owners)
 
     def test_grey_places(self):
-        g,(a,_,_)=self.g,self.ps
+        g,(a,b,_)=self.g,self.ps
         a.update(ap=0)
-        self.assertEqual(set(view(g,self.ids[0],False)["alive"]),{"H","V","D","A","U"})   # the merchant is in the bazaar
+        self.assertEqual(set(view(g,self.ids[0],False)["alive"]),{"H","V","D","U"})   # the merchant is in the bazaar
+        for t in (a,b):                                        # a duel needs something to lose on both sides
+            self.assertNotIn("A",view(g,self.ids[0],False)["alive"])
+            self.card(t,"R")
+        self.assertIn("A",view(g,self.ids[0],False)["alive"])
         a["sphinx"]["asked"]=3
         a["digs"]=3
         a["runes"]=dict(seq="WUBRGWUB",n=4,over=True)
         a["flags"].append("arena")
         a["lands"]["G"]=2
+        self.assertEqual(set(view(g,self.ids[0],False)["alive"]),set("HPX"))
+        a["cards"]=[]
         self.assertEqual(set(view(g,self.ids[0],False)["alive"]),set("HP"))
-        self.card(a,"R")
-        self.assertIn("X",view(g,self.ids[0],False)["alive"])
 
     def test_older_room(self):
         g=self.g

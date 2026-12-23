@@ -84,7 +84,7 @@ function grenzoPage() {
   return `<img class="guff" src="/grenzo.webp" width="768" height="512" alt="Grenzo, ein alter Goblin mit Schlüsselbund und grüner Seelenflamme, grinst vor seinen Kerkerzellen">
  <h3>Grenzo</h3><small>Nach der Reise lässt er vier Goblins um die Wette fahren</small>
  ${g.grenzo.map((t) => `<p class="flavor">„${e(t)}“</p>`).join("")}
- ${q ? `<p class="deal">In seinem Giftschrank liegen Zauber, die verletzen oder zerstören. Du siehst zwei und behältst einen.</p><div class="commands">${rich("Giftschrank öffnen " + orbs(q.cost), "take", { key: "grenzo" }, "primary", g.p.ap < q.cost)}</div>` : ""}`;
+ ${q ? `<p class="deal">Unten im <b>Verlies</b> sitzen seine Rennfahrer bis zum nächsten Start. Was er ihnen abgenommen hat, verletzt oder zerstört. Du siehst zwei Zauber und behältst einen.</p><div class="commands">${rich("Ins Verlies steigen " + orbs(q.cost), "take", { key: "grenzo" }, "primary", g.p.ap < q.cost)}</div>` : ""}`;
 }
 // Where a chariot should be. While nobody knows the winner it only sways, then it runs for its rank.
 function place(n, t) {

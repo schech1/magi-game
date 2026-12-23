@@ -134,6 +134,25 @@
     "Land",
     "Farbfixing"
    ]
+  },
+  "Aladdin's Lamp": {
+   "name": "Aladdin's Lamp",
+   "name_de": "Aladins Wunderlampe",
+   "color": "",
+   "kind": "quest",
+   "mana": 10,
+   "type": "Artifact",
+   "rarity": "rare",
+   "foil": false,
+   "set": "4ED",
+   "number": "291",
+   "img": "https://cards.scryfall.io/normal/front/4/2/42e7cf40-c136-4fcb-a947-558b713b39f6.jpg?1783947807",
+   "pocket": "Questkarten",
+   "special": true,
+   "tags": [
+    "Artefakt",
+    "Ramp"
+   ]
   }
  },
  "diamonds": {

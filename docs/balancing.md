@@ -12,7 +12,7 @@ Alle Werte sind Startwerte und müssen am Tisch erprobt werden.
 
 Wege sind frei, Funken fließen in Quests und Weltenwandeln. In der ersten Reise bringt „Erkunde …“ in allen fünf Regionen 15 Karten, 15 Standardländer und 5 Treasure für 5 Funken. Auf dem Ring ist jede Region zu Fuß erreichbar. Es bleiben 11 Funken für günstige Quests (1 Funke, 2 Karten), Expeditionen (2 Funken, 3 Karten) und Koilos. „Erkunde …“ gibt es nur einmal pro Spieler und Region, spätere Reisen brauchen also mehr aus den anderen Quests.
 
-„Erkunde …“ an elf Orten bringt 33 Karten, 15 Standardländer, eine Archaeological Dig und 11 Treasure für 11 Funken. Damit lohnt sich Erkunden dort mehr als jede andere Quest.
+„Erkunde …“ gibt es an sieben Orten: 21 Karten, 15 Standardländer, eine Archaeological Dig, eine Henge of Ramos und 7 Treasure für 7 Funken. So bleiben in der ersten Reise 9 Funken für alles andere.
 
 ## Worauf beim Test achten
 
@@ -27,7 +27,11 @@ Wege sind frei, Funken fließen in Quests und Weltenwandeln. In der ersten Reise
 - Cycling: Der Champion hilft einmal pro Reise, zum Testen bewusst offen. 15 Pakete liegen bereit. Ist ein Cycling-Deck damit zu leicht oder zu stark?
 - Das Goblinrennen: Setzen alle auf Grenzos Tipp, bringt jede Wette im Schnitt 1 Treasure Gewinn. Ist das zu viel? `PAYOUT`, `FAVOURITE` und `SWAY` stehen in `race.py`.
 - Die Schießübung: Treffen fast alle dreimal, ist die Ballista nur ein Wettlauf. `SIZE` in `treasures.py` ist die Zielgröße, `SWEEP` in `scene.js` das Tempo.
-- Kookus und die Jagd kosten 3 Funken und geben fünf und drei Karten. Lohnt sich der Wettlauf?
+- Ruf der Sippe: Sind drei Kreaturen zum Rufen und acht für den Schatz richtig? `NEED` und `GOAL` in `rites.py`.
+- Duelle: Fordert jemand einen Schwächeren immer wieder heraus? Tut der Verlust einer zufälligen guten Karte zu weh? Auswahl in `duel.purse`.
+- Patriarch's Bidding: Sind drei Kreaturen eines Volkes ein fairer Preis? `OFFERING` in `rites.py`.
+- Altar: Lohnt sich eine Kreatur plus Funke für zwei Karten? Reichen 23 passende Karten?
+- Kookus kostet 2 Funken und gibt fünf Karten, die Jagd kostet 3 und gibt drei. Lohnt sich der Wettlauf?
 - Wie stark ist der kostenlose Heimweg mit einem Kompass? Kommt jemand durch Tauschen an alle vier?
 - Die Expeditionen kosten 2 Hinweise zum Freischalten. Mit 2 Hinweisen am Start ist die erste sofort bezahlbar.
 

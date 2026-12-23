@@ -1,7 +1,7 @@
 """Fetch the stand-in cards of the game from Scryfall into placeholders.json.
 
 One old-frame creature per colour until the guild has its own card pool, the prize of the Sphinx,
-the land everybody finds at Tocasia's Dig Site, the five diamonds and the weaker lands of Teferi's whirl of time.
+the land everybody finds at Tocasia's Dig Site, the lamp of Kookus, the five diamonds and the weaker lands of Teferi's whirl of time.
 """
 import json, time, urllib.parse, urllib.request
 from pathlib import Path
@@ -9,6 +9,7 @@ from pathlib import Path
 GUILD = dict(W="Eager Cadet", U="Merfolk of the Pearl Trident", B="Muck Rats", R="Mons's Goblin Raiders", G="Woodland Druid")
 PRIZE = "Sphinx's Revelation"
 GIFT = "Archaeological Dig"
+LAMP = "Aladdin's Lamp"
 DIAMONDS = dict(W="Marble Diamond", U="Sky Diamond", B="Charcoal Diamond", R="Fire Diamond", G="Moss Diamond")
 LANDS = ["An-Havva Township", "Aysen Abbey", "Castle Sengir", "Koskun Keep", "Wizards' School", "Cinder Marsh", "Mogg Hollows",
          "Rootwater Depths", "Thalakos Lowlands", "Vec Townships", "School of the Unseen"]
@@ -39,7 +40,7 @@ def entry(name, extra, kind):
                 special=kind == "quest", tags=tags(c["type_line"], kind))
 
 data = dict(guild={c: entry(n, OLD, "guild") for c, n in GUILD.items()}, prize=entry(PRIZE, "set:rvr number:383", "quest"),
-            gifts={GIFT: entry(GIFT, OLD, "quest")},
+            gifts={GIFT: entry(GIFT, OLD, "quest"), LAMP: entry(LAMP, "set:4ed", "quest")},
             diamonds={c: entry(n, "set:mir", "quest") for c, n in DIAMONDS.items()}, carousel=[entry(n, OLD, "carousel") for n in LANDS])
 out = Path(__file__).resolve().parent.parent / "placeholders.json"
 out.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")

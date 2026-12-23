@@ -1,11 +1,35 @@
 # Arena
 
-In der Arena von Estark kannst du einen anderen Spieler am selben Ort zu einem Duell fordern, einmal pro Reise und Spieler. Eine Seite trägt das Ergebnis ein, die andere bestätigt.
+In der Arena von Estark kannst du jemanden am selben Ort zum Duell fordern: pro Reise einmal gewöhnlich und einmal legendär. Das kostet keine Funken und bringt keine Turnierpunkte. Dein Gegenüber darf ablehnen.
 
-Dort steht auch der Stoische Champion und hilft dir einmal pro Reise zu einem [Cycling-Deck](quests.md).
+## Gewöhnliches Duell
+
+Ihr nennt beide, was ihr voneinander wollt: eine Farbe, ein Artefakt, eine Rolle oder eine Farbe zusammen mit einem der beiden anderen, zum Beispiel eine rote „Günstige Kreatur“. Zur Wahl steht nur, was der andere wirklich besitzt. Wer gewinnt, bekommt so eine Karte. Welche es genau ist, lost das Spiel unter allen passenden Karten des Verlierers aus. Länder, Glitzerkarten und Karten in offenen Tauschangeboten sind sicher.
+
+## Legendäres Duell
+
+Besitzt ihr beide eine Glitzerkarte, könnt ihr legendär kämpfen. Jeder legt offen eine eigene Glitzerkarte in den Sand. Der Sieger behält seine und bekommt die andere dazu. Solange das Duell läuft, lassen sich beide Karten nicht tauschen.
+
+## Der Kampf
+
+Gespielt wird am Tisch mit echten Karten: Jeder nimmt einen Satz aus Rock Lobster, Paper Tiger und Scissors Lizard. Ihr legt verdeckt eine Karte hin und deckt gleichzeitig auf.
+
+- Hummer schlägt Echse.
+- Echse schlägt Tiger.
+- Tiger schlägt Hummer.
+
+Wer zuerst zwei Runden gewinnt, siegt. Eine Seite trägt das Ergebnis ein, die andere bestätigt. Seid ihr euch nicht einig, entscheidet die Spielleitung. Bestätigt bis zum Ende der Reise niemand, zählt die gemeldete Seite. Ein strittiges oder nie gemeldetes Duell verfällt.
+
+## Die Sphinx
+
+Die [Sphinx](sphinx.md) fragt, wer die Arena zuletzt als Sieger verließ und wer dort die meisten Duelle gewonnen hat. Dafür zählen beide Arten von Duellen.
+
+## Außerdem in der Arena
+
+Für 1 Funken findest du Kämpfer: Du siehst vier Kreaturen beliebiger Farben und behältst zwei. Der Stoische Champion hilft dir einmal pro Reise zu einem [Cycling-Deck](quests.md).
 
 ## Am Spieltisch
 
-Sprecht euch vorher ab. Ein Arena-Sieg bringt keine Turnierpunkte und ändert den Aufholbonus nicht. Schließt das Duell vor dem Ende der Reise ab.
+Du baust ein rotes Deck und forderst eine rote Karte. Dein Gegenüber will von dir ein Artefakt. Du gewinnst zwei Runden und bekommst eine zufällige rote Karte.
 
 [Alle Spielelemente](README.md) · [Regelbuch](../spielregeln.md)

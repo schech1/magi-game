@@ -38,7 +38,7 @@ Habt ihr in einer Farbregion alle drei Quests je einmal abgeschlossen, erscheint
 
 In Benalia lässt euch Torsten einmal im Abenteuer mit der Ballista schießen, drei Bolzen, ohne Funken. In Urborg rührt Agatha in ihrem Seelenkessel. Gebt ihr einmal pro Reise zwei einfarbige Karten verschiedener Farben, und ihr bekommt eine Karte, die beide Farben hat. Zwei seltenere Zutaten ergeben eine seltenere Karte. In der Tolarianischen Akademie singen euch einmal pro Reise fünf Runensteine eine Folge vor, die ihr nachtippt. 3 richtige Runen bringen 1 Hinweis, 4 dazu eine Karte, 6 eine zweite, 8 ein Buch und alle 10 eine dritte Karte. Ab sechs Runen geht es schneller.
 
-Getauscht wird gemeinsam im Basar. Tragen beide ein Petschaft, geht es auch aus der Ferne. In der Arena sind freiwillige Duelle möglich, sie zählen nicht für die Rangliste.
+Getauscht wird gemeinsam im Basar. Tragen beide ein Petschaft, geht es auch aus der Ferne. In der Arena sind freiwillige [Duelle](spielelemente/arena.md) um Karten möglich, sie zählen nicht für die Rangliste.
 
 ## 06   Endspurt, Zeitstrudel und Deckbau
 

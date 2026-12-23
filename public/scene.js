@@ -25,6 +25,7 @@ let encounter = 0,
   wish = { key: "", lands: {} },
   ingredients = [],
   training = { pack: "", card: "" },
+  rite = { tribe: "", victims: [] },
   retort = "",
   rune = { guess: "", busy: false, shown: 0 },
   aim = { since: 0, at: null, busy: false },
@@ -58,14 +59,14 @@ const lore = {
     "Alis Stand · Quests · Abenteurergilde · Tauschen ohne Petschaft",
   ],
   S: [
-    "Der lebende Wald atmet. Seine Wurzeln hüten seltene Länder.",
-    "Besondere Länder und Artefakte",
+    "Der lebende Wald atmet. Ruf hinein, und irgendetwas ruft zurück.",
+    "Ruf der Sippe · Steinkreis",
   ],
   V: [
     "Im Visitarium wacht eine Sphinx über alles, was Planeswalker tun. Wer ihre Fragen beantwortet, geht nicht mit leeren Händen.",
     "Drei Rätsel pro Reise · Meisterfrage",
   ],
-  A: ["Die Menge tobt. Wer wagt ein Duell?", "Duelle unter Planeswalkern · Cycling-Karten"],
+  A: ["Die Menge tobt. Wer wagt ein Duell?", "Kämpfer für dein Heer · Duelle · Cycling-Karten"],
   X: [
     "In diesen Höhlen fanden Urza und Mishra den Kraftstein der Thran. Noch immer schimmern Artefakte im Dunkel.",
     "Artefakte · Karten gegen Treasure, Hinweise oder Funken",
@@ -404,7 +405,10 @@ const tales = {
   archiv: ["Vieles gerät hier in Vergessenheit. Zum Glück in alphabetischer Reihenfolge."],
   licht: ["Fällt das Licht durch dieses Prisma, weiß kein Land mehr, welche Farbe es einmal hatte."],
   brunnen: ["Nur wer Leben zu schenken weiß, hört den Brunnen flüstern."],
-  kookus: ["Der Dschinn gehorcht allein seinen vier Hütern. Nimm vorsichtshalber alle fünf mit."],
+  kookus: ["", "Der Dschinn fährt aus der Lampe, und die Hüter werfen sich zu Boden. Vor dir, nicht vor ihm. Ab heute ziehen alle fünf mit dir."],
+  kampf: ["Die Tore gehen auf. Was herauskommt und noch steht, darfst du mitnehmen."],
+  sippe: ["", "Yavimaya trägt deinen Ruf durch jede Wurzel. Einige kommen angerannt."],
+  altar: ["", "Der Altar nimmt und der Altar gibt. Nur nie dasselbe."],
   jagd: ["Zwei Bestien, eine Klippe und kein Fluchtweg. Für dich allerdings auch nicht."],
   sonnenkelch: ["Ein Kelch, der niemals leer wird, und trotzdem hat ihn jemand stehen lassen."],
   spiegelland: ["Du greifst nach deinem Spiegelbild und hältst plötzlich Erde in der Hand. Behalten oder fallen lassen, beides hilft."],
@@ -446,12 +450,12 @@ function reward(o) {
 }
 function claimLabel(left, o = g.p.offer) {
   const kind = o?.q?.kind;
-  if (left <= 0 || ["market", "guild", "sphinx", "relic", "bundle", "choice"].includes(kind)) return "Belohnung annehmen";
+  if (left <= 0 || ["market", "guild", "sphinx", "relic", "bundle", "choice", "rite"].includes(kind)) return "Belohnung annehmen";
   if (kind === "artifacts") return `Annehmen · +${left} Treasure`;
   return g.p.hints < (g.cap || 6) ? "Annehmen · +1 Hinweis" : "Belohnung annehmen";
 }
 function leftNote(o) {
-  if (["market", "guild", "sphinx", "relic", "bundle", "choice"].includes(o.q.kind)) return "";
+  if (["market", "guild", "sphinx", "relic", "bundle", "choice", "rite"].includes(o.q.kind)) return "";
   if (o.q.kind === "artifacts") return "<small>Jede ausgelassene Karte bringt 1 Treasure.</small>";
   return "<small>Lässt du etwas liegen, bekommst du 1 Hinweis.</small>";
 }
@@ -841,6 +845,100 @@ function heraldPage() {
  <p class="flavor">„Sechs auf einen Streich, und alle vom selben Volk. Man hört bereits von euch, nur leider viel zu leise. Erlaube mir, das zu ändern.“</p>
  <div class="commands">${primary("Seine Dienste annehmen", "herald")}</div>`;
 }
+// ── The keepers of Kookus and their stolen lamp ─────────────────
+// Who has it: portrait, what the goblins remember, what the thief says when asked.
+const thieves = {
+  agatha: ["Agatha", "Rote Haare, großer Hut, rührt in einem Kessel. Wir sagten Suppe. Danach durften wir nicht mehr zusehen.", "Die Lampe? Ich wollte Tee darin kochen. Der Tee hat geantwortet. Nimm sie bitte mit, ich trinke lieber schweigend."],
+  torsten: ["Torsten von Ursus", "Flügel am Helm, kann aber nicht fliegen. Wir haben gefragt. Dann hat er auf uns gezielt, sehr höflich.", "Gestohlen? Sichergestellt. Als Zielscheibe war sie leider ungeeignet. Sie schießt zurück."],
+  ali: ["Ali aus Kairo", "Turban, Lächeln und ein Stand voller Dinge, die gestern noch anderen gehörten.", "Diese Lampe? Unverkäuflich. Wirklich, ich habe es versucht. Sie beleidigt die Kundschaft. Für dich geschenkt, und sprich nie wieder davon."],
+  guff: ["Commodore Guff", "Ein Glas vor dem Auge, ein roter Bart und die Nase im Buch. Er wusste schon vorher, dass wir ihn beschreiben.", "Geliehen, nicht gestohlen! Ich brauchte eine Leselampe. Dass jemand darin wohnt, steht ja erst im Nachwort."],
+  champion: ["Der Stoische Champion", "Ein goldener Schild, in dem jemand sehr Hässliches wohnt. Wir haben gewinkt. Er hat zurückgewinkt.", "Ich nahm sie, um meine Geduld zu prüfen. Er redet auch nachts. Die Prüfung ist hiermit bestanden."],
+  tocasia: ["Tocasia", "Brille, Spitzhacke, überall Sand. Schimpft, wenn man auf Scherben tritt. Dort sind nur Scherben.", "Ich hielt sie für ein Relikt der Thran. Dann hat sie geniest. Bring sie fort, bevor ich sie einordnen muss."],
+};
+function keepersPage() {
+  const { cost, lamp, found, thief } = g.keepers;
+  const line = lamp
+    ? "Du hast sie! Wir haben sie! Alle haben sie! Reib sie, Hoheit, reib sie, und wir folgen dir ins Feuer. Dort wohnen wir ohnehin."
+    : found
+      ? "Jemand hat unsere Lampe zurückgeholt. Nur leider nicht zu uns. Wir sind nicht böse. Wir sind Goblins, das genügt."
+      : thief
+        ? thieves[thief][1]
+        : "Vier Hüter, ein Dschinn, keine Lampe. Man hat uns bestohlen! Sonst machen das immer wir.";
+  return `<img class="guff" src="/keepers.webp" width="768" height="512" alt="Vier Goblins mit gehörnten Kappen stehen im Feuerschein um ein leeres Kissen, über dem der Umriss einer Lampe schwebt">
+ <h3>Die Hüter von Kookus</h3><small>Legendär · nur ein Planeswalker</small>
+ <p class="flavor">„${line}“</p>
+ ${lamp ? `<p class="deal">Du gibst: <b>Aladins Wunderlampe</b><br>Du bekommst: <b>Kookus und seine vier Hüter</b></p><div class="commands">${rich("Die Lampe reiben " + orbs(cost), "take", { key: "kookus" }, "primary", g.p.ap < cost)}${g.p.ap < cost ? `<small class="lacking">Dafür reichen deine Funken nicht.</small>` : ""}</div>`
+   : found ? `<p class="deal">Vielleicht tauscht jemand die Lampe.</p>`
+   : thief ? `<p class="deal">Finde, wen sie meinen, und frag nach der Lampe.</p>`
+   : `<div class="commands">${primary("Wer war es?", "listen")}</div>`}`;
+}
+function thiefPage() {
+  const [name, , line] = thieves[g.thief];
+  return `<img class="guff" src="/${g.thief}.webp" width="768" height="512" alt="${name}">
+ <h3>${name}</h3><small>Du fragst nach der gestohlenen Lampe</small>
+ <p class="flavor">„${line}“</p>
+ <div class="commands">${primary("Die Lampe mitnehmen", "lamp")}</div>`;
+}
+// ── The contested cliffs: what the hunt still asks for ──────────
+function cliffsPage() {
+  const { forest, mountain, beasts, need } = g.cliffs;
+  const mark = (ok, text) => `<li class="${ok ? "done" : ""}">${ok ? "✓" : "·"} ${text}</li>`;
+  return `<div class="talk q-legend cold"><div class="portrait">${sprite("gem", "#ffd36b")}</div><div><h3>Die umkämpften Klippen</h3><small>Zwischen Llanowar und Shiv · Legendär</small></div></div>
+ <p class="flavor">„Hier jagen zwei Bestien. Ohne eigenes Rudel bist du leider nur das Abendessen.“</p>
+ <ul class="wants">${mark(forest, "ein Wald")}${mark(mountain, "ein Gebirge")}${mark(beasts >= need, `${need} Bestien · du hast ${beasts}`)}</ul>`;
+}
+// ── The call of the kin and the altar ───────────────────────────
+const tribes = { Elf: "Elfen", Goblin: "Goblins", Zombie: "Zombies", Soldier: "Soldaten", Beast: "Bestien" };
+const riteTile = (a, on, i, body, note = "") => `<button class="choose ingredient ${on ? "on" : ""}" data-action="${a}" data-body="${e(JSON.stringify(body))}" aria-pressed="${on}">${mini(i)}${note}</button>`;
+function kinPage() {
+  const { used, cost, need, goal, tribes: all } = g.kin;
+  const x = all.find((t) => t.tribe === rite.tribe),
+    name = x && tribes[x.tribe],
+    treasure = x && x.free && x.n >= goal;
+  const line = treasure
+    ? `${x.n} ${name} folgen dir. Nimm, was ihnen gehört. Sie bestehen darauf.`
+    : used
+      ? "Der Wald ist heiser. Auf der nächsten Reise trägt er deinen Ruf wieder."
+      : !x
+        ? "Ruf hinein, und der Wald ruft weiter. Es kommt, wer dich schon kennt."
+        : x.n < need
+          ? `${name} folgen nur, wem schon ${need} von ihnen folgen. Herden sind so.`
+          : x.left
+            ? `${name}! Man hört sie schon durchs Unterholz brechen.`
+            : `Alle ${name} haben bereits jemanden gefunden.`;
+  const call = x && !used && x.n >= need && x.left;
+  return `${vista("S")}<h3>Ruf der Sippe</h3><small>Einmal pro Reise · für Decks mit einem Volk</small>
+ <p class="flavor">„${line}“</p>
+ <p class="deal">Mit <b>${need} Kreaturen</b> eines Volkes rufst du weitere: Du siehst vier und behältst zwei. Wer als Erstes <b>${goal}</b> hat, bekommt den Schatz.</p>
+ <div class="hand small packs kin">${all.map((t) => (t.card ? riteTile("tribe", t.tribe === rite.tribe, t.card, { tribe: t.tribe }, `<b>${tribes[t.tribe]} ${t.n} / ${t.n < need ? need : goal}</b><small>${t.free ? "Schatz wartet" : t.holder && g.players[t.holder] ? "bei " + e(g.players[t.holder].name) : "vergeben"}</small>`) : "")).join("")}</div>
+ <div class="commands">${treasure ? primary("Den Schatz annehmen", "heirloom", { tribe: x.tribe }) : ""}${used ? "" : rich((name ? name + " rufen " : "Rufen ") + orbs(cost), "kin", { tribe: rite.tribe }, treasure ? "" : "primary", !call || g.p.ap < cost)}${!used && g.p.ap < cost ? `<small class="lacking">Du hast keine Funken mehr.</small>` : ""}</div>`;
+}
+const tribeOf = (i) => (g.cards[i].type?.split("—")[1] || "").trim().split(/\s+/).filter(Boolean);
+function altarPage() {
+  const { cost, cards, need, secret } = g.altar;
+  rite.victims = rite.victims.filter((i) => cards.includes(i));
+  const n = rite.victims.length,
+    kindred = n > 1 && tribeOf(rite.victims[0]).some((w) => rite.victims.every((i) => tribeOf(i).includes(w))),
+    ready = n === 1 || (n === need && kindred && secret);
+  const line = !cards.length
+    ? "Der Altar wartet. Etwas unter dem Tuch auch. Bring etwas Lebendiges mit."
+    : n === 1
+      ? `${e(g.cards[rite.victims[0]].name_de || g.cards[rite.victims[0]].name)}? Leg es hin. Es merkt sich den Weg zurück.`
+      : n && !kindred
+        ? "Ein Durcheinander. Der Patriarch nimmt nur ganze Familien."
+        : n && n < need
+          ? "Zwei vom selben Volk. Unter dem Tuch hat sich gerade etwas bewegt."
+          : n
+            ? "Drei vom selben Volk. Der Patriarch erhebt sich. Das tut er sonst nie."
+            : "Leg etwas Lebendiges auf das Holz. Du lernst dafür, wie man Tote weckt.";
+  return `<img class="guff" src="/altar.webp" width="768" height="512" alt="Ein hölzerner Altar mit grün leuchtender Schale unter einem Bogenfenster, daneben eine verhüllte Gestalt mit glimmenden Augen">
+ <h3>Der Altar von Urborg</h3><small>Für Decks, die ihre Toten zurückholen</small>
+ <p class="flavor">„${line}“</p>
+ <p class="deal"><b>Eine Kreatur:</b> zwei von vier Karten, die Kreaturen aus dem Friedhof holen${secret ? `<br><b>Drei vom selben Volk:</b> Patriarch’s Bidding, nur einmal am Tisch` : ""}</p>
+ ${secret ? `<div class="hand small">${mini(secret)}</div>` : ""}
+ ${cards.length ? `<p class="pickline">Deine Kreaturen</p><div class="hand small sacrifices">${cards.map((i) => riteTile("victim", rite.victims.includes(i), i, { card: i })).join("")}</div>
+ <div class="commands">${rich((n === need && ready ? "Dem Patriarchen geben " : "Opfern ") + orbs(cost), "altar", { cards: rite.victims }, "primary", !ready || g.p.ap < cost)}${g.p.ap < cost ? `<small class="lacking">Du hast keine Funken mehr.</small>` : ""}</div>` : ""}`;
+}
 // ── The Stoic Champion: a card for the start of a cycling deck ──
 function championPage() {
   const { used, cards, packs, cost } = g.champion;
@@ -967,6 +1065,8 @@ function bill(a, d) {
     return r && { title: r.title, verb: "Dem Gerücht folgen", hints: r.price_hints, coins: r.price_coins, icon: sprite("clue") };
   }
   if (a === "riddle" && g.master && (p.sphinx?.asked || 0) >= 3) return { title: "Die Meisterfrage der Sphinx", verb: "Frage hören", ap: 1, icon: sprite("clue") };
+  if (a === "kin") return { title: `Ruf der Sippe: ${tribes[d.tribe]}`, verb: "Rufen", ap: g.kin?.cost, icon: bust(givers.S || "elf", tone("S")) };
+  if (a === "altar") return { title: "Der Altar von Urborg", verb: "Opfern", ap: g.altar?.cost, card: d.cards[0] };
   if (a === "champion") return { title: "Lehrstunde beim Champion", verb: "Tauschen", ap: g.champion?.cost, card: d.card };
   if (a === "cameo") return { title: name(d.card), verb: "Kaufen", coins: 2, card: d.card };
   if (a === "bazaar") return { title: name(d.card), verb: "Kaufen", coins: g.prices?.[d.card] || 1, card: d.card };
@@ -1253,20 +1353,25 @@ function travel() {
  ${toll}
  <div class="commands">${ok ? primary("Reisen · 10 s", "move", { dest: k }) : ""}${rich("Weltenwandeln " + (guided ? sprite("compass") : orbs(1)), "move", { dest: k, warp: true }, ok ? "" : "primary", !p.ap && !guided)}${btn("Zurück", "dest", { k: c })}</div>`);
   }
-  const events = g.quests.filter((q) => !(g.grenzo && q.key === "grenzo")).map((q) => ({ key: "quest", q }));
+  const events = g.quests.filter((q) => !(g.grenzo && q.key === "grenzo") && !(g.keepers && q.key === "kookus")).map((q) => ({ key: "quest", q }));
   if (g.dig) events.push({ key: "dig" });
   if (g.cauldron) events.push({ key: "cauldron" });
+  if (g.altar) events.push({ key: "altar" });
+  if (g.cliffs && !g.quests.some((q) => q.key === "jagd")) events.push({ key: "cliffs" });
   if (g.circle) events.push({ key: "runes" });
   if (g.range) events.push({ key: "range" });
   if (g.mangara) events.unshift({ key: "mangara" });
+  if (g.keepers) events.unshift({ key: "keepers" });
   if (g.grenzo) events.unshift({ key: "grenzo" });
+  if (g.kin) events.unshift({ key: "kin" });
   if (g.champion) events.unshift({ key: "champion" });
   if (g.herald) events.unshift({ key: "herald" });
+  if (g.thief) events.unshift({ key: "thief" });
   if (c === "H") events.push({ key: "stall" });
   for (const r of g.rumors || []) events.push({ key: "rumor", r });
   for (const [n, at] of entries(g.npcs || {}))
     if (at === c && n !== "norin") events.push({ key: "npc", n });
-  if (lore[c] && specials(c, p)) events.push({ key: "local" });
+  if (lore[c] && specials(c, p)) events[c === "A" && duelCalls(g) ? "unshift" : "push"]({ key: "local" });
   if (c === "H" && g.market) events.push({ key: "market" });
   if (c === "H") events.push({ key: "exchange" });
   if (c === "H" && g.guild) events[g.guild.state === "help" ? "unshift" : "push"]({ key: "guff" });
@@ -1304,6 +1409,11 @@ function travel() {
   else if (q.key === "range") story = rangePage();
   else if (q.key === "grenzo") story = grenzoPage();
   else if (q.key === "champion") story = championPage();
+  else if (q.key === "keepers") story = keepersPage();
+  else if (q.key === "thief") story = thiefPage();
+  else if (q.key === "cliffs") story = cliffsPage();
+  else if (q.key === "kin") story = kinPage();
+  else if (q.key === "altar") story = altarPage();
   else if (q.key === "herald") story = heraldPage();
   else if (q.key === "market") story = blackMarket();
   else if (q.key === "local") story = `<div class="special">${specials(c, p)}</div>`;
@@ -1326,7 +1436,7 @@ function travel() {
  <div class="commands">${rich("Annehmen " + orbs(t.cost), "take", { key: t.key }, "primary", p.ap < t.cost)}${p.ap < t.cost ? `<small class="lacking">${p.ap ? "Dafür reichen deine Funken nicht." : "Du hast keine Funken mehr."}</small>` : ""}</div>`;
   }
   return frame(
-    `<div class="dialogtop">${label}${page}</div>${["guff", "stall", "mangara", "dig", "cauldron", "runes", "range", "herald", "grenzo", "champion"].includes(q.key) ? "" : vista(c)}${company(c)}${story}`,
+    `<div class="dialogtop">${label}${page}</div>${["guff", "stall", "mangara", "dig", "cauldron", "runes", "range", "herald", "grenzo", "champion", "keepers", "thief", "kin", "altar"].includes(q.key) ? "" : vista(c)}${company(c)}${story}`,
     q.key === "npc"
       ? "npc-" + q.n
       : q.key === "rumor"
@@ -1689,6 +1799,13 @@ function uiAction(a, d) {
     render();
     return true;
   }
+  if (duelAction(a, d)) return true;
+  if (a === "tribe" || a === "victim") {
+    if (a === "tribe") rite.tribe = rite.tribe === d.tribe ? "" : d.tribe;
+    else rite.victims = rite.victims.includes(d.card) ? rite.victims.filter((i) => i !== d.card) : [...rite.victims, d.card].slice(0, g.altar.secret ? g.altar.need : 1);
+    render();
+    return true;
+  }
   if (a === "brew") d.cards = [...ingredients];
   if (a === "dig") return hack(d.tile, document.querySelector(`[data-action="dig"][data-body='{"tile":${d.tile}}']`));
   if (a === "unpay") {
@@ -1797,6 +1914,10 @@ function uiAction(a, d) {
   return false;
 }
 function afterUpdate(action, v) {
+  if (duelCalls(v) && duelCalls(v) !== duelCalls(g)) {
+    encounter = 0;
+    if (!action || action === "state") chime("ask");
+  }
   if (g?.stage !== v.stage) {
     asking = null;
     menuOpen = false;

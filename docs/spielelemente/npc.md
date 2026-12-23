@@ -5,7 +5,8 @@
 - **Die Wetterlicht:** nimmt dich einmal pro Reise kostenlos an jeden Ort mit. Am Ende der ersten Reise, in der jemand geflogen ist, bekommt der letzte Fluggast Sisays Ring.
 - **Der Messingherold:** bietet dem Ersten mit sechs Kreaturen eines Volkes seine Dienste an, egal wo dieser gerade ist. Menschen zählen nicht als Volk.
 - **Der Stoische Champion:** tauscht in der Arena eine Karte gegen ein [Cycling-Paket](quests.md).
-- **Grenzo:** gibt in Shiv Tipps für das [Goblinrennen](minispiele.md) und verkauft einen Zauber aus seinem Giftschrank.
+- **Grenzo:** gibt in Shiv Tipps für das [Goblinrennen](minispiele.md) und verkauft einen Zauber aus seinem Verlies, in dem die Rennfahrer sitzen.
+- **Die Hüter von Kookus:** suchen in Shiv ihre [Lampe](quests.md).
 - **Torsten von Ursus:** leitet in Benalia die [Schießübung](minispiele.md).
 - **Ali aus Kairo:** verkauft im Basar, siehe [Händler](haendler.md).
 - **Commodore Guff:** leitet die [Abenteurergilde](gilde.md) im Basar.

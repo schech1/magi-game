@@ -123,11 +123,13 @@ def dig(g,me,p,tile):
 
 def alive(g,me,p):
     """Places where this planeswalker can still do something without a spark."""
-    import sphinx, minigames, treasures
+    import sphinx, minigames, treasures, rites, lamp, duel
     loose=[i for i in p["cards"] if g["cards"][i]["kind"]=="normal" and not game.special_card(g["cards"][i])
            and "Land" not in g["cards"][i]["tags"] and i not in game.busy(g)]
     stock="shop" not in g["taken"] or (g["shop"] and (p["coins"]>=2 or p["hints"]))
-    rivals=any(i!=me and not t["out"] and "arena" not in t["flags"] for i,t in g["players"].items())
+    rivals=any(duel.FLAG[k] not in p["flags"] and (duel.treasures(g,p) if k else duel.purse(g,p))
+               and any(i!=me and not t["out"] and duel.FLAG[k] not in t["flags"] and (duel.treasures(g,t) if k else duel.purse(g,t))
+                       for i,t in g["players"].items()) for k in (False,True))
     found={"H"}
     if p.get("riddle") or p["sphinx"]["asked"]<sphinx.ASK:
         found.add("V")
@@ -139,7 +141,11 @@ def alive(g,me,p):
         found.add("B")
     if loose:
         found.add("X")
-    if rivals and "arena" not in p["flags"]:
+    if lamp.suspect(g,p):
+        found.add(lamp.suspect(g,p))
+    if any(rites.following(g,p,t)>=rites.GOAL and "kin"+t not in g["honors"] and treasures.free(g,x) for t,x in rites.KIN.items()):
+        found.add("S")
+    if rivals:
         found.add("A")
     if stock:
         found.add(g["npcs"]["haendler"]["loc"])
