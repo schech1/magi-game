@@ -45,7 +45,7 @@ function duelResult(m) {
 }
 function duelPage() {
   const { used, poor, mine, rivals, dares } = g.arena;
-  const head = (small) => `${encounterArt("arena", "Zwei Duellantinnen im Sand der Arena von Estark", !!m || dares.length > 0 || Object.keys(rivals).length > 0)}<h3>Duell in der Arena</h3><small>${small}</small>`;
+  const head = (small) => `${encounterArt("arena", "Zwei Duellantinnen im Sand der Arena von Estark", !!m || dares.length > 0 || Object.keys(rivals).length > 0)}<h3>Duell in der Arena</h3>${small && `<small>${small}</small>`}`;
   const duels = myDuels(g),
     m = duels.find((x) => !x.winner),
     results = duels.filter((x) => x.winner).map(duelResult).join("");
@@ -73,19 +73,18 @@ function duelPage() {
   if (asking2)
     return `${head(`Du forderst ${who(asking2.pair[1])}`)}${asking2.legendary ? `<div class="hand small">${mini(asking2.stake)}</div>` : `<p class="deal">Du willst: <b>${e(oneOf(asking2.stake))}</b></p>`}
  <p class="flavor">„Die Menge wartet. Dein Gegenüber überlegt noch, wie man würdevoll ablehnt.“</p><div class="commands">${btn("Zurückziehen", "reply", { id: asking2.id, no: true })}</div>`;
-  const rule = "Pro Reise ein gewöhnliches und ein legendäres Duell";
-  if (used[0] && used[1]) return `${head(rule)}<p class="flavor">„Für heute ist der Sand geharkt. Komm auf der nächsten Reise wieder.“</p>${results}`;
+  if (used[0] && used[1]) return `${head("")}<p class="flavor">„Für heute ist der Sand geharkt. Komm auf der nächsten Reise wieder.“</p>${results}`;
   const foes = entries(rivals);
   if (!foes.length)
-    return `${head(rule)}<p class="flavor">„${poor ? "Du hast nichts zu verlieren. Das klingt mutiger, als es ist." : results ? "Niemand mehr da, der sich traut. Man nennt es Ruf." : "Niemand da, der dich fürchten könnte. Bring jemanden mit."}“</p>
- ${results || `<p class="deal">Ihr nennt beide, was ihr wollt: eine Farbe, eine Rolle oder beides. Wer gewinnt, bekommt so eine Karte.</p>`}`;
+    return `${head("")}<p class="flavor">„${poor ? "Du hast nichts zu verlieren. Das klingt mutiger, als es ist." : results ? "Niemand mehr da, der sich traut. Man nennt es Ruf." : "Niemand da, der dich fürchten könnte. Bring jemanden mit. Jeder sagt, was er vom anderen will, und der Sieger bekommt es."}“</p>
+ ${results}`;
   if (!rivals[dueling.foe]) dueling.foe = foes.length === 1 ? foes[0][0] : "";
   const foe = rivals[dueling.foe];
   if (foe && !foe.shiny) dueling.legendary = false;
   if (foe && !foe.wishes.length) dueling.legendary = true;
   if (!foe?.wishes.includes(dueling.wish)) dueling.wish = "";
   if (!mine.includes(dueling.card)) dueling.card = "";
-  return `${head(rule)}
+  return `${head("")}
  ${foes.length > 1 ? `<p class="pickline">Wen forderst du?</p><div class="row">${foes.map(([i]) => btn(g.players[i].name, "foe", { player: i }, i === dueling.foe ? "primary" : "")).join("")}</div>` : `<p class="deal">Dein Gegenüber: <b>${who(foes[0][0])}</b></p>`}
  ${foe ? `<div class="row">${btn("Gewöhnlich", "legendary", { on: false }, dueling.legendary ? "" : "primary", !foe.wishes.length)}${btn("Legendär", "legendary", { on: true }, dueling.legendary ? "primary" : "", !foe.shiny)}</div>
  ${dueling.legendary ? `<p class="deal">Beide setzen eine Glitzerkarte. Wer gewinnt, nimmt beide mit.</p>${shinyPicker(mine)}` : lustPicker(foe.wishes)}

@@ -12,7 +12,7 @@ SHOW=4
 TAKE=2
 
 # ── The call of the kin
-NEED=3      # creatures of the tribe before it listens
+NEED=1      # creatures of the tribe before it listens
 GOAL=8      # creatures of the tribe for its heirloom, first come, first served
 KIN={"Elf":"Priest of Titania","Goblin":"Goblin Marshal","Zombie":"Bad Moon","Soldier":"Crusade","Beast":"Ravenous Baloth"}
 
@@ -69,11 +69,15 @@ def victims(g,p):
     return [i for i in p["cards"] if i not in taken and g["cards"][i]["kind"] in ("normal","guild")
             and not game.special_card(g["cards"][i]) and "Creature" in g["cards"][i].get("type","")]
 
+def hollow(cards,i):
+    """Artifact creatures never lived, so the altar has no use for them."""
+    return "Artifact" in cards[i].get("type","")
+
 def altar(g,p,pool):
     bidding=treasures.find(pool,[SECRET])[0] if "altar" not in g["honors"] else ""
     if not bidding and not any(raises(v) for v in pool.values()):
         return None
-    return dict(cost=COST,cards=victims(g,p),need=OFFERING,secret=bidding)
+    return dict(cost=COST,cards=victims(g,p),hollow=[i for i in victims(g,p) if hollow(g["cards"],i)],need=OFFERING,secret=bidding)
 
 def kindred(cards):
     """The tribe all these creatures share, or nothing."""
@@ -84,6 +88,7 @@ def sacrifice(g,p,ids,pool):
     """One creature teaches two spells. Three of one tribe win the Patriarch's Bidding, and nothing else."""
     require(p["loc"]=="B","Der Altar steht in Urborg.")
     require(type(ids)==list and len(set(ids))==len(ids) and len(ids) in (1,OFFERING) and set(ids)<=set(victims(g,p)),"Der Altar verlangt eine oder drei deiner Kreaturen.")
+    require(not any(hollow(g["cards"],i) for i in ids),"Darin hat nie etwas gelebt. Der Altar will etwas mit Puls.")
     require(p["ap"]>=COST,"Nicht genug Funken.")
     if len(ids)==1:
         cards=distinct(g["cards"],[k for k,v in pool.items() if raises(v)],SHOW)

@@ -277,7 +277,7 @@ function react(old, v, action) {
   // Exploring Koilos adds the stone at once, but it is only seen when the reward has been accepted.
   const henge = (p, all) => !p.offer && p.cards.some((i) => all[i]?.name === "Henge of Ramos");
   if (henge(now, v.cards) && !henge(before, old.cards) && !before.cards.some((i) => old.cards[i]?.name === "Henge of Ramos" && i !== before.offer?.gift) && !now.done.includes("steinkreis")) setTimeout(awaken, 900);
-  if (["pick", "buy", "bazaar", "cameo", "accept"].includes(action)) {
+  if (["pick", "swap", "bazaar", "cameo", "accept"].includes(action)) {
     const sources = flight.filter((f) => action === "pick" || gained.includes(f.id));
     if (sources.length) {
       chime(action === "pick" ? "pick" : "trade");
@@ -352,23 +352,23 @@ function specials(c, p) {
       (i) => g.cards[i].kind === "normal" && !g.cards[i].special && !g.cards[i].tags.includes("Land") && !offered.has(i),
     );
     const deals = {
-      ap: ["1 Funke", 2, "ap"],
-      coins: ["1 Treasure", 1, "gold"],
-      hints: ["1 Hinweis", 1, "clue"],
+      ap: ["1 Funke", 2],
+      coins: ["1 Treasure", 1],
     };
-    const head = `${encounterArt("koilos", "Zwei Plünderer im Licht der Kristalle", !!scrapFor)}<h3>Die Plünderer von Koilos</h3><small>Sie nehmen Karten und geben dir etwas dafür.</small>`;
-    if (!spare.length) return head + "<p>Du hast nichts, was sie gebrauchen könnten.</p>";
+    const head = `${encounterArt("koilos", "Zwei Diebe im Licht der Kristalle", !!scrapFor)}<h3>Joven und Chandler</h3>`;
+    const gear = spare.filter((i) => g.cards[i].tags.includes("Artefakt"));
+    const say = (line) => `<p class="flavor">„${line}“</p>`;
+    if (!spare.length) return head + say("Leere Taschen? Bei dir war wohl schon jemand vor uns.");
     if (!scrapFor || !deals[scrapFor])
-      return `${head}<p>Was willst du haben?</p><div class="barter">${entries(deals)
-        .map(([resource, [label, n, icon]]) => {
-          const off = resource === "ap" && (p.flags.includes("scrap") || spare.length < 2);
-          return `<button class="deal" data-action="scrapfor" data-body='${JSON.stringify({ resource })}' ${off ? "disabled" : ""}>${sprite(icon)}<b>${label}</b><small>für ${n === 1 ? "1 Karte" : n + " Karten"}${resource === "ap" ? " · einmal pro Reise" : ""}</small></button>`;
+      return `${head}${say(gear.length ? "Artefakte? Immer her damit. Wir fragen nicht, woher. Das wäre unhöflich, gerade von uns." : "Kein einziges Artefakt? Komm wieder, wenn dir eines zugelaufen ist. So machen wir das auch.")}<div class="barter">${entries(deals)
+        .map(([resource, [label, n]]) => {
+          const off = resource === "ap" ? p.flags.includes("scrap") || spare.length < 2 : !gear.length;
+          return `<button class="deal" data-action="scrapfor" data-body='${JSON.stringify({ resource })}' aria-label="${n === 1 ? "1 Artefakt" : n + " Karten"} gegen ${label}" ${off ? "disabled" : ""}>${flow(resource === "ap" ? backs(n, n) : `<i class="cb on gear">${sprite("pick")}</i>`, purse[resource][2]())}</button>`;
         })
         .join("")}</div>`;
-    const [label, need, icon] = deals[scrapFor];
-    return `${head}<div class="tollbar">${sprite(icon)}<span>Du erhältst <b>${label}</b> für ${need === 1 ? "1 Karte" : need + " Karten"}</span></div>
- <p class="pickline scrapline">${need === 1 ? "Wähle die Karte, die du abgibst" : "Wähle 2 Karten, die du abgibst"} · <b>${scrapIds.size} / ${need}</b></p>
- <div class="hand small sacrifices">${spare.map((i) => `<button class="choose sacrifice ${scrapIds.has(i) ? "on" : ""}" data-action="sacrifice" data-body="${e(JSON.stringify({ card: i }))}" aria-pressed="${scrapIds.has(i)}">${mini(i, scrapIds.has(i) ? "data-chosen" : "")}</button>`).join("")}</div>
+    const [label, need] = deals[scrapFor];
+    return `${head}<p class="pickline scrapline">${purse[scrapFor][2]()} <b>${scrapIds.size} / ${need}</b></p>
+ <div class="hand small sacrifices">${(scrapFor === "coins" ? gear : spare).map((i) => `<button class="choose sacrifice ${scrapIds.has(i) ? "on" : ""}" data-action="sacrifice" data-body="${e(JSON.stringify({ card: i }))}" aria-pressed="${scrapIds.has(i)}">${mini(i, scrapIds.has(i) ? "data-chosen" : "")}</button>`).join("")}</div>
  <div class="commands">${primary("Abgeben für " + label, "scrap", { resource: scrapFor }, scrapIds.size !== need)}${btn("Zurück", "scrapfor", { resource: "" })}</div>`;
   }
   if (c === "V") return sphinxPage(p);
@@ -755,7 +755,8 @@ document.addEventListener("click", async (ev) => {
   if (a === "pick")
     flight = [...document.querySelectorAll(".reward [data-chosen]")];
   if (a === "shoot" && g.range?.goal != null && (d.at = await loose()) == null) return;
-  if (a === "buy" || a === "bazaar" || a === "cameo")
+  if (a === "swap") flight = [document.querySelector('[data-action="cart"].on .mtg')];
+  if (a === "bazaar" || a === "cameo")
     flight = [b.closest(".ware")?.querySelector(".mtg")];
   if (a === "accept")
     flight = [...b.closest(".lane").querySelectorAll(".goods .mtg")];

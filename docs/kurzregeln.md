@@ -6,11 +6,11 @@ Scanne den QR-Code oder gib den Raumcode ein. Wähle Namen und Heimat. Bleibe im
 
 ## 02   Losziehen
 
-Alle spielen gleichzeitig. Tippe auf einen Ort. Zu Nachbarorten reist du kostenlos, an jeden anderen wandelst du für einen Funken. Jeder neue Ort bringt einen Hinweis, höchstens sechs passen ins Notizbuch.
+Alle spielen gleichzeitig. Tippe auf einen Ort. Zu Nachbarorten reist du kostenlos, an jeden anderen wandelst du für einen Funken. Jeder Ort bringt beim ersten Besuch einen Hinweis, höchstens sechs passen ins Notizbuch. Auf nebligen Wegen findest du zu Fuß manchmal Treasure.
 
 ## 03   Karten sammeln
 
-Wische im Dialog durch die Quests. Jeden Ort kannst du einmal erkunden: ein Funken, drei Karten, in Farbregionen dazu Länder. Liegengelassene Karten bringen einen Hinweis. Gerüchte im Nebel schaltest du mit Hinweisen oder Treasure frei.
+Wische im Dialog durch die Quests. Jeden Ort kannst du einmal erkunden: ein Funken, drei Karten, in Farbregionen dazu Länder. Joven und Chandler in Koilos kaufen dir Artefakte ab. Gerüchte im Nebel schaltest du mit Hinweisen oder Treasure frei.
 
 ## 04   Lücken schließen
 

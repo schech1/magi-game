@@ -20,14 +20,17 @@ Wege sind frei, Funken fließen in Quests und Weltenwandeln. In der ersten Reise
 - Reichen die Länder? Die Gilde zählt sie mit, gibt aber selbst keine aus. Ein volles Kartenkonto kann trotzdem zu wenig Mana haben. Der Zeitstrudel bringt jedem ein Land pro Runde, den Schwächsten zwei.
 - Reichen 3 Standardländer beim Erkunden, 1 für die erste weitere Quest je Region und Reise und 40 % Chance auf eines in der Auswahl?
 - Runde 3 verlangt 20 Karten mehr als Runde 2. Tragen sie farblich?
-- Lohnt es sich, Karten liegen zu lassen? Ein Hinweis pro Quest ist der Gegenwert.
+- Reichen die Hinweise? 2 am Start und 11 für neue Orte im ganzen Abenteuer, dazu Sphinx, Runen, Norin und Ausgrabung. Alle Expeditionen und Relikte zusammen kosten 12, jeder Kompass 2.
+- Lohnt sich der Fußweg? Es gibt 30 Wege. Jeder bringt beim ersten Mal mit 50 % 1 Treasure, höchstens zwei pro Reise (`ROAD`, `FINDS`).
+- Der Händler tauscht Karte gegen Karte, auch gegen seltene. Ist das zu gut?
+- Joven und Chandler zahlen für jedes Artefakt 1 Treasure, ohne Grenze pro Reise.
 - Ist die Gilde zu bequem? Sie kostet nichts, wenn man vorher alles ausgibt.
 - Der Kessel tauscht zwei Karten gegen eine zweifarbige. Lohnt sich das, oder fehlen die Karten im Deck?
 - Sind zehn Runen zu schwer oder zu leicht? Mitschreiben ist möglich. Wer alle schafft, bekommt pro Reise drei Karten und ein Buch ohne Funken.
 - Cycling: Der Champion hilft einmal pro Reise, zum Testen bewusst offen. 15 Pakete liegen bereit. Ist ein Cycling-Deck damit zu leicht oder zu stark?
 - Das Goblinrennen: Setzen alle auf Grenzos Tipp, bringt jede Wette im Schnitt 1 Treasure Gewinn. Ist das zu viel? `PAYOUT`, `FAVOURITE` und `SWAY` stehen in `race.py`.
 - Die Schießübung: Treffen fast alle dreimal, ist die Ballista nur ein Wettlauf. `SIZE` in `treasures.py` ist die Zielgröße, `SWEEP` in `scene.js` das Tempo.
-- Ruf der Sippe: Sind drei Kreaturen zum Rufen und acht für den Schatz richtig? `NEED` und `GOAL` in `rites.py`.
+- Ruf der Sippe: Sind eine Kreatur zum Rufen und acht für den Schatz richtig? `NEED` und `GOAL` in `rites.py`.
 - Duelle: Fordert jemand einen Schwächeren immer wieder heraus? Tut der Verlust einer zufälligen guten Karte zu weh? Auswahl in `duel.purse`.
 - Patriarch's Bidding: Sind drei Kreaturen eines Volkes ein fairer Preis? `OFFERING` in `rites.py`.
 - Altar: Lohnt sich eine Kreatur plus Funke für zwei Karten? Reichen 23 passende Karten?
@@ -35,4 +38,4 @@ Wege sind frei, Funken fließen in Quests und Weltenwandeln. In der ersten Reise
 - Wie stark ist der kostenlose Heimweg mit einem Kompass? Kommt jemand durch Tauschen an alle vier?
 - Die Expeditionen kosten 2 Hinweise zum Freischalten. Mit 2 Hinweisen am Start ist die erste sofort bezahlbar.
 
-Die Werte stehen in `game.py` (`TRAVEL`, `WARP`, `MARKET_COINS`, `MARKET_HINTS`, `MARKET_SHOW`, `DECK_MIN`, `GUILD_SPARE`, `PRIZES`), `world.py` (`BASIC_CHANCE`), `relics.py` (`FIELD`, `DIGS`), `minigames.py` (`FIRST`, `LAST`), `treasures.py` (`DEALS`, `CAMEO_COINS`, `TRIBE`, `SHOTS`, `SIZE`), `carousel.py` (`LOOK`, `LEAD`, `TIME`, `LOW`), `world.py` (`CLUE_CAP`, `default_quests`) und `sphinx.py` (`ASK`). Funken, Runden und Endspurt stellt die Spielleitung in der Lobby ein.
+Die Werte stehen in `game.py` (`TRAVEL`, `WARP`, `ROAD`, `FINDS`, `MARKET_COINS`, `MARKET_HINTS`, `MARKET_SHOW`, `DECK_MIN`, `GUILD_SPARE`, `PRIZES`), `world.py` (`BASIC_CHANCE`), `relics.py` (`FIELD`, `DIGS`), `minigames.py` (`FIRST`, `LAST`), `treasures.py` (`DEALS`, `CAMEO_COINS`, `TRIBE`, `SHOTS`, `SIZE`), `carousel.py` (`LOOK`, `LEAD`, `TIME`, `LOW`), `world.py` (`CLUE_CAP`, `default_quests`) und `sphinx.py` (`ASK`). Funken, Runden und Endspurt stellt die Spielleitung in der Lobby ein.

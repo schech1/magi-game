@@ -13,11 +13,11 @@
 - **Mangara und Tocasia:** geben [Diamanten](diamanten.md).
 - **Agatha:** braut in Urborg mit ihrem [Seelenkessel](minispiele.md).
 - **Teferi:** wirkt nach jeder Reise den [Zeitstrudel](laender.md).
-- **Die Sphinx:** wacht im [Visitarium](sphinx.md).
+- **Die Enigmasphinx:** wacht im [Visitarium](sphinx.md).
 
 Hast du keinen Hinweis und kannst sonst nichts von ihnen bekommen, geben Händler, Wetterlicht und Guff dir je einmal pro Reise einen Hinweis.
 
-In Koilos tauschst du eigene Karten ein: 1 Karte gegen 1 Treasure oder 1 Hinweis, 2 Karten einmal pro Reise gegen einen Funken. Länder und besondere Karten sind geschützt.
+**Joven und Chandler**, zwei Diebe, kaufen in Koilos Artefakte, jedes für 1 Treasure. Einmal pro Reise geben sie dir für zwei beliebige Karten einen Funken. Länder und besondere Karten sind geschützt.
 
 ## Am Spieltisch
 

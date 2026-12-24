@@ -334,8 +334,11 @@ def collection(path=DB):
             JOIN printings p USING(scryfall_id) JOIN cards c USING(oracle_id)
             ORDER BY s.kind, p.set_code, CAST(p.collector_number AS INTEGER), p.collector_number, s.foil""").fetchall()
         cards = {}
+        prizes = {r["name"] for r in rows if r["kind"] == "quest"}     # a prize must not turn up in an ordinary reward
         place = labels([(slot(r["colors"], r["types"], r["cmc"]), r["name"]) for r in rows for _ in range(r["quantity"])])
         for r in rows:
+            if r["kind"] == "normal" and r["name"] in prizes:
+                continue
             tags = roles_of(con, r["oracle_id"])
             for english, german in (("Creature", "Kreatur"), ("Land", "Land"), ("Artifact", "Artefakt")):
                 if english in r["types"].split():

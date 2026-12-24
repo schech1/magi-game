@@ -404,6 +404,8 @@ body:not([data-place=""])[data-place] #sky i {
 @media (max-aspect-ratio: 11/10) {
   .playing:not(.tv) {
     --map: min(100vw, calc(100svh - 372px));
+    position: fixed; /* Safari on iPhones otherwise scrolls the map away under the sheet */
+    inset: 0;
     overflow: hidden;
   }
   .playing:not(.tv) .hud {
@@ -431,7 +433,7 @@ body:not([data-place=""])[data-place] #sky i {
     z-index: 6;
     left: 50%;
     bottom: 0;
-    top: calc(56px + var(--map) - 18px);
+    top: calc(56px + var(--map));
     width: min(100%, 720px);
     transform: translateX(-50%);
     display: flex;
@@ -645,6 +647,118 @@ body:not([data-place=""])[data-place] #sky i {
   }
 }
 
+/* ── Zeichen statt Erklärungen ──────────────────────────────────── */
+.gain {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 8px;
+}
+.gain .cb {
+  flex: none;
+  width: 20px;
+  height: 28px;
+  box-sizing: border-box;
+  border: 2px solid #6b7284;
+  border-radius: 3px;
+  background: #1b2233;
+  opacity: 0.55;
+  transition: opacity 0.15s;
+}
+.gain .cb.on {
+  opacity: 1;
+  border-color: #e9d7a8;
+  background: radial-gradient(#b98a4a, #5a3519);
+}
+.gain .cb.fine {
+  border-color: #dff1ff;
+  background: radial-gradient(#c9dcec, #55708c);
+  box-shadow: 0 0 8px #bfe3ff99;
+}
+.gain .cb.tint {
+  background: var(--c);
+}
+.gain .cb.both {
+  background: linear-gradient(90deg, var(--c) 50%, var(--d) 50%);
+}
+.gain .cb.gear {
+  display: grid;
+  place-items: center;
+  background: #59616f;
+}
+.gain .cb.gear svg {
+  width: 100%;
+  height: auto;
+}
+.gain.swap,
+.gain.found,
+.gain.picks-left,
+#location.tall.solo .gain,
+.reward .gain {
+  justify-content: center;
+}
+.gain.swap {
+  margin: 12px 0;
+  font-size: 24px;
+}
+.gain.swap .cb {
+  width: 32px;
+  height: 45px;
+}
+.gain.swap > svg {
+  width: 34px;
+  height: 34px;
+}
+.gain.swap b {
+  padding: 0 4px;
+}
+.scrapline svg {
+  width: 28px;
+  height: 28px;
+  vertical-align: middle;
+}
+.barter .deal {
+  display: block;
+}
+.barter .gain.swap {
+  margin: 0;
+}
+.gain.picks-left {
+  margin: 8px 0;
+}
+.gain.picks-left svg {
+  width: 28px;
+  height: 28px;
+}
+.gain .spent {
+  opacity: 0.22;
+}
+.gain.found {
+  margin: 16px 0;
+  font-size: 34px;
+  color: var(--gold);
+}
+.gain.found svg {
+  width: 46px;
+  height: 46px;
+}
+.signs {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 18px;
+}
+.signs svg {
+  width: 22px;
+  height: 22px;
+  vertical-align: -4px;
+}
+.wayside .frame {
+  width: min(100%, 380px);
+  padding: 22px 20px;
+  text-align: center;
+}
+
 /* ── Sammelalbum ────────────────────────────────────────────────── */
 .satchel {
   max-width: 860px;
@@ -706,6 +820,33 @@ body:not([data-place=""])[data-place] #sky i {
   grid-template-columns: repeat(auto-fill, minmax(88px, 1fr));
   gap: 10px;
   margin-top: 14px;
+}
+.album .shelf {
+  grid-column: 1 / -1;
+  margin: 10px 0 -2px;
+}
+.album .shelf small,
+.layouts small {
+  opacity: 0.7;
+}
+.layouts {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  margin: 0 0 10px;
+}
+.layouts button {
+  padding: 8px 2px;
+  min-width: 0;
+  border: 1.5px solid #ffffff26;
+  border-radius: 9px;
+  font-size: 17px;
+  white-space: nowrap;
+}
+.layouts button.on {
+  border-color: var(--gold);
+  color: var(--gold);
+  background: #ffcf6b1f;
 }
 .sleeve {
   display: block;

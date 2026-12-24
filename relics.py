@@ -126,9 +126,8 @@ def dig(g,me,p,tile):
 def alive(g,me,p):
     """Places where this planeswalker can still do something without a spark."""
     import sphinx, minigames, treasures, rites, lamp, duel
-    loose=[i for i in p["cards"] if g["cards"][i]["kind"]=="normal" and not game.special_card(g["cards"][i])
-           and "Land" not in g["cards"][i]["tags"] and i not in game.busy(g)]
-    stock="shop" not in g["taken"] or (g["shop"] and (p["coins"]>=2 or p["hints"]))
+    loose=game.loose(g,p)
+    stock="shop" not in g["taken"] or (g["shop"] and loose and "tausch" not in p["flags"])
     rivals=any(duel.FLAG[k] not in p["flags"] and (duel.treasures(g,p) if k else duel.purse(g,p))
                and any(i!=me and not t["out"] and duel.FLAG[k] not in t["flags"] and (duel.treasures(g,t) if k else duel.purse(g,t))
                        for i,t in g["players"].items()) for k in (False,True))
@@ -141,7 +140,7 @@ def alive(g,me,p):
         found.add("U")
     if minigames.brewable(g,p,inventory(g)):
         found.add("B")
-    if loose:
+    if any("Artefakt" in g["cards"][i]["tags"] for i in loose) or (len(loose)>1 and "scrap" not in p["flags"]):
         found.add("X")
     if lamp.suspect(g,p):
         found.add(lamp.suspect(g,p))

@@ -10,13 +10,13 @@ Alle scannen den QR-Code und wählen Namen und Heimat. Die Heimat ist eine der f
 
 Die Farbregionen liegen auf einem Ring: Benalia, Tolarianische Akademie, Urborg, Shiv, Llanowar. Zu Nachbarorten reist ihr kostenlos in 10 Sekunden. Weltenwandeln bringt euch in 2 Sekunden an jeden Ort und kostet einen Funken. Der Bazaar of Baghdad ist mit allen Orten verbunden.
 
-Jeder neu entdeckte Ort einer Reise bringt einen Hinweis. Euer Notizbuch fasst höchstens sechs. Ohne Funken könnt ihr weiter reisen, tauschen, den Schrein nutzen, die Sphinx besuchen und die Gilde um Hilfe bitten.
+Jeder Ort bringt beim ersten Besuch im Abenteuer einen Hinweis. Danach müsst ihr gezielt suchen, zum Beispiel bei der Sphinx, bei den Runen oder bei Norin. Auf Wegen, die ihr zum ersten Mal zu Fuß geht, trefft ihr manchmal jemanden und verdient 1 Treasure. Diese Wege erkennt ihr am Nebel. Euer Notizbuch fasst höchstens sechs. Ohne Funken könnt ihr weiter reisen, tauschen, den Schrein nutzen, die Sphinx besuchen und die Gilde um Hilfe bitten.
 
 ## 03   Quests und Gerüchte
 
 Quests kosten Funken. Ihr wählt aus den gezeigten Karten bis zur erlaubten Zahl. Vor dem Bezahlen fragt das Spiel noch einmal nach. Karten in einem Angebot sieht sonst niemand.
 
-Lasst ihr etwas liegen, bekommt ihr einen Hinweis pro Quest. Bei Artefakten in Koilos und an Tocasia's Dig Site gibt es stattdessen 1 Treasure pro Karte.
+Was ihr liegen lasst, bringt nichts. In Koilos kaufen Joven und Chandler Artefakte, jedes für 1 Treasure. Einmal pro Reise geben sie euch für zwei beliebige Karten einen Funken.
 
 Manche Quests sind verborgen. Fehlt euch nur noch wenig zum Preis, taucht vor Ort ein Gerücht im Nebel auf, höchstens ein neues pro Besuch. Bezahlt ihr die Hinweise oder Treasure, bleibt die Quest für euch offen.
 
@@ -30,7 +30,7 @@ Die erste weitere Quest pro Farbregion und Reise bringt zusätzlich 1 Standardla
 
 Ali aus Kairo verkauft im Basar jede Reise acht bessere Karten für 1 oder 2 Treasure. Was weg ist, ist weg. Mit mindestens 1 Treasure und 1 Hinweis öffnet der Schwarzmarkt: Ihr nennt Wunsch und Farbe, zahlt beides und wählt eine von zwei Karten.
 
-Die Sphinx im Visitarium stellt pro Reise drei kostenlose Fragen. 1 richtige Antwort bringt 1 Hinweis, 2 bringen 1 Treasure und 1 Hinweis, 3 bringen eine Karte und die Meisterfrage für einen Funken.
+Die Enigmasphinx im Visitarium stellt pro Reise drei kostenlose Fragen. 1 richtige Antwort bringt 1 Hinweis, 2 bringen 1 Treasure und 1 Hinweis, 3 bringen eine Karte und die Meisterfrage für einen Funken.
 
 Commodore Guff leitet die Abenteurergilde im Basar. Einmal pro Reise füllt er eure Bibliothek auf, wenn ihr keine Funken mehr habt und unter Deckminimum + 4 Karten liegt. Dafür gebt ihr alle Treasure und Hinweise, sonst ein zufälliges Artefakt, sonst nichts.
 

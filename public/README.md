@@ -12,4 +12,4 @@ Die fünf Manasymbole in art.js folgen der Farbreihenfolge W, U, B, R, G. Die Po
 
 Für Grenzos Rennen nutzt race.js die 384 × 256 Pixel große Strecke track.webp. Die acht Bilder in chariots.webp sind je 96 × 64 Pixel groß. Die beiden Spalten zeigen die Galoppphasen. Die Reihen zeigen von oben nach unten Rote Mütze, Hörnerhelm, Augenklappe und Federbusch. Die Porträts racer0.webp bis racer3.webp folgen derselben Reihenfolge. Der Geist liegt separat in wisp.webp.
 
-Die älteren Zeichenprogramme unter tools erzeugen frühere Fassungen der Porträts und Minispiele. Insbesondere race_art.py verwendet eine andere Bildaufteilung. Für Experimente mit diesen Programmen einen separaten Ausgabeordner wählen.
+Neue Bilder werden in den [Grafikaufträgen](../docs/grafikauftraege.md) gesammelt.

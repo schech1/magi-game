@@ -26,7 +26,7 @@ Ein Fehler beendet das Spiel. Was du schon gewonnen hast, behältst du.
 
 **Das Goblinrennen** fahren vier Goblins nach jeder Reise, für alle gemeinsam und etwa eine Minute lang. Du setzt 1 Treasure auf einen von ihnen und trommelst für ihn im Takt. Liegst du richtig, bekommst du 3 Treasure. Wer von den Gewinnern am besten trommelt, bekommt den Hauptpreis: im ersten Rennen Grenzo, im zweiten Goblin War Drums. Gewinnt niemand, bleibt der Preis im Topf. Das letzte Rennen endet ab Runde 3 mit einem Unfall und ohne Sieger.
 
-Grenzo steht während der Reise in Shiv und verrät zwischen den Zeilen, wer der Favorit ist. Der Favorit gewinnt zwei von drei Rennen. Trommeln verschiebt die Chance ein wenig, dabei zählt der Durchschnitt aller Fans. Für 1 Funken führt Grenzo dich in sein Verlies und zeigt dir einmal im Abenteuer zwei rote oder schwarze Zauber mit Schaden oder Zerstörung, einen behältst du.
+Grenzo steht während der Reise in Shiv und sagt in einem Satz, wer der Favorit ist: immer der, den er zuletzt nennt. Der Favorit gewinnt zwei von drei Rennen. Trommeln verschiebt die Chance ein wenig, dabei zählt der Durchschnitt aller Fans. Für 1 Funken führt Grenzo dich in sein Verlies und zeigt dir einmal im Abenteuer zwei rote oder schwarze Zauber mit Schaden oder Zerstörung, einen behältst du.
 
 ## Am Spieltisch
 

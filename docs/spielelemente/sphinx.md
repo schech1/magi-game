@@ -1,6 +1,6 @@
-# Rätselsphinx
+# Enigmasphinx
 
-Im Visitarium stellt die Sphinx pro Reise drei kostenlose Fragen. Eine offene Frage bleibt, auch wenn du weggehst.
+Im Visitarium stellt die Enigmasphinx pro Reise drei kostenlose Fragen. Eine offene Frage bleibt, auch wenn du weggehst.
 
 | Richtig | Lohn |
 |---|---|

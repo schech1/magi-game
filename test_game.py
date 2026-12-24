@@ -131,21 +131,82 @@ class Campaign(unittest.TestCase):
         keys=[q["key"] for q in quests(self.g,self.p,inventory(self.g))]
         self.assertEqual(keys,["streifG","expeditionG"])
 
-    def test_fewer_cards_give_a_clue(self):
+    def test_cards_left_behind_bring_nothing(self):
         self.do("take",key="streifG")
         o=self.p["offer"]
         coins,hints=self.p["coins"],self.p["hints"]
         self.do("pick",id=o["id"],ids=[])
-        self.assertEqual((self.p["coins"],self.p["hints"]),(coins,hints+1))   # one clue per quest, however many left
+        self.assertEqual((self.p["coins"],self.p["hints"]),(coins,hints))
         self.assertEqual(self.p["cards"],[])
 
-    def test_koilos_pays_treasure(self):
+    def test_koilos_pays_nothing_for_what_stays(self):
         self.p["loc"]="X"
         self.do("take",key="koilos")
         o=self.p["offer"]
         coins,hints=self.p["coins"],self.p["hints"]
         self.do("pick",id=o["id"],ids=o["ids"][:o["take"]-1])
-        self.assertEqual((self.p["coins"],self.p["hints"]),(coins+1,hints))
+        self.assertEqual((self.p["coins"],self.p["hints"]),(coins,hints))
+
+    def test_joven_and_chandler_buy_artifacts(self):
+        pool={i:c for i,c in inventory(self.g).items() if c["kind"]=="normal" and "Land" not in c["tags"] and not c.get("special")}
+        art=next(i for i,c in pool.items() if "Artefakt" in c["tags"])
+        plain=[i for i,c in pool.items() if "Artefakt" not in c["tags"]][:2]
+        self.p.update(loc="X",cards=[art]+plain)
+        coins,ap=self.p["coins"],self.p["ap"]
+        for wrong in (dict(resource="coins",ids=plain[:1]),dict(resource="hints",ids=[art])):
+            with self.assertRaises(ValueError):
+                self.do("scrap",**wrong)
+        self.do("scrap",resource="coins",ids=[art])
+        self.assertEqual((self.p["coins"],self.p["cards"]),(coins+1,plain))
+        self.do("scrap",resource="ap",ids=plain)
+        self.assertEqual((self.p["ap"],self.p["cards"]),(ap+1,[]))
+
+    def test_finds_on_the_road(self):
+        p=self.p
+        coins=p["coins"]
+        with unittest.mock.patch("game.random.randrange",return_value=0):
+            game.roadside(p,"G","R")
+            self.assertEqual(p["coins"],coins+1)
+            first=p["met"]["id"]
+            self.assertEqual(p["trails"],["GR"])
+            game.roadside(p,"R","G")                     # the way back is the same path
+            self.assertEqual((p["coins"],p["met"]["id"]),(coins+1,first))
+            for a,b in ("RB","BU","UW"):
+                game.roadside(p,a,b)
+            self.assertEqual(p["coins"],coins+game.FINDS)
+        p["flags"]=[]                                    # a new journey: known paths stay empty
+        with unittest.mock.patch("game.random.randrange",return_value=0):
+            game.roadside(p,"G","R")
+        with unittest.mock.patch("game.random.randrange",return_value=99):
+            game.roadside(p,"G","W")
+        self.assertEqual(p["coins"],coins+game.FINDS)
+
+    def test_only_walking_clears_a_path(self):
+        p=self.p
+        dest=routes(self.g,p["loc"])[0]
+        way=game.path(p["loc"],dest)
+        self.assertIn(way,view(self.g,self.ids[0],False)["ways"])
+        home=p["loc"]
+        self.do("move",dest=dest,warp=True)
+        self.assertEqual((p["trails"],dest in p["known"]),([],True))
+        self.do("move",dest=home)
+        self.assertEqual(view(self.g,self.ids[0],False)["trails"],[way])
+        del p["trails"]
+        upgrade(self.g)
+        self.assertEqual(p["trails"],[way])
+
+    def test_a_place_gives_one_clue_per_adventure(self):
+        p=self.p
+        p.update(hints=0,visited=[p["loc"]])
+        dest=next(k for k in routes(self.g,p["loc"]) if k not in p.get("known",[]))
+        self.g["npcs"]["norin"]["loc"]=next(k for k in self.g["places"] if k not in (dest,p["loc"]))
+        home=p["loc"]
+        self.do("move",dest=dest)
+        self.assertEqual(p["hints"],1)
+        p.update(loc=home,visited=[home],arrive=0)       # the next journey
+        self.g["npcs"]["norin"]["loc"]=next(k for k in self.g["places"] if k not in (dest,home))
+        self.do("move",dest=dest)
+        self.assertEqual(p["hints"],1)
 
     def test_walk_and_planeswalk(self):
         p=self.p
@@ -765,9 +826,9 @@ class Treasures(unittest.TestCase):
     def test_call_of_the_kin(self):
         g,p=self.g,self.p
         p["loc"]="S"
-        self.give(p,self.of("Elf"),2)
         with self.assertRaises(ValueError):
             self.do("kin",tribe="Elf")
+        self.give(p,self.of("Elf"),2)
         self.give(p,self.of("Elf"),1)
         with self.assertRaises(ValueError):
             self.do("kin",tribe="Goblin")
@@ -811,6 +872,41 @@ class Treasures(unittest.TestCase):
         self.assertEqual((p["ap"],o["take"]),(ap-1,2))
         self.assertTrue(all(g["cards"][i]["raises"] for i in o["ids"]))
         self.assertNotIn("Patriarch's Bidding",self.names(p))
+
+    def test_the_altar_scorns_constructs(self):
+        g,p=self.g,self.p
+        p["loc"]="B"
+        self.give(p,lambda c:c["kind"]=="normal" and "Artifact Creature" in c["type"],1)
+        golem=p["cards"][0]
+        self.assertEqual(view(g,self.ids[0],False)["altar"]["hollow"],[golem])
+        ap=p["ap"]
+        with self.assertRaises(ValueError):
+            self.do("altar",cards=[golem])
+        self.assertEqual((p["cards"],p["ap"]),([golem],ap))
+
+    def test_prizes_never_lie_in_the_ordinary_pool(self):
+        prizes={c["name"] for c in self.pool.values() if c["kind"]=="quest"}
+        self.assertEqual([c["name"] for c in self.pool.values() if c["kind"]=="normal" and c["name"] in prizes],[])
+
+    def test_the_merchant_swaps_card_for_card(self):
+        g,p=self.g,self.p
+        g["npcs"]["haendler"].update(loc=p["loc"],next=float("inf"))
+        plain=lambda c:c["kind"]=="normal" and "Land" not in c["tags"] and not c.get("special")
+        self.give(p,plain,2)
+        mine,other=p["cards"]
+        self.do("shop")
+        v=view(g,self.ids[0],False)
+        want,second=v["shop"][:2]
+        self.assertIn(want,v["cards"])                      # the goods lie open
+        self.assertEqual(v["swap"]["cards"],[mine,other])
+        with self.assertRaises(ValueError):
+            self.do("swap",card=want,give=want)
+        purse=(p["coins"],p["hints"])
+        self.do("swap",card=want,give=mine)
+        self.assertEqual((sorted(p["cards"]),(p["coins"],p["hints"])),(sorted([other,want]),purse))
+        self.assertIn(mine,inventory(g))
+        with self.assertRaises(ValueError):
+            self.do("swap",card=second,give=other)
 
     def test_the_patriarch_wants_one_tribe(self):
         g,p=self.g,self.p
@@ -1269,11 +1365,12 @@ class Rumors(unittest.TestCase):
         p["rumors"]=[]
         p["hints"]=0
         g["quests"]=[q for q in g["quests"] if q["key"]!="expeditionG"]
+        next(q for q in g["quests"] if q["key"]=="streifG")["hints"]=1
         g["quests"].append({**QUEST_DEFAULTS,"key":"hidden","loc":"G","title":"Versteckt","kind":"cards",
                             "cost":1,"show":3,"take":2,"price_hints":2})
         self.do("take",key="streifG")
         o=p["offer"]
-        self.do("pick",id=o["id"],ids=o["ids"][:o["take"]-1])  # leave one card: +1 clue, still 1 short
+        self.do("pick",id=o["id"],ids=o["ids"][:o["take"]])    # the quest itself brought a clue, still 1 short
         self.assertEqual(p["hints"],1)
         self.assertIn("hidden",p["rumors"])
 
@@ -1789,6 +1886,8 @@ class Relics(unittest.TestCase):
         a["runes"]=dict(seq="WUBRGWUB",n=4,over=True)
         a["flags"].append("arena")
         a["lands"]["G"]=2
+        self.assertEqual(set(view(g,self.ids[0],False)["alive"]),set("HP"))      # one card without an artifact: nothing for the thieves
+        self.card(a,"R")
         self.assertEqual(set(view(g,self.ids[0],False)["alive"]),set("HPX"))
         a["cards"]=[]
         self.assertEqual(set(view(g,self.ids[0],False)["alive"]),set("HP"))
@@ -1962,8 +2061,9 @@ class Race(unittest.TestCase):
     def test_talk_in_shiv_names_the_favourite_by_looks(self):
         g=self.g
         tips=view(g,self.ids[0],False)["grenzo"]
-        self.assertEqual(len(tips),3)
-        self.assertTrue(any(race.MARK[g["race"]["fav"]] in t for t in tips))
+        self.assertEqual(len(tips),1)
+        said=[m for m in sorted(race.MARK,key=tips[0].find) if m in tips[0]]
+        self.assertEqual((len(said),said[-1]),(2,race.MARK[g["race"]["fav"]]))      # the winner always comes last
         self.assertNotIn("race",view(g,self.ids[0],False))
         g["players"][self.ids[0]]["loc"]="G"
         self.assertNotIn("grenzo",view(g,self.ids[0],False))

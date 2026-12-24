@@ -41,9 +41,9 @@ Eine Quest erscheint nur, solange ihre Karten im Bestand und frei sind. Mehrere 
 
 **Die Klippen** zeigen in Llanowar und Shiv schon vorher, was dir für die Jagd noch fehlt.
 
-**Der Ruf der Sippe:** In Yavimaya rufst du einmal pro Reise für 1 Funken Elfen, Goblins, Zombies, Soldaten oder Bestien. Dafür brauchst du schon drei Kreaturen des Volkes. Du siehst vier und behältst zwei. Wer als Erstes acht Kreaturen eines Volkes hat, bekommt dort ohne Funken den Schatz: Priest of Titania, Goblin Marshal, Bad Moon, Crusade oder Ravenous Baloth.
+**Der Ruf der Sippe:** In Yavimaya rufst du einmal pro Reise für 1 Funken Elfen, Goblins, Zombies, Soldaten oder Bestien. Dafür brauchst du schon eine Kreatur des Volkes. Du siehst vier und behältst zwei. Wer als Erstes acht Kreaturen eines Volkes hat, bekommt dort ohne Funken den Schatz: Priest of Titania, Goblin Marshal, Bad Moon, Crusade oder Ravenous Baloth.
 
-**Der Altar von Urborg:** Du opferst eine Kreatur und 1 Funken und wählst zwei von vier schwarzen Karten, die Kreaturen aus dem Friedhof holen. Das geht beliebig oft. Wer stattdessen drei Kreaturen desselben Volkes auf einmal gibt, bekommt für 1 Funken Patriarch's Bidding. Das geht nur einmal am Tisch.
+**Der Altar von Urborg:** Du opferst eine Kreatur, aber keine Artefaktkreatur, und 1 Funken und wählst zwei von vier schwarzen Karten, die Kreaturen aus dem Friedhof holen. Das geht beliebig oft. Wer stattdessen drei Kreaturen desselben Volkes auf einmal gibt, bekommt für 1 Funken Patriarch's Bidding. Das geht nur einmal am Tisch.
 
 **Der Stoische Champion** steht in der Arena von Estark. Einmal pro Reise gibst du ihm 1 Funken und eine deiner Karten und wählst ein Paket aus vier Karten: 2 Stoic Champion, 2 Lightning Rift, 2 Warped Researcher, 2 Invigorating Boon oder 1 Astral Slide. Den Rest füllen Karten mit Cycling, zuerst in der Farbe des Pakets und in deiner stärksten anderen Farbe. Die Hauptkarten gibt es nur bei ihm.
 

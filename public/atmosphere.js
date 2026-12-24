@@ -37,8 +37,7 @@ setInterval(() => g && daylight(), 2000);
 
 /* ── Drawn on the map's own canvas (see life.js) ─────────────────── */
 let world = null,
-  windows = [],
-  veils = {};
+  windows = [];
 const homes = [[172, 20, 250, 76], [150, 120, 256, 214], [50, 132, 116, 190], [56, 60, 84, 88], [350, 160, 400, 192], [340, 296, 392, 346], [298, 212, 352, 256], [308, 60, 352, 90], [4, 354, 110, 415]];
 function lampAt(r, gr, b) {
   return r > 222 && gr > 120 && b < 140 && r - b > 95;
@@ -57,7 +56,7 @@ function nightLights(c, t) {
     if (i % 9 === 0) glow(c, w.x, w.y, 12, "255,176,80", 0.42 * n);
   });
 }
-// Whatever you have not visited lies under a thick bank of fog; it opens when you arrive.
+// Whatever you have not visited lies under a thick, drifting bank of fog.
 const FOG = 192;
 let fogTiles = null,
   fogBank = null;
@@ -99,59 +98,151 @@ function weave() {
     return c;
   });
 }
+// Three things lift the fog: places you know, the land between them, and roads you have walked.
+// A road you never walked stays under a bank of its own, even where the land around it is clear.
+const FINE = 4,
+  FN = Math.ceil(LIFE / FINE);
+const ease = (a, b, x) => ((x = clamp((x - a) / (b - a))), x * x * (3 - 2 * x));
+let fogPlan = null,
+  fogNow = null,
+  fogGoal = null,
+  fogMask = null,
+  fogGaps = null,
+  fogKey = "",
+  fogFree = []; // places that were clear before the current walk began
+// Distances from every cell to every place and road, measured once per map.
+function chart() {
+  const xy = coords(),
+    at = {},
+    far = {},
+    ways = {};
+  for (const k in g.places) {
+    at[k] = [(xy[k][0] / 100) * LIFE, (xy[k][1] / 100) * LIFE - 10];
+    far[k] = new Float32Array(FN * FN);
+  }
+  const near = [];
+  for (const w of g.ways || []) ways[w] = { d: new Float32Array(FN * FN), s: new Float32Array(FN * FN) };
+  for (let j = 0, n = 0; j < FN; j++)
+    for (let i = 0; i < FN; i++, n++) {
+      const x = i * FINE + 2,
+        y = j * FINE + 2;
+      for (const k in at) far[k][n] = Math.hypot(x - at[k][0], y - at[k][1]);
+      near[n] = Object.keys(at)
+        .sort((a, b) => far[a][n] - far[b][n])
+        .slice(0, 2);
+      for (const w in ways) {
+        const [[ax, ay], [bx, by]] = [at[w[0]], at[w[1]]],
+          s = clamp(((x - ax) * (bx - ax) + (y - ay) * (by - ay)) / ((bx - ax) ** 2 + (by - ay) ** 2 || 1));
+        ways[w].s[n] = s;
+        ways[w].d[n] = Math.hypot(x - ax - s * (bx - ax), y - ay - s * (by - ay));
+      }
+    }
+  return { key: Object.keys(g.places).join(), far, near, ways };
+}
+function aimFog(plan, step, way, from) {
+  const goal = new Float32Array(FN * FN),
+    known = new Set(g.known.filter((k) => plan.far[k] && !(step < 1 && k === g.p.loc && !fogFree.includes(k)))),
+    walked = new Set(g.trails || []);
+  for (let n = 0; n < goal.length; n++) {
+    let a = plan.near[n].every((k) => known.has(k)) ? 0 : 1;
+    for (const k of known) a = Math.min(a, ease(38, 60, plan.far[k][n]));
+    for (const w in plan.ways)
+      if (!walked.has(w) && plan.ways[w].d[n] < 17) {
+        const ends = Math.min(...[w[0], w[1]].map((k) => (known.has(k) ? ease(24, 40, plan.far[k][n]) : 1)));
+        a = Math.max(a, (1 - ease(8, 17, plan.ways[w].d[n])) * ends);
+      }
+    for (const w of walked) {
+      const road = plan.ways[w];
+      if (!road || road.d[n] > 20) continue;
+      if (w === way && step < 1 && (w[0] === from ? road.s[n] : 1 - road.s[n]) > step) continue;
+      a = Math.min(a, ease(9, 20, road.d[n]));
+    }
+    goal[n] = a;
+  }
+  return goal;
+}
+function weaveGaps() {
+  // Where this sheet is thick, the fog above it wears thin and the land shines through.
+  const c = document.createElement("canvas");
+  c.width = c.height = FOG;
+  const x = c.getContext("2d"),
+    img = x.createImageData(FOG, FOG),
+    turn = (Math.PI * 2) / FOG;
+  for (let j = 0; j < FOG; j++)
+    for (let i = 0; i < FOG; i++) {
+      const u = i * turn,
+        v = j * turn,
+        n = Math.sin(u * 2 + 1.3 * Math.sin(v)) + Math.sin(v * 2 + 1.7 * Math.sin(u * 2)) + 0.6 * Math.sin(u * 3 - v * 2 + 2);
+      img.data[(j * FOG + i) * 4 + 3] = 255 * ease(0.5, 2, n);
+    }
+  x.putImageData(img, 0, 0);
+  return c;
+}
 function mist(c, t) {
   if (!g || g.stage !== "Reise" || !g.known) return;
+  if (fogPlan?.key !== Object.keys(g.places).join()) {
+    fogPlan = chart();
+    fogNow = null;
+    fogKey = "";
+  }
+  // While you walk, the fog gives way step by step in front of you.
+  const rest = g.p ? road(g.me) : 0;
+  if (!rest) fogFree = g.known;
+  const me = g.players[g.me],
+    step = rest ? clamp(1 - rest / trip(g.me)) : 1,
+    way = rest && !me.warp ? [me.src, g.p.loc].sort().join("") : "";
+  const key = [room, g.known, g.trails, rest ? Math.round(step * 60) : ""].join("|");
+  if (key !== fogKey) {
+    fogKey = key;
+    fogGoal = aimFog(fogPlan, step, way, me?.src);
+  }
+  fogNow ??= fogGoal.slice();
+  let hidden = false;
+  const speed = motion() ? 0.09 : 1;
+  for (let n = 0; n < fogNow.length; n++) {
+    fogNow[n] += clamp(fogGoal[n] - fogNow[n], -speed, speed);
+    if (fogNow[n] > 0.02) hidden = true;
+  }
+  if (!hidden) return;
   fogTiles ??= weave();
+  fogGaps ??= weaveGaps();
   if (!fogBank) {
     fogBank = document.createElement("canvas");
     fogBank.width = fogBank.height = LIFE;
+    fogMask = document.createElement("canvas");
+    fogMask.width = fogMask.height = FN;
   }
   const f = fogBank.getContext("2d"),
-    xy = coords(),
     dark = nightfall();
-  let hidden = false;
-  f.globalCompositeOperation = "source-over";
   const spread = (tile, dx, dy, alpha) => {
     f.globalAlpha = alpha;
     for (let y = -(((dy % FOG) + FOG) % FOG); y < LIFE; y += FOG)
       for (let x = -(((dx % FOG) + FOG) % FOG); x < LIFE; x += FOG) f.drawImage(tile, Math.round(x), Math.round(y));
   };
+  f.globalCompositeOperation = "source-over";
   f.clearRect(0, 0, LIFE, LIFE);
-  spread(fogTiles[0], t * 2.2, t * 0.5, 1);
-  spread(fogTiles[0], -t * 1.4 + 70, 40, 0.42);
+  spread(fogTiles[0], t * 5, t * 1.1, 1);
+  spread(fogTiles[0], -t * 3 + 70, 40 - t * 0.8, 0.42);
   if (dark) {
-    spread(fogTiles[1], t * 2.2, t * 0.5, dark);
-    spread(fogTiles[1], -t * 1.4 + 70, 40, 0.42 * dark);
+    spread(fogTiles[1], t * 5, t * 1.1, dark);
+    spread(fogTiles[1], -t * 3 + 70, 40 - t * 0.8, 0.42 * dark);
   }
-  f.globalAlpha = 1;
-  // Every place you know is a hole in the fog with a ragged, breathing rim.
   f.globalCompositeOperation = "destination-out";
-  for (const k in g.places) {
-    const clear = g.known.includes(k) && !(g.p?.loc === k && road(g.me));
-    veils[k] ??= clear ? 0 : 1;
-    veils[k] = motion() ? clamp(veils[k] + (clear ? -0.035 : 0.05)) : clear ? 0 : 1;
-    if (veils[k] >= 1 || !xy[k]) {
-      hidden = true;
-      continue;
+  spread(fogGaps, t * 7, t * 2, 0.55);
+  spread(fogGaps, -t * 4 + 90, t * 3 + 50, 0.42);
+  // The rim of the fog is ragged and never stands still.
+  const m = fogMask.getContext("2d"),
+    img = m.createImageData(FN, FN);
+  for (let j = 0, n = 0; j < FN; j++)
+    for (let i = 0; i < FN; i++, n++) {
+      const a = fogNow[n],
+        wisp = Math.sin(i * 0.55 + t * 0.5) + Math.sin(j * 0.62 - t * 0.4) + Math.sin((i + j) * 0.31 + t * 0.3);
+      img.data[n * 4 + 3] = 255 * (1 - ease(0.2, 0.8, a + wisp * 0.42 * a * (1 - a)));
     }
-    const x = (xy[k][0] / 100) * LIFE,
-      y = (xy[k][1] / 100) * LIFE - 16,
-      open = 1 - veils[k] * veils[k];
-    const hole = (px, py, r) => {
-      const shade = f.createRadialGradient(px, py, r * 0.55, px, py, r);
-      shade.addColorStop(0, "#000");
-      shade.addColorStop(1, "#0000");
-      f.fillStyle = shade;
-      f.fillRect(px - r, py - r, r * 2, r * 2);
-    };
-    hole(x, y, 58 * open);
-    for (let i = 0; i < 9; i++) {
-      const a = (i / 9) * Math.PI * 2 + (k.charCodeAt(0) % 7);
-      hole(x + Math.cos(a) * 46 * open, y + Math.sin(a) * 36 * open, (20 + ((i * 7) % 11) + 2.5 * Math.sin(t * 0.5 + i * 2)) * open);
-    }
-  }
-  if (!hidden && Object.values(veils).every((v) => v === 0) && g.known.length >= Object.keys(g.places).length) return;
-  c.globalAlpha = 0.95;
+  m.putImageData(img, 0, 0);
+  f.globalAlpha = 1;
+  f.drawImage(fogMask, 0, 0, LIFE, LIFE);
+  c.globalAlpha = 0.96;
   c.drawImage(fogBank, 0, 0);
   c.globalAlpha = 1;
 }

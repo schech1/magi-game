@@ -26,17 +26,12 @@ SWAY=2          # perfect drumming multiplies the chance by the root of this, no
 BLAST=3         # from this journey on the last race of the campaign ends in an accident
 PRIZES=(("grenzo","Grenzo, Dungeon Warden"),("drums","Goblin War Drums"))
 
-# Grenzo never says a name. He says what a driver looks like, and the players have to look for themselves.
+# Two of his goblins in one breath: the first gets the praise, the second gets Grenzo's money.
 MARK=("mit der roten Mütze","mit dem Hörnerhelm","mit der Augenklappe","mit dem Federbusch")
-FAST=("Der {} hat heute früh die Köchin bestohlen. Sie sucht ihn noch, mit Hunden.",
-      "Den {} musste ich dreimal einfangen, bevor er zum Training erschien. Zweimal davon zu Pferd.",
-      "Der {} hat seinem Wildschwein erzählt, was es zum Abendessen gibt, wenn sie verlieren. Es ist sehr aufmerksam gewesen.")
-SLOW=("Der {} hat Muskelkater, und zwar vom Nachdenken.",
-      "Der {} hat heute seine Räder geölt. Mit Honig, er mag den Geruch.",
-      "Dem {} habe ich erklärt, wo das Ziel liegt. Er hat genickt und ist in den Brunnen gestiegen.")
-VAIN=("Der {} hält sich selbst für den Schnellsten. Er hält auch Suppe für ein Getränk.",
-      "Der {} gewinnt immer, sagt er. Gegen wen, das sagt er nicht.",
-      "Der {} hat seine Siegesrede fertig. Sie ist länger als die Strecke.")
+TIPS=("Der {} ist eine Zierde unserer Rasse. Aber der {}, der wird gewinnen.",
+      "Der {} hat Mut, Talent und drei Räder. Aber der {}, der wird gewinnen.",
+      "Der {} fährt wie der Wind, meistens rückwärts. Aber der {}, der wird gewinnen.",
+      "Den {} liebe ich wie einen Sohn. Mein Geld steht auf dem {}.")
 
 def last(g):
     """Is this the race that ends with an accident?"""
@@ -45,8 +40,7 @@ def last(g):
 def prepare(g):
     """At the start of a journey: who is in form, and what Grenzo lets slip about it."""
     order=random.sample(range(4),4)
-    lines=[text.format(MARK[n]) for text,n in zip([random.choice(x) for x in (FAST,SLOW,VAIN)],order)]
-    random.shuffle(lines)
+    lines=[random.choice(TIPS).format(MARK[order[1]],MARK[order[0]])]
     g["race"]=dict(fav=order[0],tip=lines,go=None,until=0,bets={},paid=[],score={},order=None,settled=0,won=[],champion="",prize=[],
                    wobble=[[random.random() for _ in range(6)] for _ in range(4)],
                    falls=[[n,round(at+random.random()*2,2)] for n,at in zip(random.sample(range(4),2),(3,8))])
@@ -156,7 +150,7 @@ def skip(g):
     close(g)
 
 def talk(g):
-    """What Grenzo says in Shiv, the favourite hidden between the lines."""
+    """What Grenzo says in Shiv, the favourite always comes second."""
     return g["race"]["tip"] if g.get("race") else None
 
 def show(g,me):

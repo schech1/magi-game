@@ -4,6 +4,8 @@ import time
 import json
 
 TRAVEL=10  # seconds a planeswalker walks to a neighbouring place
+ROAD=50    # chance in percent that the first walk along a path brings a Treasure
+FINDS=2    # at most this many finds on the road per journey
 WARP=2     # seconds of a planeswalk to any place, costs one spark
 from world import (COLORS, RING, BIOMES, PLACES, PATHS, ROLES, TAGS, NPCS, QUEST_DEFAULTS, BASICS, CONDITIONS, CLUE_CAP, require, code,
                    inventory, demo, reward, distinct, in_tier, ley, routes, default_quests, LAMP)
@@ -72,6 +74,8 @@ def upgrade(g):
         p.setdefault("sphinx",dict(asked=0,right=0))
         p.setdefault("heard",[])
         p.setdefault("known",list(dict.fromkeys(p.get("visited",[])+[p["loc"]])))
+        if "trails" not in p:       # older rooms never noted who walked where
+            p["trails"]=[w for w in ways(g) if set(w)<=set(p["known"])]
         if isinstance(p.get("riddle"),list):
             p["riddle"]=None    # question from an older version
         p.setdefault("deeds",list(p["done"]))
@@ -147,6 +151,13 @@ def discover(p,loc):
     if loc not in p.setdefault("known",[]):
         p["known"].append(loc)
 
+def path(a,b):
+    return "".join(sorted(a+b))
+
+def ways(g):
+    """Every road of the map once, named after its two ends."""
+    return sorted({path(a,b) for a in g["places"] for b in routes(g,a)})
+
 def daytime(g):
     """How far the shared day has come, 0 (dawn) to 1 (dusk), in rough steps so nobody's sparks are given away."""
     active=[p for p in g["players"].values() if not p["out"]]
@@ -173,7 +184,7 @@ def join(g,d):
     look=d.get("look","hero")
     require(look in LOOKS,"Wähle eine Figur.")
     key=code(5)
-    g["players"][key]=dict(name=n,look=look,loc=d["loc"],home=d["loc"],known=[d["loc"]],cards=[],sent=[],history=[],lands={k:0 for k in COLORS},
+    g["players"][key]=dict(name=n,look=look,loc=d["loc"],home=d["loc"],known=[d["loc"]],trails=[],cards=[],sent=[],history=[],lands={k:0 for k in COLORS},
                           coins=1,hints=2,ap=0,done=[],counts={},offer=None,ready=False,visited=[],flags=[],out=False,deck=[],
                           unlocked=[],rumors=[],sphinx=dict(asked=0,right=0),heard=[],deeds=[],digs=0,runes=None)
     return key
@@ -353,7 +364,7 @@ def advisers(g,p):
     here=[]
     if p["loc"]=="H" and guild(g,p)["state"]!="help":
         here.append("guff")
-    if p["loc"]==g["npcs"]["haendler"]["loc"] and "shop" in g["taken"] and (not g["shop"] or p["coins"]<2):
+    if p["loc"]==g["npcs"]["haendler"]["loc"] and "shop" in g["taken"] and (not g["shop"] or "tausch" in p["flags"] or not loose(g,p)):
         here.append("haendler")
     if p["loc"]==g["npcs"]["wetterlicht"]["loc"] and "wetterlicht" in p["flags"]:
         here.append("wetterlicht")
@@ -399,7 +410,7 @@ def master_open(p):
     return p["sphinx"]["asked"]>=sphinx.ASK and p["sphinx"]["right"]==sphinx.ASK and "master" not in p["flags"]
 
 def riddle(g,me,p):
-    require(p["loc"]=="V","Die Sphinx wacht im Visitarium.")
+    require(p["loc"]=="V","Die Enigmasphinx wacht im Visitarium.")
     require(not p.get("riddle"),"Beantworte erst die offene Frage.")
     master=p["sphinx"]["asked"]>=sphinx.ASK
     require(not master or master_open(p),"Die Sphinx schweigt bis zur nächsten Reise.")
@@ -547,20 +558,12 @@ def finish(g,p,chosen):
     require(o and len(chosen)<=o["take"] and len(set(chosen))==len(chosen)
             and (o["q"].get("kind") not in ("relic","choice") or chosen) and (o["q"].get("kind")!="bundle" or len(chosen)==o["take"])
             and all(i in o["ids"] for i in chosen),"Bitte höchstens die angezeigte Anzahl wählen.")
-    gain(g,p,chosen)
-    left=o["take"]-len(chosen)
-    msg=""
-    if o["q"].get("kind") in ("market","guild","sphinx","relic","choice","rite"):
-        pass                # black market, guild and Sphinx give nothing back for what you leave
-    elif left and o["q"].get("kind")=="artifacts":
-        p["coins"]+=left    # artefacts left in Koilos are melted down into Treasure
-    elif left and clue(p):  # elsewhere what you leave behind teaches you something: one clue per quest
-        msg=reveal(g,p,p["loc"])   # a clue found on a quest can bring up a rumour right here
+    gain(g,p,chosen)        # what stays behind brings nothing
     p["offer"]=None
     p["last"]=chosen
     if o["q"]["key"]=="schwarzmarkt" and chosen:
         treasures.deal(g,p)
-    return msg
+    return ""
 
 def explore(g,p,d,pool):
     action=d["action"]
@@ -652,6 +655,12 @@ def tick(g):
     return moved
 
 
+def loose(g,p):
+    """Ordinary cards a planeswalker may give away: no lands, nothing special, nothing on offer elsewhere."""
+    taken=busy(g)
+    return [i for i in p["cards"] if i not in taken and g["cards"][i]["kind"]=="normal"
+            and not special_card(g["cards"][i]) and "Land" not in g["cards"][i]["tags"]]
+
 def busy(g):
     return {i for t in g["trades"] for i in t["ids"]}|duel.locked(g)
 
@@ -728,6 +737,16 @@ def wander_one(g,key):
     for k,v in keep.items():
         g["npcs"][k]["next"]=v
 
+def roadside(p,a,b):
+    """The first walk along a path lifts its fog for good and can bring a Treasure."""
+    if path(a,b) in p["trails"]:
+        return
+    p["trails"].append(path(a,b))
+    if p["flags"].count("fund")<FINDS and random.randrange(100)<ROAD:
+        p["flags"].append("fund")
+        p["coins"]+=1
+        p["met"]=dict(id=code(6),tale=random.randrange(1000))   # the browser picks the story
+
 def special(g,me,p,d,pool):
     action=d["action"]
     loc=p["loc"]
@@ -742,11 +761,12 @@ def special(g,me,p,d,pool):
             p["ap"]-=cost
         else:
             require(dest in routes(g,loc),"Kein direkter Weg. Wandle zwischen den Welten.")
+            roadside(p,loc,dest)
         p["loc"]=dest
         trip=WARP if warp else TRAVEL
         p.update(src=loc,arrive=time.time()+trip,trip=trip,warp=warp)
         msg=""
-        if dest not in p["visited"]:
+        if dest not in p.get("known",[]):     # clues are rare: a place gives one only once in the whole adventure
             msg="Neuer Ort entdeckt"+(" · +1 Hinweis" if clue(p) else " · dein Notizbuch ist voll")
         p["visited"].append(dest)
         discover(p,dest)
@@ -834,31 +854,27 @@ def special(g,me,p,d,pool):
     elif action=="shop":
         require(loc==g["npcs"]["haendler"]["loc"] and not g["shop"] and "shop" not in g["taken"],"Der Händler hat seine Waren schon ausgelegt.")
         free=[i for i,v in pool.items() if v["kind"]=="normal"]
-        g["shop"]=random.sample(free,min(4,len(free)))
-        g["slots"]={i:code() for i in g["shop"]}
+        g["shop"]=random.sample(free,min(max(4,len(players)+1),len(free)))
         g["taken"].append("shop")
-    elif action in ("buy","inspect"):
-        i=next((x for x in g["shop"] if g.get("slots",{}).get(x,x)==d["card"]),None)
-        require(loc==g["npcs"]["haendler"]["loc"] and i in g["shop"],"Schon verkauft.")
-        if action=="buy":
-            require(p["coins"]>=2,"Nicht genug Treasure.")
-            p["coins"]-=2
-            g["shop"].remove(i)
-            gain(g,p,[i])
-            p["last"]=[i]
-        else:
-            require(p["hints"] and i not in p["flags"],"Kein Hinweis übrig.")
-            p["flags"].append(i)
-            p["hints"]-=1
+    elif action=="swap":        # one card for one card, once per journey, no money involved
+        i=d["card"]
+        require(loc==g["npcs"]["haendler"]["loc"] and i in g["shop"],"Diese Karte liegt nicht mehr auf dem Karren.")
+        require("tausch" not in p["flags"],"Auf dieser Reise hast du schon mit ihm getauscht.")
+        require(d["give"] in loose(g,p),"Diese Karte nimmt er nicht.")
+        discard(g,p,d["give"])
+        p["flags"].append("tausch")
+        g["shop"].remove(i)
+        gain(g,p,[i])
+        p["last"]=[i]
     elif action=="scrap":
         key=d["resource"]
         ids=d["ids"]
-        require(loc=="X" and key in ["ap","hints","coins"] and len(set(ids))==len(ids)==(2 if key=="ap" else 1),"Falsche Anzahl.")
+        require(loc=="X" and key in ["ap","coins"] and len(set(ids))==len(ids)==(2 if key=="ap" else 1),"Falsche Anzahl.")
         if key=="ap":
             require("scrap" not in p["flags"],"Funken schon erhalten.")
             p["flags"].append("scrap")
-        require(key!="hints" or p["hints"]<CLUE_CAP,"Dein Notizbuch ist voll.")
         for i in ids:
+            require(key=="ap" or "Artefakt" in g["cards"][i]["tags"],"Joven und Chandler zahlen nur für Artefakte.")
             require(g["cards"][i]["kind"]=="normal" and not special_card(g["cards"][i]) and "Land" not in g["cards"][i]["tags"],"Geschützte Karte.")
             discard(g,p,i)
         p[key]+=1
@@ -1117,6 +1133,7 @@ def view(g,me,admin):
             for x in t["cards"]:
                 expose(x)
     v.update(day=daytime(g),feats=g.get("feats",[]),trophies=g.get("trophies",[]) if g["winner"] else [],
+             ways=ways(g),trails=g["players"][me]["trails"] if me else sorted({w for t in g["players"].values() for w in t["trails"]}),
              known=g["players"][me].get("known",[]) if me else sorted({k for t in g["players"].values() for k in t.get("known",[])}))
     for i in v["trophies"]:
         expose(i)
@@ -1214,10 +1231,10 @@ def view(g,me,admin):
             for i in v["bazaar"]+v["cameos"]+v["bottle"]:
                 expose(i)
         if p["loc"]==g["npcs"]["haendler"]["loc"]:
-            v["shop"]=[g.get("slots",{}).get(i,i) for i in g["shop"]]
+            v["shop"]=g["shop"]
             v["opened"]="shop" in g["taken"]
+            v["swap"]=dict(used="tausch" in p["flags"],cards=loose(g,p))
             for i in g["shop"]:
-                if i in p["flags"]:
-                    v["cards"][g.get("slots",{}).get(i,i)]={k:x for k,x in g["cards"][i].items() if k!="pocket"}
+                expose(i)
     return v
 
