@@ -6,9 +6,13 @@ Hier stehen Bilder, die dem Spiel noch fehlen. Jeder Auftrag nennt Motiv, Größ
 
 ## Offen
 
+Zurzeit sind keine Motive offen.
+
+## Erledigt
+
 ### 1. Joven und Chandler
 
-- **Datei:** `public/koilos.webp` (ersetzt das jetzige Bild)
+- **Datei:** [koilos.webp](../public/koilos.webp)
 - **Ort im Spiel:** Caves of Koilos, die beiden Diebe kaufen Artefakte
 - **Vorlage:** die Karten Joven und Chandler aus Homelands, nur als Beschreibung, nicht abmalen
 - **Im Spiel nötig:** nichts weiter, der Dateiname bleibt
@@ -18,8 +22,8 @@ Hier stehen Bilder, die dem Spiel noch fehlen. Jeder Auftrag nennt Motiv, Größ
 ### 2. Begegnungen auf der Straße
 
 - **Dateien:** `public/road-0.webp` bis `public/road-7.webp`
-- **Ort im Spiel:** kleines Fenster, das beim Reisen zu Fuß manchmal aufgeht. Heute steht dort nur Text.
-- **Im Spiel nötig:** Einbau in `roadside` (scene.js), Reihenfolge wie `encounters`
+- **Ort im Spiel:** Begegnungsfenster beim Reisen zu Fuß
+- **Einbindung:** `roadside` in scene.js wählt Bild und Text mit demselben Index aus `encounters`.
 
 Gemeinsamer Anfang für jeden Prompt:
 
@@ -36,6 +40,6 @@ Gemeinsamer Anfang für jeden Prompt:
 | `road-6.webp` | A single old leather boot on a milestone, a gold coin gleaming inside it. |
 | `road-7.webp` | A small goblin holding a huge map upside down, looking up with admiration. |
 
-## Erledigt
+### 3. Feuerprobe in Benalia
 
-Noch nichts.
+Bei der Feuerprobe zeigt der Schießstand [range-fire.webp](../public/range-fire.webp). Der flammende Bolzen und der Abendhimmel unterscheiden die Szene von der normalen Schießübung. Die Zielscheibe bewegt sich auf derselben Höhe wie in [range.webp](../public/range.webp). Das Visier bleibt ein separates Sprite.

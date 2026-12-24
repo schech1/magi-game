@@ -393,7 +393,7 @@ body:not([data-place=""])[data-place] #sky i {
   left: 3.4cqw;
 }
 .butts.ablaze {
-  filter: sepia(0.5) saturate(2.2) hue-rotate(-18deg);
+  background-image: url(/range-fire.webp);
 }
 .butts.ablaze .mark {
   border-radius: 50%;
@@ -784,13 +784,13 @@ body {
   opacity: 0.22;
 }
 .gain.found {
-  margin: 16px 0;
-  font-size: 34px;
+  margin: 0;
+  font-size: 22px;
   color: var(--gold);
 }
 .gain.found svg {
-  width: 46px;
-  height: 46px;
+  width: 24px;
+  height: 24px;
 }
 .signs {
   display: flex;
@@ -803,10 +803,58 @@ body {
   height: 22px;
   vertical-align: -4px;
 }
+.wayside {
+  padding: max(12px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom));
+  align-items: safe center;
+}
 .wayside .frame {
-  width: min(100%, 380px);
-  padding: 22px 20px;
-  text-align: center;
+  width: min(100%, 420px);
+  padding: 0 0 16px;
+  overflow: hidden;
+  background: linear-gradient(160deg, #34264d, #14172e 80%);
+  border: 1px solid #e8bb6b80;
+}
+.wayside .frame > img {
+  width: 100%;
+  height: auto;
+  display: block;
+  image-rendering: pixelated;
+  border-bottom: 2px solid #b07a41;
+}
+.road-reward {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 12px 16px;
+}
+.wayside .frame h2 {
+  margin: 0 16px;
+  font-size: clamp(26px, 8vw, 36px);
+  text-wrap: balance;
+}
+.wayside .flavor {
+  margin: 10px 16px 16px;
+}
+.wayside .commands {
+  margin: 0 16px;
+}
+.wayside .primary {
+  width: 100%;
+}
+@media (max-height: 580px) and (orientation: landscape) {
+  .wayside .frame {
+    display: grid;
+    grid-template-columns: 43% 1fr;
+    width: min(100%, 820px);
+  }
+  .wayside .frame > img {
+    grid-row: 1 / 5;
+    align-self: center;
+    border-bottom: 0;
+  }
+  .wayside .frame h2 {
+    font-size: 26px;
+  }
 }
 
 /* ── Sammelalbum ────────────────────────────────────────────────── */

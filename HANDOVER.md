@@ -1,6 +1,6 @@
 # Funkenreise · Übergabe an den nächsten Agenten
 
-Stand 22. Dezember 2026. Gearbeitet wird auf `master` in [schech1/magi-game](https://github.com/schech1/magi-game). Die LAN-Installation auf 192.168.1.249:8787 läuft seit dem 23. Dezember 2026 mit `v20261223154419` (`funkenreise-v41`), Vorgänger ist `v20261223111120`.
+Stand 24. Dezember 2026. Gearbeitet wird auf `master` in [schech1/magi-game](https://github.com/schech1/magi-game). Die LAN-Installation auf 192.168.1.249:8787 läuft seit dem 24. Dezember 2026 mit `v20261224131305` (`funkenreise-v50`), Vorgänger ist `v20261223164156`.
 
 ## Was dem Nutzer wichtig ist
 
@@ -59,7 +59,7 @@ Stand 22. Dezember 2026. Gearbeitet wird auf `master` in [schech1/magi-game](htt
 - Belohnung: Man darf weniger Karten wählen als erlaubt. Liegengelassenes bringt nichts. Hinweise sind auf sechs begrenzt (`world.CLUE_CAP`, `game.clue`). Jeder Ort bringt einen Hinweis, aber nur beim ersten Besuch im ganzen Abenteuer (`p["known"]`). Auswahl und Annehmen stehen oben, ein Pfeil unten rechts zeigt weiteren Inhalt an.
 - Frühes Lager: Wer mit Funken übrig das Lager aufschlägt, ist `rested`: +1 Funke zu Beginn der nächsten Reise, und die Paarungsanzeige meldet „startet mit einer Karte mehr auf der Hand“ (am Tisch umzusetzen).
 - Caves of Koilos auf der Weltkarte: Felsbogen mit zerbrochenem Thran-Tor, phyrexianischem Glühen, Dünen und Stacheln, nach den Artworks von Caves of Koilos (APC, DMU), Thran Portal und Portal to Phyrexia.
-- Begegnungen zu Fuß (`game.roadside`): Der erste Gang über einen Weg landet in `p["trails"]` und bringt mit `ROAD` Prozent 1 Treasure (mit `DOUBLE` Prozent 2), höchstens `FINDS` pro Reise. Merker `fund` in `flags`, letzte Begegnung in `p["met"]`, Texte in `encounters` (scene.js).
+- Begegnungen zu Fuß (`game.roadside`): Der erste Gang über einen Weg landet in `p["trails"]` und bringt mit `ROAD` Prozent 1 Treasure (mit `DOUBLE` Prozent 2), höchstens `FINDS` pro Reise. Merker `fund` in `flags`, letzte Begegnung in `p["met"]`, Texte in `encounters` (scene.js), Bilder `road-0.webp` bis `road-7.webp` in derselben Reihenfolge.
 - Zeichen statt Erklärungen: `gainRow`, `backs` und `flow` (scene.js) zeigen kleine Kartenrücken. Einfache Quests haben keinen Text, besondere nur den Spruch der Figur.
 - Joven und Chandler in Koilos (`scrap`): 1 Artefakt gegen 1 Treasure oder einmal pro Reise 2 beliebige Karten gegen 1 Funken. Erst den Tausch wählen, dann die Karten als Bilder. Karten in offenen Angeboten sind ausgenommen.
 - Kartenwahl (Belohnung, Koilos) schaltet nur den Rahmen der Karte um (`pickIn`, `syncCount`), es wird nichts neu gezeichnet.

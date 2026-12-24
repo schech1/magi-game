@@ -1378,9 +1378,12 @@ function roadside(p) {
     meeting = setTimeout(render, wait + 40);
     return "";
   }
-  const [title, text] = encounters[met.tale % encounters.length];
-  return `<div class="curtain wayside"><section class="frame" role="dialog" aria-modal="true" aria-label="Unterwegs"><small class="kicker">Unterwegs</small><h2>${title}</h2>
- <p class="flavor">${text}</p><div class="gain found">${sprite("gold").repeat(met.gold || 1)}<b>+ ${met.gold || 1}</b></div>
+  const tale = met.tale % encounters.length;
+  const [title, text] = encounters[tale];
+  return `<div class="curtain wayside"><section class="frame" role="dialog" aria-modal="true" aria-labelledby="road-title">
+ <img src="/road-${tale}.webp" width="288" height="192" alt="">
+ <div class="road-reward"><small class="kicker">Unterwegs</small><div class="gain found">${sprite("gold")}<b>+ ${met.gold || 1} Treasure</b></div></div>
+ <h2 id="road-title">${title}</h2><p class="flavor">${text}</p>
  <div class="commands centered">${primary("Weiter", "onward")}</div></section></div>`;
 }
 function company(k) {
