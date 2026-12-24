@@ -127,7 +127,7 @@ def alive(g,me,p):
     """Places where this planeswalker can still do something without a spark."""
     import sphinx, minigames, treasures, rites, lamp, duel
     loose=game.loose(g,p)
-    stock="shop" not in g["taken"] or (g["shop"] and loose and "tausch" not in p["flags"])
+    stock=game.dealing(g,p)
     rivals=any(duel.FLAG[k] not in p["flags"] and (duel.treasures(g,p) if k else duel.purse(g,p))
                and any(i!=me and not t["out"] and duel.FLAG[k] not in t["flags"] and (duel.treasures(g,t) if k else duel.purse(g,t))
                        for i,t in g["players"].items()) for k in (False,True))

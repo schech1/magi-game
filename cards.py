@@ -337,14 +337,13 @@ def collection(path=DB):
         prizes = {r["name"] for r in rows if r["kind"] == "quest"}     # a prize must not turn up in an ordinary reward
         place = labels([(slot(r["colors"], r["types"], r["cmc"]), r["name"]) for r in rows for _ in range(r["quantity"])])
         for r in rows:
-            if r["kind"] == "normal" and r["name"] in prizes:
-                continue
+            kind = "quest" if r["kind"] == "normal" and r["name"] in prizes else r["kind"]
             tags = roles_of(con, r["oracle_id"])
             for english, german in (("Creature", "Kreatur"), ("Land", "Land"), ("Artifact", "Artefakt")):
                 if english in r["types"].split():
                     tags.append(german)
-            base = dict(name=r["name"], name_de=r["name_de"], color=identity(r), tags=tags, kind=r["kind"],
-                        special=bool("special" in r.keys() and r["special"]) or r["kind"] in ("legend", "quest"),
+            base = dict(name=r["name"], name_de=r["name_de"], color=identity(r), tags=tags, kind=kind,
+                        special=bool("special" in r.keys() and r["special"]) or kind in ("legend", "quest"),
                         mana=int(r["cmc"] or 0), type=r["type_line"], rarity=("rarity_override" in r.keys() and r["rarity_override"]) or r["rarity"], foil=bool(r["foil"]),
                         set=r["set_code"].upper(), number=r["collector_number"], img="/img/"+r["scryfall_id"]+".jpg",
                         pocket=f"{place[slot(r['colors'], r['types'], r['cmc']), initial(r['name'])]} · {r['set_code'].upper()} #{r['collector_number']}{' · Foil' if r['foil'] else ''}")

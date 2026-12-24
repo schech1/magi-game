@@ -164,14 +164,14 @@ class Campaign(unittest.TestCase):
     def test_finds_on_the_road(self):
         p=self.p
         coins=p["coins"]
-        with unittest.mock.patch("game.random.randrange",return_value=0):
+        with unittest.mock.patch("game.random.randrange",return_value=game.DOUBLE):
             game.roadside(p,"G","R")
             self.assertEqual(p["coins"],coins+1)
             first=p["met"]["id"]
             self.assertEqual(p["trails"],["GR"])
             game.roadside(p,"R","G")                     # the way back is the same path
             self.assertEqual((p["coins"],p["met"]["id"]),(coins+1,first))
-            for a,b in ("RB","BU","UW"):
+            for a,b in ("RB","BU","UW","WG"):
                 game.roadside(p,a,b)
             self.assertEqual(p["coins"],coins+game.FINDS)
         p["flags"]=[]                                    # a new journey: known paths stay empty
@@ -180,6 +180,9 @@ class Campaign(unittest.TestCase):
         with unittest.mock.patch("game.random.randrange",return_value=99):
             game.roadside(p,"G","W")
         self.assertEqual(p["coins"],coins+game.FINDS)
+        with unittest.mock.patch("game.random.randrange",return_value=game.DOUBLE-1):
+            game.roadside(p,"H","X")
+        self.assertEqual((p["coins"],p["met"]["gold"]),(coins+game.FINDS+2,2))
 
     def test_only_walking_clears_a_path(self):
         p=self.p
@@ -526,7 +529,7 @@ class Campaign(unittest.TestCase):
             o=v["p"]["offer"]
             data.update(action="pick",id=o["id"],ids=o["ids"][:o["take"]],nonce=code())
             v=server.request(con,data)
-            self.assertEqual(len(v["p"]["cards"]),o["take"])
+            self.assertEqual(sorted(v["p"]["cards"]),sorted(i for i in o["ids"][:o["take"]] if not i.startswith("land-")))
             self.assertEqual(v["p"]["ap"],15)
 
 class Collection(unittest.TestCase):
@@ -888,25 +891,39 @@ class Treasures(unittest.TestCase):
         prizes={c["name"] for c in self.pool.values() if c["kind"]=="quest"}
         self.assertEqual([c["name"] for c in self.pool.values() if c["kind"]=="normal" and c["name"] in prizes],[])
 
-    def test_the_merchant_swaps_card_for_card(self):
-        g,p=self.g,self.p
+    def test_the_merchant_swaps_and_sells(self):
+        g,p,q=self.g,self.p,self.q
         g["npcs"]["haendler"].update(loc=p["loc"],next=float("inf"))
-        plain=lambda c:c["kind"]=="normal" and "Land" not in c["tags"] and not c.get("special")
-        self.give(p,plain,2)
-        mine,other=p["cards"]
-        self.do("shop")
+        q["loc"]=p["loc"]
+        self.give(p,game.fine,2)
+        self.give(p,lambda c:c["kind"]=="normal" and c.get("rarity")=="common" and "Land" not in c["tags"],1)
+        mine,other,common=p["cards"]
         v=view(g,self.ids[0],False)
         want,second=v["shop"][:2]
+        self.assertTrue(all(game.fine(g["cards"][i]) for i in v["shop"]))
         self.assertIn(want,v["cards"])                      # the goods lie open
         self.assertEqual(v["swap"]["cards"],[mine,other])
-        with self.assertRaises(ValueError):
-            self.do("swap",card=want,give=want)
-        purse=(p["coins"],p["hints"])
+        for bad in (want,common):
+            with self.assertRaises(ValueError):
+                self.do("swap",card=want,give=bad)
+        coins=p["coins"]
         self.do("swap",card=want,give=mine)
-        self.assertEqual((sorted(p["cards"]),(p["coins"],p["hints"])),(sorted([other,want]),purse))
-        self.assertIn(mine,inventory(g))
+        self.assertEqual((sorted(p["cards"]),p["coins"]),(sorted([other,common,want]),coins))
+        self.assertIn(mine,view(g,self.ids[1],False)["shop"])       # everybody sees what was given away
         with self.assertRaises(ValueError):
             self.do("swap",card=second,give=other)
+        n,price=len(g["shop"]),game.stall_price(g["cards"][mine])
+        q["coins"]=price-1
+        with self.assertRaises(ValueError):
+            self.do("buy",1,card=mine)
+        q["coins"]=price
+        self.do("buy",1,card=mine)
+        self.assertEqual((q["coins"],mine in q["cards"],len(g["shop"])),(0,True,n-1))
+        game.restock(g)                                     # the next meeting
+        self.assertEqual((len(g["shop"]),len(set(g["shop"]))),(n,n))
+        self.assertNotIn(mine,g["shop"])
+        close_travel(g); start(g)
+        self.assertEqual(len(g["shop"]),n)
 
     def test_the_patriarch_wants_one_tribe(self):
         g,p=self.g,self.p
@@ -1073,13 +1090,29 @@ class Treasures(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.do("shoot",at=50)
         self.shoot(1,[1,1,1])
-        self.assertEqual(self.names(self.q),["Daru Encampment"])
+        self.assertEqual(self.names(self.q),["Daru Encampment","Heavy Ballista"])
         self.shoot(2,[0,0,0])
         self.assertEqual(self.names(self.g["players"][self.ids[2]]),[])
         self.assertTrue(view(self.g,self.ids[2],False)["range"]["over"])
         close_travel(self.g); start(self.g)
         self.p["loc"]="W"
         self.assertIsNone(view(self.g,self.ids[0],False)["range"])   # once per campaign
+
+    def test_a_fire_mage_shoots_for_the_cannoneers(self):
+        red=lambda c:c["kind"]=="normal" and c["color"]=="R" and "Land" not in c["tags"]
+        self.give(self.p,red,treasures.REDS-1)
+        self.p["loc"]="W"
+        self.assertFalse(view(self.g,self.ids[0],False)["range"]["fire"])
+        self.give(self.p,red,1)
+        self.assertTrue(view(self.g,self.ids[0],False)["range"]["fire"])
+        coins=self.p["coins"]
+        self.shoot(0,[1,1,1])
+        self.assertEqual((self.names(self.p)[-1],self.p["coins"]),("Orcish Cannoneers",coins+1))
+        self.assertNotIn("Daru Encampment",self.names(self.p))
+        self.give(self.q,lambda c:c["name"]=="Orcish Cannoneers",9)
+        self.give(self.g["players"][self.ids[2]],red,9)
+        self.g["players"][self.ids[2]]["loc"]="W"
+        self.assertFalse(view(self.g,self.ids[2],False)["range"]["fire"])      # no cannoneers left, no fire
 
     def test_no_camps_left(self):
         self.give(self.q,lambda c:c["name"]=="Daru Encampment",9)
@@ -1807,7 +1840,8 @@ class Relics(unittest.TestCase):
             self.do("pick",id=o["id"],ids=o["ids"][:o["take"]])
         v=view(g,self.ids[0],False)["mangara"]
         self.assertEqual(set(v["wants"]),{"R","W"})
-        self.assertEqual((v["cards"]["R"],v["cards"]["W"],v["ready"]),([red],[],False))
+        self.assertIn(red,v["cards"]["R"])
+        self.assertEqual((v["cards"]["W"],v["ready"]),([],False))
         white=self.card(a,"W")
         self.assertTrue(view(g,self.ids[0],False)["mangara"]["ready"])
         for bad in (dict(R=red),dict(R=red,W=blue),dict(R=red,W=red)):

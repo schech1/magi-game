@@ -21,15 +21,15 @@ Wege sind frei, Funken fließen in Quests und Weltenwandeln. In der ersten Reise
 - Reichen 3 Standardländer beim Erkunden, 1 für die erste weitere Quest je Region und Reise und 40 % Chance auf eines in der Auswahl?
 - Runde 3 verlangt 20 Karten mehr als Runde 2. Tragen sie farblich?
 - Reichen die Hinweise? 2 am Start und 11 für neue Orte im ganzen Abenteuer, dazu Sphinx, Runen, Norin und Ausgrabung. Alle Expeditionen und Relikte zusammen kosten 12, jeder Kompass 2.
-- Lohnt sich der Fußweg? Es gibt 30 Wege. Jeder bringt beim ersten Mal mit 50 % 1 Treasure, höchstens zwei pro Reise (`ROAD`, `FINDS`).
-- Der Händler tauscht Karte gegen Karte, auch gegen seltene. Ist das zu gut?
+- Lohnt sich der Fußweg? Es gibt 30 Wege. Jeder bringt beim ersten Mal mit 50 % 1 Treasure, in 10 % dieser Fälle 2, höchstens drei Funde pro Reise (`ROAD`, `DOUBLE`, `FINDS`). Zum Testen erhöht.
+- Der Händler tauscht jede Uncommon auch gegen eine seltene Karte. Ist das zu gut? Und sind 1 und 2 Treasure der richtige Preis?
 - Joven und Chandler zahlen für jedes Artefakt 1 Treasure, ohne Grenze pro Reise.
 - Ist die Gilde zu bequem? Sie kostet nichts, wenn man vorher alles ausgibt.
 - Der Kessel tauscht zwei Karten gegen eine zweifarbige. Lohnt sich das, oder fehlen die Karten im Deck?
 - Sind zehn Runen zu schwer oder zu leicht? Mitschreiben ist möglich. Wer alle schafft, bekommt pro Reise drei Karten und ein Buch ohne Funken.
 - Cycling: Der Champion hilft einmal pro Reise, zum Testen bewusst offen. 15 Pakete liegen bereit. Ist ein Cycling-Deck damit zu leicht oder zu stark?
 - Das Goblinrennen: Setzen alle auf Grenzos Tipp, bringt jede Wette im Schnitt 1 Treasure Gewinn. Ist das zu viel? `PAYOUT`, `FAVOURITE` und `SWAY` stehen in `race.py`.
-- Die Schießübung: Treffen fast alle dreimal, ist die Ballista nur ein Wettlauf. `SIZE` in `treasures.py` ist die Zielgröße, `SWEEP` in `scene.js` das Tempo.
+- Die Schießübung: Es gibt fünf Ballisten und zwei Orcish Cannoneers. Treffen fast alle dreimal, ist sie zu leicht. `REDS` ist die Zahl roter Karten für die Feuerprobe. `SIZE` in `treasures.py` ist die Zielgröße, `SWEEP` in `scene.js` das Tempo.
 - Ruf der Sippe: Sind eine Kreatur zum Rufen und acht für den Schatz richtig? `NEED` und `GOAL` in `rites.py`.
 - Duelle: Fordert jemand einen Schwächeren immer wieder heraus? Tut der Verlust einer zufälligen guten Karte zu weh? Auswahl in `duel.purse`.
 - Patriarch's Bidding: Sind drei Kreaturen eines Volkes ein fairer Preis? `OFFERING` in `rites.py`.

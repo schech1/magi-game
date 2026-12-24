@@ -85,7 +85,7 @@ const npcInfo = {
   haendler: {
     name: "Fahrender Händler",
     sprite: "merchant",
-    line: "Er zieht von Ort zu Ort und nimmt kein Geld.",
+    line: "Er zieht von Ort zu Ort und führt nur gute Ware.",
   },
   norin: {
     name: "Norin der Vorsichtige",
@@ -237,6 +237,12 @@ function awaken() {
   chime("shrine");
   toast(`In ${g.places.S} leuchtet ein Steinkreis auf.`);
 }
+// The map leans a little against the direction you travel in, so the edge you stand at gets more room.
+const LEAN = 3;
+function lean(k) {
+  const [x, y] = coords()[k] || [50, 50];
+  return [clamp((50 - x) / 36, -1, 1) * LEAN, clamp((50 - y) / 40, -1, 0.66) * LEAN];
+}
 function map(here) {
   const xy = coords(),
     target = dest || here;
@@ -265,9 +271,9 @@ function map(here) {
         focus = target === k,
         reachable = !here || current || g.routes.includes(k);
       const [x, y] = xy[k];
-      const side = x > 70 ? "east" : x < 26 ? "west" : "";
+      const side = (x > 70 ? "east" : x < 26 ? "west" : "") + (y > 85 ? " south" : "");
       const body = `${!current ? sprite("gem", hue[k] || "#b88742") : ""}<span class="placename ${side}">${e(title)}</span>`;
-      return `<button class="node ${current ? "current" : ""} ${focus ? "focus" : ""} ${reachable ? "" : "far"} ${spent(k) ? "spent" : ""} ${here && reachable && g.known && !g.known.includes(k) ? "veiled" : ""} ${g.ley[k] < 3 ? "weak" : ""}" style="left:${x}%;top:${y}%" data-action="dest" data-body="${e(JSON.stringify({ k }))}" aria-label="${e(title)}" ${!here || g.p?.offer || road(g.me) ? "disabled" : ""}>${body}</button>`;
+      return `<button class="node ${y > 85 ? "low" : ""} ${current ? "current" : ""} ${focus ? "focus" : ""} ${reachable ? "" : "far"} ${spent(k) ? "spent" : ""} ${here && reachable && g.known && !g.known.includes(k) ? "veiled" : ""} ${g.ley[k] < 3 ? "weak" : ""}" style="left:${x}%;top:${y}%" data-action="dest" data-body="${e(JSON.stringify({ k }))}" aria-label="${e(title)}" ${!here || g.p?.offer || road(g.me) ? "disabled" : ""}>${body}</button>`;
     })
     .join("");
   let folk = "";
@@ -297,7 +303,8 @@ function map(here) {
     const [x, y] = xy[here];
     token = `<div class="walker ${road(g.me) ? "moving" : ""}" style="left:${x}%;top:${y}%"><i class="ring"></i>${g.me ? walker(g.me) : sprite("hero")}<span class="you">Du</span></div>`;
   }
-  return `<div class="atlas"><i class="daylight"></i><i class="daylight sun"></i><i class="life"></i>${ash}${route}${places}${folk}${token}${stones()}</div>`;
+  const [px, py] = here ? lean(here) : [0, 0];
+  return `<div class="${here ? "lookout" : "overview"}"><div class="atlas"${here ? ` style="translate:${px}% ${py}%"` : ""}><i class="daylight"></i><i class="daylight sun"></i><i class="life"></i>${ash}${route}${places}${folk}${token}${stones()}</div></div>`;
 }
 function stock(p) {
   return p.cards.length + Object.values(p.lands).reduce((a, b) => a + b, 0);
@@ -769,14 +776,26 @@ async function stew() {
 const pause = (ms) => new Promise((done) => setTimeout(done, ms));
 // ── The shooting range of Benalia ───────────────────────────────
 const SWEEP = 1700; // milliseconds the sight needs from one end of the wall to the other
+const sweepTime = () => (g?.range?.fire ? [1450, 1250, 1050][g.range.hits.length] || SWEEP : SWEEP); // fire makes it hurry
 const sightAt = () => {
-  const t = ((performance.now() - aim.since) / SWEEP) % 2;
+  const t = ((performance.now() - aim.since) / sweepTime()) % 2;
   return (t < 1 ? t : 2 - t) * 100;
 };
 function rangePage() {
-  const { hits, over, goal, size, grand } = g.range;
+  const { hits, over, goal, size, grand, fire } = g.range;
   const good = hits.filter(Boolean).length;
-  const line = over
+  const line = fire
+    ? over
+      ? [
+          "Kein Treffer, aber der Gemüsegarten brennt. Ich lasse das als Meinung gelten.",
+          "Einer saß. Das Ziel raucht jetzt. Es hatte gerade damit aufgehört.",
+          "Zwei Treffer. Die Kanoniere haben kurz aufgeblickt. Das tun sie sonst nur beim Essen.",
+          "Dreimal Feuer, dreimal Treffer. Nimm die Ork-Kanoniere mit. Bitte weit weg.",
+        ][good]
+      : goal == null
+        ? "Ahhh, ein Feuermagier. Dann heizen wir die Sache etwas auf. Drei brennende Bolzen, und wer dreimal trifft, dem folgen meine Ork-Kanoniere. Freiwillig, sie mögen Rauch."
+        : ["Es brennt schon. Das Visier hat es darum eilig.", "Noch heißer. Riechst du das? Das war mein Umhang.", "Der letzte Bolzen. Triff das Ziel, nicht Benalia."][hits.length]
+    : over
     ? [
         "Das Ziel ist wohlauf. Es lässt dich herzlich grüßen.",
         "Einer saß. Schlag dein Lager auf, aber bitte hinter der Ballista.",
@@ -784,15 +803,15 @@ function rangePage() {
         "Drei Bolzen, drei Treffer. Ich würde applaudieren, doch dann hört man mein eigenes Wort nicht mehr.",
       ][good]
     : goal == null
-      ? `Drei Bolzen, ein Ziel, und es wird jedes Mal kleiner. Wer trifft, darf bei den Daru lagern.${grand ? " Und wer als Erstes dreimal trifft, nimmt eine Ballista mit nach Hause." : ""}`
+      ? `Drei Bolzen, ein Ziel, und es wird jedes Mal kleiner. Wer trifft, darf bei den Daru lagern.${grand ? " Und wer dreimal trifft, nimmt eine Ballista mit nach Hause." : ""}`
       : ["Ruhig atmen. Schieß, wenn das Visier über dem Ziel steht. Es läuft nicht weg, es hängt.", "Etwas kleiner nun. Du hattest es ja auch zu bequem.", "Der letzte Bolzen. Benalia blinzelt nicht."][hits.length];
   const pips = `<ul class="shots" aria-label="${good} Treffer">${[0, 1, 2].map((n) => `<li class="${n < hits.length ? (hits[n] ? "hit" : "miss") : ""}">${sprite("target")}</li>`).join("")}</ul>`;
-  const head = `<h3>Torsten von Ursus</h3><small>Schießübung</small>`;
+  const head = `<h3>Torsten von Ursus</h3><small>${fire ? "Feuerprobe" : "Schießübung"}</small>`;
   if (over || goal == null)
     return `<img class="guff" src="/torsten.webp" width="288" height="192" alt="Torsten von Ursus mit Flügelhelm und Schnurrbart steht neben seiner Ballista vor den Mauern Benalias">
  ${head}<p class="flavor">„${line}“</p>
- ${over ? pips : `<div class="commands">${primary("An die Ballista", "shoot")}</div>`}`;
-  return `<button type="button" class="butts" data-action="shoot" data-body="{}" aria-label="Schießen">
+ ${over ? pips : `<div class="commands">${primary(fire ? "Feuer frei" : "An die Ballista", "shoot")}</div>`}`;
+  return `<button type="button" class="butts ${fire ? "ablaze" : ""}" data-action="shoot" data-body="{}" aria-label="Schießen">
  <span class="mark" style="left:${goal}%;width:${size * 2}%">${sprite("target")}</span><span class="sight" id="sight" style="left:${aim.at ?? sightAt()}%">${sprite("sight")}</span></button>
  ${pips}${head}<p class="flavor">„${line}“</p>`;
 }
@@ -1096,6 +1115,7 @@ function bill(a, d) {
   if (a === "cameo") return { title: name(d.card), verb: "Kaufen", coins: 2, card: d.card };
   if (a === "bottle") return { title: "Suleimans Flasche", verb: "Kaufen", coins: 3, card: g.bottle?.[0] };
   if (a === "bazaar") return { title: name(d.card), verb: "Kaufen", coins: g.prices?.[d.card] || 1, card: d.card };
+  if (a === "buy") return { title: name(d.card), verb: "Kaufen", coins: g.swap?.prices[d.card], card: d.card };
   if (a === "market") return { title: `${d.role} in ${colors[d.color]}`, verb: "Handel eingehen", coins: 1, hints: 1, icon: bust("necro") };
   if (a === "guild" && g.guild?.price === "donation") return { title: "Spende an die Abenteurergilde", verb: "Spenden", coins: p.coins, hints: p.hints, icon: sprite("cards") };
   if (a === "accept") {
@@ -1303,21 +1323,24 @@ setInterval(() => {
 function encounterArt(key, alt, compact = false) {
   return `<img class="guff${compact ? " compact" : ""}" src="/${key}.webp" width="288" height="192" alt="${e(alt)}">`;
 }
-// The travelling merchant swaps card for card, once per journey.
+// The travelling merchant: one swap per journey, good ware only, or cash.
 function cartPage() {
-  if (!g.opened) return `<p class="flavor">„Gold? Damit kann ich nichts anfangen, das ist schwer. Zeig mir lieber, was du nicht mehr brauchst.“</p><div class="commands">${primary("Ware zeigen lassen", "shop")}</div>`;
-  const { used, cards } = g.swap;
+  const { used, cards, prices } = g.swap;
   if (!g.shop.includes(cart.want)) cart.want = "";
-  if (!cards.includes(cart.give)) cart.give = "";
+  if (used || !cards.includes(cart.give)) cart.give = "";
+  const cost = prices[cart.want];
   const line = !g.shop.length
     ? "Der Karren ist leer. Das Pferd ist erleichtert."
     : used
-      ? "Ein Tausch pro Reise. Sonst besitze ich am Ende wieder dasselbe wie vorher."
-      : "Eine von dir, eine von mir. Wer dabei gewinnt, erfahren wir erst später.";
+      ? "Ein Tausch pro Reise, sonst weiß ich nicht mehr, was mir gehört. Für Treasure mache ich gern eine Ausnahme."
+      : !cards.length
+        ? "Tauschen? Mit dem da? Ich führe gute Ware, keinen Trödel. Aber Treasure ist nie Trödel."
+        : "Tausch mir etwas Gutes oder zahl etwas Glänzendes. Gewöhnliches habe ich selbst zu Hause.";
   const tile = (part, i) => `<button class="choose ingredient ${cart[part] === i ? "on" : ""}" data-action="cart" data-body="${e(JSON.stringify({ part, card: i }))}" aria-pressed="${cart[part] === i}">${mini(i)}</button>`;
-  return `<p class="flavor">„${line}“</p>${g.shop.length ? `<div class="hand small packs">${g.shop.map((i) => (used ? mini(i) : tile("want", i))).join("")}</div>` : ""}
- ${used || !g.shop.length ? "" : `${flow(back(cart.give ? "on" : ""), back(cart.want ? "on fine" : ""))}<div class="hand small sacrifices">${cards.map((i) => tile("give", i)).join("")}</div>
- <div class="commands">${primary("Tauschen", "swap", { card: cart.want, give: cart.give }, !cart.want || !cart.give)}</div>`}`;
+  if (!g.shop.length) return `<p class="flavor">„${line}“</p>`;
+  return `<p class="flavor">„${line}“</p><div class="hand small packs">${g.shop.map((i) => tile("want", i)).join("")}</div>
+ ${used || !cards.length ? "" : `${flow(back(cart.give ? "on" : ""), back(cart.want ? "on fine" : ""))}<div class="hand small sacrifices">${cards.map((i) => tile("give", i)).join("")}</div>`}
+ <div class="commands">${used || !cards.length ? "" : primary("Tauschen", "swap", { card: cart.want, give: cart.give }, !cart.want || !cart.give)}${rich(`Kaufen ${sprite("gold").repeat(cost || 1)}`, "buy", { card: cart.want }, used || !cards.length ? "primary" : "", !cost || g.p.coins < cost)}</div>`;
 }
 function npcPage(key) {
   const info = npcInfo[key],
@@ -1333,7 +1356,7 @@ function npcPage(key) {
           .map(([k, t]) => btn(t, "board", { dest: k }))
           .join("")}</div>`
       : "<p>Du bist auf dieser Reise schon mitgeflogen.</p>";
-  return `${encounterArt(key, info.name, key === "haendler" && g.opened)}<h3>${info.name}</h3><small>${info.line}</small>${body}${advice(key, key === "haendler" ? "Kein Geschäft heute? Dann nimm wenigstens ein Gerücht mit." : "Von hier oben sieht man so einiges.")}`;
+  return `${encounterArt(key, info.name, key === "haendler")}<h3>${info.name}</h3><small>${info.line}</small>${body}${advice(key, key === "haendler" ? "Kein Geschäft heute? Dann nimm wenigstens ein Gerücht mit." : "Von hier oben sieht man so einiges.")}`;
 }
 // ── Met on the way: a walk sometimes brings a Treasure ──────────
 const encounters = [
@@ -1358,7 +1381,7 @@ function roadside(p) {
   }
   const [title, text] = encounters[met.tale % encounters.length];
   return `<div class="curtain wayside"><section class="frame" role="dialog" aria-modal="true" aria-label="Unterwegs"><small class="kicker">Unterwegs</small><h2>${title}</h2>
- <p class="flavor">${text}</p><div class="gain found">${sprite("gold")}<b>+ 1</b></div>
+ <p class="flavor">${text}</p><div class="gain found">${sprite("gold").repeat(met.gold || 1)}<b>+ ${met.gold || 1}</b></div>
  <div class="commands centered">${primary("Weiter", "onward")}</div></section></div>`;
 }
 function company(k) {
@@ -1664,9 +1687,14 @@ function animateMap() {
       walk(el, seen[key], at, el.classList.contains("wetterlicht") ? 2600 : 1600);
     seen[key] = at;
   }
-  const walker = document.querySelector(".walker");
+  const walker = document.querySelector(".walker"),
+    ground = document.querySelector(".lookout > .atlas");
   const rest = g.me ? road(g.me) : 0;
   if (walker && rest) walk(walker, g.players[g.me].src, g.p.loc, trip(g.me), rest, true);
+  if (ground && rest && motion()) {
+    const [a, b] = [g.players[g.me].src, g.p.loc].map((k) => ({ translate: lean(k).map((n) => n + "%").join(" ") }));
+    ground.animate([a, b], { duration: trip(g.me), easing: "ease-in-out" }).currentTime = trip(g.me) - rest;
+  }
   beforeMove = null;
 }
 // Copies of cards travel from where they are shown to the inventory.

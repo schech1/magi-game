@@ -145,9 +145,16 @@ SHOTS=3
 SIZE=(9,7,5)           # half the width of the target, in percent of the lane
 CAMP="Daru Encampment"
 BALLISTA="Heavy Ballista"
+CANNON="Orcish Cannoneers"
+REDS=5                 # with at least this many red cards, and red ahead of all other colours, the range catches fire
 
 def range_exists(g):
     return any(c["name"]==CAMP and c["kind"] in SPECIAL for c in g["cards"].values())
+
+def fiery(g,p):
+    """Torsten recognises a fire mage and heats the exercise up, as long as he still has cannoneers."""
+    red=sum("R" in g["cards"][i]["color"] for i in p["cards"])
+    return red>=REDS and game.tint(g,p)=="R" and bool(free(g,CANNON))
 
 def shooting(g,p):
     """What the player sees: hits so far and where the next target stands."""
@@ -156,13 +163,13 @@ def shooting(g,p):
     if not range_exists(g) or (n>=SHOTS and "range" not in p["flags"]):
         return None
     return dict(hits=r["hits"] if r else [],over=n>=SHOTS,goal=r["goal"] if r and n<SHOTS else None,size=SIZE[min(n,SHOTS-1)],
-                grand="ballista" not in g["honors"] and bool(free(g,BALLISTA)))
+                grand=bool(free(g,BALLISTA)),fire=r.get("fire",False) if r else fiery(g,p))
 
 def shoot(g,me,p,at):
     require(p["loc"]=="W" and range_exists(g),"Geschossen wird nur in Benalia.")
     r=p.get("range")
     if not r:
-        p["range"]=dict(hits=[],goal=random.randint(20,80))
+        p["range"]=dict(hits=[],goal=random.randint(20,80),fire=fiery(g,p))
         return
     require(len(r["hits"])<SHOTS,"Deine drei Bolzen sind verschossen.")
     require(type(at) in (int,float) and 0<=at<=100,"Der Schuss ging ins Leere.")
@@ -175,14 +182,13 @@ def shoot(g,me,p,at):
     n=sum(r["hits"])
     if not n:
         return "Kein Treffer. Torsten blickt höflich zur Seite."
-    out=[free(g,CAMP)]
-    if n==SHOTS and "ballista" not in g["honors"]:
-        out.append(free(g,BALLISTA))
-        if out[-1]:
-            g["honors"]["ballista"]=me
-            game.feat(g,me,"Meisterschuss in Benalia","W")
-            game.log(g,p["name"]+" trifft dreimal und erhält die Schwere Ballista.")
-    if not out[0]:
-        p["coins"]+=1       # all camps are taken
-    game.gain(g,p,[i for i in out if i])
-    return ("Drei Treffer! " if n==SHOTS else "Zwei Treffer. " if n==2 else "Ein Treffer. ")+("Die Ballista gehört dir." if len(out)>1 and out[1] else "Du darfst dein Lager hier aufschlagen." if out[0] else "+1 Treasure")
+    fire=r.get("fire",False)
+    camp="" if fire else free(g,CAMP)
+    prize=free(g,CANNON if fire else BALLISTA) if n==SHOTS else ""
+    if not camp:
+        p["coins"]+=1       # fire mages do not camp, and some day all camps are taken
+    if prize:
+        game.feat(g,me,"Feuerprobe in Benalia" if fire else "Meisterschuss in Benalia","W")
+        game.log(g,p["name"]+" trifft dreimal und erhält "+("die Ork-Kanoniere." if fire else "eine Schwere Ballista."))
+    game.gain(g,p,[i for i in (camp,prize) if i])
+    return ("Drei Treffer! " if n==SHOTS else "Zwei Treffer. " if n==2 else "Ein Treffer. ")+(("Die Kanoniere gehören dir." if fire else "Die Ballista gehört dir.") if prize else "Du darfst dein Lager hier aufschlagen." if camp else "+1 Treasure")

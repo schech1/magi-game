@@ -5,7 +5,8 @@ import json
 
 TRAVEL=10  # seconds a planeswalker walks to a neighbouring place
 ROAD=50    # chance in percent that the first walk along a path brings a Treasure
-FINDS=2    # at most this many finds on the road per journey
+FINDS=3    # at most this many finds on the road per journey
+DOUBLE=10  # chance in percent that a find is worth two Treasure
 WARP=2     # seconds of a planeswalk to any place, costs one spark
 from world import (COLORS, RING, BIOMES, PLACES, PATHS, ROLES, TAGS, NPCS, QUEST_DEFAULTS, BASICS, CONDITIONS, CLUE_CAP, require, code,
                    inventory, demo, reward, distinct, in_tier, ley, routes, default_quests, LAMP)
@@ -81,6 +82,10 @@ def upgrade(g):
         p.setdefault("deeds",list(p["done"]))
         p.setdefault("digs",0)
         p.setdefault("runes",None)
+    if "shop" in g["taken"] or (g["stage"]=="Reise" and not g["shop"] and "karren" not in g["taken"]):
+        g["taken"]=[x for x in g["taken"] if x!="shop"]+["karren"]     # the merchant used to wait for his first customer
+        restock(g)
+        fresh=True
     if g.get("layout",0)<LAYOUT:
         modernize(g)
         fresh=True
@@ -135,6 +140,8 @@ def wander(g,force=False):
         else:
             options=[k for k in g["places"] if k!=n["loc"]]
         n["loc"]=random.choice(options)
+        if key=="haendler" and n["loc"] in occupied:
+            restock(g)
         n["next"]=now+random.uniform(70,160)
         changed=True
     return changed
@@ -357,6 +364,14 @@ def join_guild(g,p,pool):
     p["offer"]=dict(id=code(6),ids=ids,q=q,take=len(ids),sub=False,bonus=0)
     return msg
 
+def barter(g,p):
+    """What the merchant would take from this planeswalker."""
+    return [i for i in loose(g,p) if fine(g["cards"][i])]
+
+def dealing(g,p):
+    """Can the merchant and this planeswalker still do business?"""
+    return bool(g["shop"]) and ("tausch" not in p["flags"] and bool(barter(g,p)) or any(p["coins"]>=stall_price(g["cards"][i]) for i in g["shop"]))
+
 def advisers(g,p):
     """Characters here who have nothing else for a planeswalker without clues. Each helps once per journey."""
     if p["hints"]:
@@ -364,7 +379,7 @@ def advisers(g,p):
     here=[]
     if p["loc"]=="H" and guild(g,p)["state"]!="help":
         here.append("guff")
-    if p["loc"]==g["npcs"]["haendler"]["loc"] and "shop" in g["taken"] and (not g["shop"] or "tausch" in p["flags"] or not loose(g,p)):
+    if p["loc"]==g["npcs"]["haendler"]["loc"] and not dealing(g,p):
         here.append("haendler")
     if p["loc"]==g["npcs"]["wetterlicht"]["loc"] and "wetterlicht" in p["flags"]:
         here.append("wetterlicht")
@@ -474,6 +489,16 @@ def stall_price(c):
 def stock_stall(g):
     free=[i for i,v in inventory(g).items() if v["kind"]=="normal"]
     return distinct(g["cards"],[i for i in free if in_tier(g["cards"][i],"uncommon")],STALL)
+
+def restock(g):
+    """Free places on the merchant's cart are filled whenever somebody meets him. What was swapped stays for all to see."""
+    size=max(4,len(g["players"])+1)
+    ware=[i for i,v in inventory(g).items() if fine(v)]
+    g["shop"]+=distinct(g["cards"],ware,max(0,min(size-len(g["shop"]),len(ware))))
+
+def fine(c):
+    """The merchant only deals in good ware: ordinary cards, but no commons and no lands."""
+    return c["kind"]=="normal" and not special_card(c) and "Land" not in c["tags"] and in_tier(c,"uncommon")
 
 def tier(g):
     return min(g["round"]-1,2)
@@ -619,8 +644,9 @@ def explore(g,p,d,pool):
 def start(g):
     stats=standings(g)
     # A journey has no clock until the game master announces the end of the year.
-    g.update(stage="Reise",carousel=None,deadline=0,paused=0,shop=[],trades=[],bazaar=[])
+    g.update(stage="Reise",carousel=None,deadline=0,paused=0,trades=[],bazaar=[])
     g["bazaar"]=stock_stall(g)
+    restock(g)
     for i,p in g["players"].items():
         reveal(g,p,p["loc"])   # the place a journey starts from counts as a visit
         p.update(counts={},flags=[],visited=[p["loc"]],ready=False,last=[],riddle=None,runes=None,sphinx=dict(asked=0,right=0),heard=[],
@@ -637,7 +663,7 @@ def close_travel(g):
             finish(g,p,p["offer"]["ids"][:p["offer"]["take"]])
         p.update(offer=None,riddle=None)
     treasures.ring(g)
-    g.update(shop=[],trades=[],bazaar=[],deadline=0,paused=0)
+    g.update(trades=[],bazaar=[],deadline=0,paused=0)
     race.begin(g)
 
 def tick(g):
@@ -744,8 +770,9 @@ def roadside(p,a,b):
     p["trails"].append(path(a,b))
     if p["flags"].count("fund")<FINDS and random.randrange(100)<ROAD:
         p["flags"].append("fund")
-        p["coins"]+=1
-        p["met"]=dict(id=code(6),tale=random.randrange(1000))   # the browser picks the story
+        gold=2 if random.randrange(100)<DOUBLE else 1
+        p["coins"]+=gold
+        p["met"]=dict(id=code(6),gold=gold,tale=random.randrange(1000))   # the browser picks the story
 
 def special(g,me,p,d,pool):
     action=d["action"]
@@ -771,6 +798,8 @@ def special(g,me,p,d,pool):
         p["visited"].append(dest)
         discover(p,dest)
         g.setdefault("firsts",{}).setdefault(dest,me)
+        if g["npcs"]["haendler"]["loc"]==dest:
+            restock(g)
         news=reveal(g,p,dest)
         if news:
             msg=(msg+" · " if msg else "")+news
@@ -794,6 +823,8 @@ def special(g,me,p,d,pool):
         p.update(src=loc,arrive=time.time()+WARP,trip=WARP,warp=False)
         p["visited"].append(dest)
         discover(p,dest)
+        if g["npcs"]["haendler"]["loc"]==dest:
+            restock(g)
         news=reveal(g,p,dest)
         return "Die Wetterlicht setzt dich in "+g["places"][dest]+" ab."+(" · "+news if news else "")
     elif action=="market":
@@ -851,18 +882,22 @@ def special(g,me,p,d,pool):
         treasures.hire(g,p,pool)
     elif action=="shoot":
         return treasures.shoot(g,me,p,d.get("at"))
-    elif action=="shop":
-        require(loc==g["npcs"]["haendler"]["loc"] and not g["shop"] and "shop" not in g["taken"],"Der Händler hat seine Waren schon ausgelegt.")
-        free=[i for i,v in pool.items() if v["kind"]=="normal"]
-        g["shop"]=random.sample(free,min(max(4,len(players)+1),len(free)))
-        g["taken"].append("shop")
     elif action=="swap":        # one card for one card, once per journey, no money involved
         i=d["card"]
         require(loc==g["npcs"]["haendler"]["loc"] and i in g["shop"],"Diese Karte liegt nicht mehr auf dem Karren.")
         require("tausch" not in p["flags"],"Auf dieser Reise hast du schon mit ihm getauscht.")
-        require(d["give"] in loose(g,p),"Diese Karte nimmt er nicht.")
+        require(d["give"] in barter(g,p),"Diese Karte nimmt er nicht.")
         discard(g,p,d["give"])
         p["flags"].append("tausch")
+        g["shop"][g["shop"].index(i)]=d["give"]     # from now on everybody finds it on the cart
+        gain(g,p,[i])
+        p["last"]=[i]
+    elif action=="buy":
+        i=d["card"]
+        require(loc==g["npcs"]["haendler"]["loc"] and i in g["shop"],"Diese Karte liegt nicht mehr auf dem Karren.")
+        price=stall_price(g["cards"][i])
+        require(p["coins"]>=price,"Nicht genug Treasure.")
+        p["coins"]-=price
         g["shop"].remove(i)
         gain(g,p,[i])
         p["last"]=[i]
@@ -1036,7 +1071,6 @@ def act(g,me,admin,d):
                     g["trophies"]=trophies(g,g["winner"])
             else:
                 g["round"]+=1
-                g["taken"]=[x for x in g["taken"] if x!="shop"]
                 start(g)
         return
     if a=="resign":
@@ -1232,8 +1266,7 @@ def view(g,me,admin):
                 expose(i)
         if p["loc"]==g["npcs"]["haendler"]["loc"]:
             v["shop"]=g["shop"]
-            v["opened"]="shop" in g["taken"]
-            v["swap"]=dict(used="tausch" in p["flags"],cards=loose(g,p))
+            v["swap"]=dict(used="tausch" in p["flags"],cards=barter(g,p),prices={i:stall_price(g["cards"][i]) for i in g["shop"]})
             for i in g["shop"]:
                 expose(i)
     return v

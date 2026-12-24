@@ -277,7 +277,7 @@ function react(old, v, action) {
   // Exploring Koilos adds the stone at once, but it is only seen when the reward has been accepted.
   const henge = (p, all) => !p.offer && p.cards.some((i) => all[i]?.name === "Henge of Ramos");
   if (henge(now, v.cards) && !henge(before, old.cards) && !before.cards.some((i) => old.cards[i]?.name === "Henge of Ramos" && i !== before.offer?.gift) && !now.done.includes("steinkreis")) setTimeout(awaken, 900);
-  if (["pick", "swap", "bazaar", "cameo", "accept"].includes(action)) {
+  if (["pick", "swap", "buy", "bazaar", "cameo", "accept"].includes(action)) {
     const sources = flight.filter((f) => action === "pick" || gained.includes(f.id));
     if (sources.length) {
       chime(action === "pick" ? "pick" : "trade");
@@ -755,7 +755,7 @@ document.addEventListener("click", async (ev) => {
   if (a === "pick")
     flight = [...document.querySelectorAll(".reward [data-chosen]")];
   if (a === "shoot" && g.range?.goal != null && (d.at = await loose()) == null) return;
-  if (a === "swap") flight = [document.querySelector('[data-action="cart"].on .mtg')];
+  if (a === "swap" || a === "buy") flight = [document.querySelector('[data-action="cart"].on .mtg')];
   if (a === "bazaar" || a === "cameo")
     flight = [b.closest(".ware")?.querySelector(".mtg")];
   if (a === "accept")

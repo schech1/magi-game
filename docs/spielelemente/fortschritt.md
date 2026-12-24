@@ -1,6 +1,6 @@
 # Verlauf einer Kampagne
 
-Jede Runde besteht aus Reise, Deckbau und Duell. Mit den Runden wachsen Deckminimum und Auswahl der Quests. Basar, Händler, Sphinx, Gilde und Länderboni beginnen jede Reise neu. Freigeschaltete Quests, Karten, Treasure und Hinweise bleiben.
+Jede Runde besteht aus Reise, Deckbau und Duell. Mit den Runden wachsen Deckminimum und Auswahl der Quests. Basar, Sphinx, Gilde und Länderboni beginnen jede Reise neu. Freigeschaltete Quests, Karten, Treasure und Hinweise bleiben.
 
 Wer verliert, holt auf: ein zusätzlicher Funke nach einer Niederlage, zwei ab der zweiten in Folge. Wer früh lagert, startet mit einem Funken mehr.
 

@@ -357,6 +357,61 @@ body:not([data-place=""])[data-place] #sky i {
     0 0 0 1px #ffffff2b,
     0 24px 70px color-mix(in srgb, var(--mood) 18%, #000c);
 }
+.lookout {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--round);
+  box-shadow:
+    0 0 0 1px #ffffff2b,
+    0 24px 70px color-mix(in srgb, var(--mood) 18%, #000c);
+}
+.lookout > .atlas {
+  width: 100%;
+  scale: 1.06;
+  border-radius: 0;
+  box-shadow: none;
+}
+.overview {
+  display: contents;
+}
+/* The name stands above places near the lower edge, so nothing can cover it. */
+.placename.south {
+  top: 34%;
+}
+.node.current .placename.south {
+  top: 75%; /* your own figure stands above it */
+}
+/* Its upper part would otherwise lie on the place above it. */
+.node.low {
+  clip-path: inset(24% -400% -40%);
+}
+/* The map leans, so names at the sides keep a distance from the edge. */
+.lookout .placename.east {
+  right: 3.4cqw;
+}
+.lookout .placename.west {
+  left: 3.4cqw;
+}
+.butts.ablaze {
+  filter: sepia(0.5) saturate(2.2) hue-rotate(-18deg);
+}
+.butts.ablaze .mark {
+  border-radius: 50%;
+  animation: ablaze 0.5s steps(3) infinite alternate;
+}
+@keyframes ablaze {
+  from {
+    box-shadow: 0 0 10px 3px #ff9a3c, 0 -8px 18px 2px #ff4d1f;
+  }
+  to {
+    box-shadow: 0 0 16px 6px #ffc85c, 0 -16px 26px 5px #ff6a2a;
+  }
+}
+/* Held sideways, the notch must not cover anything. */
+body {
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+}
 .atlas:before {
   z-index: 1;
   border-radius: inherit;
@@ -403,7 +458,7 @@ body:not([data-place=""])[data-place] #sky i {
 /* ── Hochformat: Karte randlos, Ort als hochziehbares Blatt ──────── */
 @media (max-aspect-ratio: 11/10) {
   .playing:not(.tv) {
-    --map: min(100vw, calc(100svh - 372px));
+    --map: min(100vw, max(60vw, calc(100svh - 296px)));
     position: fixed; /* Safari on iPhones otherwise scrolls the map away under the sheet */
     inset: 0;
     overflow: hidden;
@@ -422,7 +477,7 @@ body:not([data-place=""])[data-place] #sky i {
     width: 100%;
     padding: 0;
   }
-  .playing:not(.tv) .journey:not(.spectator) .atlas {
+  .playing:not(.tv) .journey:not(.spectator) .lookout {
     width: var(--map);
     margin: auto;
     border-radius: 0;
@@ -620,11 +675,6 @@ body:not([data-place=""])[data-place] #sky i {
   }
   #location.tall > .pentagram + .commands {
     position: static;
-  }
-}
-@media (max-aspect-ratio: 11/10) and (max-height: 700px) {
-  .playing:not(.tv) {
-    --map: min(100vw, calc(100svh - 290px));
   }
 }
 @media (max-width: 360px) {

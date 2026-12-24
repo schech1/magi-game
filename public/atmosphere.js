@@ -566,7 +566,7 @@ function film() {
     shot.start = now;
     $("caption")?.remove();
     const cap = document.createElement("div"),
-      r = atlas.parentNode.getBoundingClientRect();
+      r = atlas.closest(".stagebox").getBoundingClientRect();
     cap.id = "caption";
     cap.textContent = shot.text;
     cap.style.cssText = `left:${r.left + r.width / 2}px;top:${r.bottom - r.height * 0.06}px;max-width:${r.width * 0.86}px;--tone:${tone(shot.k)}`;
