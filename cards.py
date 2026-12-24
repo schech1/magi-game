@@ -35,6 +35,7 @@ ROOT = Path(__file__).parent
 CYCLING = re.compile(r"^\w*cycling(?: \{|—)", re.I | re.M)   # also Forestcycling and its kin
 # Spells and creatures that bring creatures back from the graveyard, for the altar in Urborg.
 RAISES = re.compile(r"return [^.]*creature cards?[^.]*from (your|a) graveyard|return this card from your graveyard to the battlefield", re.I)
+BURNS = re.compile(r"deals (\d+|X) damage (to (any target|target creature)|divided as you choose)")   # aimed damage, for the trial by fire
 DB = Path(os.environ.get("CARD_DB", ROOT/"cards.sqlite3"))
 IMAGES = Path(os.environ.get("GAME_DATA", ROOT/"data"))/"images"
 KINDS = ("normal", "legend", "sign", "wild", "quest", "guild", "carousel", "book")
@@ -351,6 +352,8 @@ def collection(path=DB):
                 base["cycles"] = True
             if RAISES.search(r["oracle_text"] or ""):
                 base["raises"] = True
+            if "R" in base["color"] and {"Instant", "Sorcery"} & set(r["types"].split()) and BURNS.search(r["oracle_text"] or ""):
+                base["burns"] = True
             for _ in range(r["quantity"]):
                 cards[f"K{len(cards)+1:04d}"] = dict(base, tags=list(tags))
         return cards or None

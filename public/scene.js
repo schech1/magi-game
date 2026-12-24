@@ -776,14 +776,14 @@ async function stew() {
 const pause = (ms) => new Promise((done) => setTimeout(done, ms));
 // ── The shooting range of Benalia ───────────────────────────────
 const SWEEP = 1700; // milliseconds the sight needs from one end of the wall to the other
-const sweepTime = () => (g?.range?.fire ? [1450, 1250, 1050][g.range.hits.length] || SWEEP : SWEEP); // fire makes it hurry
 const sightAt = () => {
-  const t = ((performance.now() - aim.since) / sweepTime()) % 2;
+  const t = ((performance.now() - aim.since) / SWEEP) % 2;
   return (t < 1 ? t : 2 - t) * 100;
 };
 function rangePage() {
   const { hits, over, goal, size, grand, fire } = g.range;
-  const good = hits.filter(Boolean).length;
+  const good = hits.filter(Boolean).length,
+    spell = e(g.cards[fire]?.name_de || g.cards[fire]?.name || "Feuer");
   const line = fire
     ? over
       ? [
@@ -793,8 +793,8 @@ function rangePage() {
           "Dreimal Feuer, dreimal Treffer. Nimm die Ork-Kanoniere mit. Bitte weit weg.",
         ][good]
       : goal == null
-        ? "Ahhh, ein Feuermagier. Dann heizen wir die Sache etwas auf. Drei brennende Bolzen, und wer dreimal trifft, dem folgen meine Ork-Kanoniere. Freiwillig, sie mögen Rauch."
-        : ["Es brennt schon. Das Visier hat es darum eilig.", "Noch heißer. Riechst du das? Das war mein Umhang.", "Der letzte Bolzen. Triff das Ziel, nicht Benalia."][hits.length]
+        ? `Ahhh, ein Feuermagier. ‚${spell}‘, ich rieche es bis hierher. Dann heizen wir die Sache etwas auf. Triff dreimal, und meine Ork-Kanoniere folgen dir. Freiwillig, sie mögen Rauch.`
+        : [`Einmal ‚${spell}‘, bitte. Das Ziel brennt schon, es ist also eingeweiht.`, "Noch heißer. Riechst du das? Das war mein Umhang.", "Der letzte Bolzen. Triff das Ziel, nicht Benalia."][hits.length]
     : over
     ? [
         "Das Ziel ist wohlauf. Es lässt dich herzlich grüßen.",
@@ -1115,7 +1115,7 @@ function bill(a, d) {
   if (a === "cameo") return { title: name(d.card), verb: "Kaufen", coins: 2, card: d.card };
   if (a === "bottle") return { title: "Suleimans Flasche", verb: "Kaufen", coins: 3, card: g.bottle?.[0] };
   if (a === "bazaar") return { title: name(d.card), verb: "Kaufen", coins: g.prices?.[d.card] || 1, card: d.card };
-  if (a === "buy") return { title: name(d.card), verb: "Kaufen", coins: g.swap?.prices[d.card], card: d.card };
+  if (a === "buy") return { title: name(d.card), verb: "Kaufen", coins: g.swap?.price, card: d.card };
   if (a === "market") return { title: `${d.role} in ${colors[d.color]}`, verb: "Handel eingehen", coins: 1, hints: 1, icon: bust("necro") };
   if (a === "guild" && g.guild?.price === "donation") return { title: "Spende an die Abenteurergilde", verb: "Spenden", coins: p.coins, hints: p.hints, icon: sprite("cards") };
   if (a === "accept") {
@@ -1325,10 +1325,9 @@ function encounterArt(key, alt, compact = false) {
 }
 // The travelling merchant: one swap per journey, good ware only, or cash.
 function cartPage() {
-  const { used, cards, prices } = g.swap;
+  const { used, cards, price } = g.swap;
   if (!g.shop.includes(cart.want)) cart.want = "";
   if (used || !cards.includes(cart.give)) cart.give = "";
-  const cost = prices[cart.want];
   const line = !g.shop.length
     ? "Der Karren ist leer. Das Pferd ist erleichtert."
     : used
@@ -1340,7 +1339,7 @@ function cartPage() {
   if (!g.shop.length) return `<p class="flavor">„${line}“</p>`;
   return `<p class="flavor">„${line}“</p><div class="hand small packs">${g.shop.map((i) => tile("want", i)).join("")}</div>
  ${used || !cards.length ? "" : `${flow(back(cart.give ? "on" : ""), back(cart.want ? "on fine" : ""))}<div class="hand small sacrifices">${cards.map((i) => tile("give", i)).join("")}</div>`}
- <div class="commands">${used || !cards.length ? "" : primary("Tauschen", "swap", { card: cart.want, give: cart.give }, !cart.want || !cart.give)}${rich(`Kaufen ${sprite("gold").repeat(cost || 1)}`, "buy", { card: cart.want }, used || !cards.length ? "primary" : "", !cost || g.p.coins < cost)}</div>`;
+ <div class="commands">${used || !cards.length ? "" : primary("Tauschen", "swap", { card: cart.want, give: cart.give }, !cart.want || !cart.give)}${rich(`Kaufen ${sprite("gold").repeat(price)}`, "buy", { card: cart.want }, used || !cards.length ? "primary" : "", !cart.want || g.p.coins < price)}</div>`;
 }
 function npcPage(key) {
   const info = npcInfo[key],

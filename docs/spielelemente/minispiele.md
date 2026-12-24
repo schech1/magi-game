@@ -24,7 +24,7 @@ Ein Fehler beendet das Spiel. Was du schon gewonnen hast, behältst du.
 
 **Die Schießübung** leitet Torsten von Ursus in Benalia. Du hast drei Bolzen. Ein Visier wandert hin und her, du tippst, wenn es über dem Ziel steht. Nach jedem Schuss wird das Ziel kleiner. Schon ein Treffer bringt ein Daru Encampment. Sind alle vergeben, gibt es 1 Treasure. Wer dreimal trifft, bekommt dazu eine Heavy Ballista, solange welche da sind.
 
-**Die Feuerprobe:** Hast du mindestens fünf rote Karten und ist Rot deine stärkste Farbe, erkennt Torsten den Feuermagier. Dann brennt das Ziel, und das Visier wird mit jedem Schuss schneller. Schon ein Treffer bringt 1 Treasure, drei Treffer dazu Orcish Cannoneers. Davon gibt es zwei. Sind sie vergeben, gilt wieder die normale Übung.
+**Die Feuerprobe:** Sie erscheint erst, wenn du einen roten Zauber mit gezieltem Schaden besitzt, zum Beispiel Shock. Torsten erkennt den Feuermagier und nennt den Zauber beim Namen. Das Ziel brennt, sonst läuft alles wie bei der Schießübung. Schon ein Treffer bringt 1 Treasure, drei Treffer dazu Orcish Cannoneers. Davon gibt es zwei. Sind sie vergeben, gibt es keine Feuerprobe mehr. Übung und Feuerprobe gehen je einmal im Abenteuer, aber nur eine davon pro Reise.
 
 **Das Goblinrennen** fahren vier Goblins nach jeder Reise, für alle gemeinsam und etwa eine Minute lang. Du setzt 1 Treasure auf einen von ihnen und trommelst für ihn im Takt. Liegst du richtig, bekommst du 3 Treasure. Wer von den Gewinnern am besten trommelt, bekommt den Hauptpreis: im ersten Rennen Grenzo, im zweiten Goblin War Drums. Gewinnt niemand, bleibt der Preis im Topf. Das letzte Rennen endet ab Runde 3 mit einem Unfall und ohne Sieger.
 

@@ -140,36 +140,51 @@ def hunter(g,p):
     t=tracks(g,p)
     return t["forest"] and t["mountain"] and t["beasts"]>=BEASTS
 
-# ── The shooting range of Benalia: three shots, the target shrinks, once per campaign.
+# ── The shooting range of Benalia: three shots, the target shrinks. The exercise and the trial by fire
+#    come once each per campaign, but never both in the same journey.
 SHOTS=3
 SIZE=(9,7,5)           # half the width of the target, in percent of the lane
 CAMP="Daru Encampment"
 BALLISTA="Heavy Ballista"
 CANNON="Orcish Cannoneers"
-REDS=5                 # with at least this many red cards, and red ahead of all other colours, the range catches fire
 
 def range_exists(g):
     return any(c["name"]==CAMP and c["kind"] in SPECIAL for c in g["cards"].values())
 
 def fiery(g,p):
-    """Torsten recognises a fire mage and heats the exercise up, as long as he still has cannoneers."""
-    red=sum("R" in g["cards"][i]["color"] for i in p["cards"])
-    return red>=REDS and game.tint(g,p)=="R" and bool(free(g,CANNON))
+    """The burn spell by which Torsten recognises a fire mage. The last one drawn is the freshest smoke."""
+    return next((i for i in reversed(p["cards"]) if g["cards"][i].get("burns")),"") if free(g,CANNON) else ""
+
+def lane(g,p):
+    """What Torsten has for this planeswalker: the exercise ("range"), the trial by fire ("blaze") or nothing."""
+    for k in ("range","blaze"):
+        if p.get(k) and len(p[k]["hits"])<SHOTS:
+            return k
+    if "range" in p["flags"]:
+        return p.get("lane","range")        # done for this journey
+    if not p.get("blaze") and fiery(g,p):
+        return "blaze"
+    return "" if p.get("range") else "range"
 
 def shooting(g,p):
     """What the player sees: hits so far and where the next target stands."""
-    r=p.get("range")
-    n=len(r["hits"]) if r else 0
-    if not range_exists(g) or (n>=SHOTS and "range" not in p["flags"]):
+    k=lane(g,p)
+    if not range_exists(g) or not k:
         return None
+    r=p.get(k)
+    n=len(r["hits"]) if r else 0
     return dict(hits=r["hits"] if r else [],over=n>=SHOTS,goal=r["goal"] if r and n<SHOTS else None,size=SIZE[min(n,SHOTS-1)],
-                grand=bool(free(g,BALLISTA)),fire=r.get("fire",False) if r else fiery(g,p))
+                grand=bool(free(g,BALLISTA)),fire=k=="blaze" and (r["spell"] if r else fiery(g,p)))
 
 def shoot(g,me,p,at):
     require(p["loc"]=="W" and range_exists(g),"Geschossen wird nur in Benalia.")
-    r=p.get("range")
+    k=lane(g,p)
+    require(k,"Torsten hat gerade nichts für dich.")
+    fire=k=="blaze"
+    r=p.get(k)
     if not r:
-        p["range"]=dict(hits=[],goal=random.randint(20,80),fire=fiery(g,p))
+        p["lane"]=k
+        p[k]=dict(hits=[],goal=random.randint(20,80),spell=fiery(g,p) if fire else "")
         return
     require(len(r["hits"])<SHOTS,"Deine drei Bolzen sind verschossen.")
     require(type(at) in (int,float) and 0<=at<=100,"Der Schuss ging ins Leere.")
@@ -182,7 +197,6 @@ def shoot(g,me,p,at):
     n=sum(r["hits"])
     if not n:
         return "Kein Treffer. Torsten blickt höflich zur Seite."
-    fire=r.get("fire",False)
     camp="" if fire else free(g,CAMP)
     prize=free(g,CANNON if fire else BALLISTA) if n==SHOTS else ""
     if not camp:

@@ -912,7 +912,7 @@ class Treasures(unittest.TestCase):
         self.assertIn(mine,view(g,self.ids[1],False)["shop"])       # everybody sees what was given away
         with self.assertRaises(ValueError):
             self.do("swap",card=second,give=other)
-        n,price=len(g["shop"]),game.stall_price(g["cards"][mine])
+        n,price=len(g["shop"]),game.WARE
         q["coins"]=price-1
         with self.assertRaises(ValueError):
             self.do("buy",1,card=mine)
@@ -1099,20 +1099,33 @@ class Treasures(unittest.TestCase):
         self.assertIsNone(view(self.g,self.ids[0],False)["range"])   # once per campaign
 
     def test_a_fire_mage_shoots_for_the_cannoneers(self):
-        red=lambda c:c["kind"]=="normal" and c["color"]=="R" and "Land" not in c["tags"]
-        self.give(self.p,red,treasures.REDS-1)
+        g=self.g
+        burn=lambda c:c.get("burns")
+        look=lambda n=0:view(g,self.ids[n],False)["range"]
+        self.assertTrue({"Shock","Firebolt","Volcanic Hammer","Fire // Ice"}<={c["name"] for c in g["cards"].values() if burn(c)})
+        self.assertFalse({"Tremor","Aftershock"}&{c["name"] for c in g["cards"].values() if burn(c)})
+        self.give(self.p,lambda c:c["kind"]=="normal" and c["color"]=="R" and "Land" not in c["tags"] and not burn(c),9)
         self.p["loc"]="W"
-        self.assertFalse(view(self.g,self.ids[0],False)["range"]["fire"])
-        self.give(self.p,red,1)
-        self.assertTrue(view(self.g,self.ids[0],False)["range"]["fire"])
+        self.assertFalse(look()["fire"])                    # red alone does not smell of smoke
+        self.shoot(0,[1,0,0])
+        self.give(self.p,lambda c:c["name"]=="Shock",1)
+        shock=self.p["cards"][-1]
+        self.assertTrue(look()["over"])                     # one round per journey
+        close_travel(g); start(g)
+        self.p["loc"]="W"
+        self.assertEqual((look()["fire"],look()["hits"]),(shock,[]))
         coins=self.p["coins"]
         self.shoot(0,[1,1,1])
-        self.assertEqual((self.names(self.p)[-1],self.p["coins"]),("Orcish Cannoneers",coins+1))
-        self.assertNotIn("Daru Encampment",self.names(self.p))
+        self.assertIn("Orcish Cannoneers",self.names(self.p))
+        self.assertEqual(self.p["coins"],coins+1)
+        self.assertTrue(look()["over"] and look()["fire"])
+        close_travel(g); start(g)
+        self.p["loc"]="W"
+        self.assertIsNone(look())                           # both done
         self.give(self.q,lambda c:c["name"]=="Orcish Cannoneers",9)
-        self.give(self.g["players"][self.ids[2]],red,9)
-        self.g["players"][self.ids[2]]["loc"]="W"
-        self.assertFalse(view(self.g,self.ids[2],False)["range"]["fire"])      # no cannoneers left, no fire
+        self.give(self.q,lambda c:c["name"]=="Shock",1)
+        self.q["loc"]="W"
+        self.assertFalse(look(1)["fire"])                   # no cannoneers left, no fire
 
     def test_no_camps_left(self):
         self.give(self.q,lambda c:c["name"]=="Daru Encampment",9)

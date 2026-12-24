@@ -6,6 +6,7 @@ import json
 TRAVEL=10  # seconds a planeswalker walks to a neighbouring place
 ROAD=50    # chance in percent that the first walk along a path brings a Treasure
 FINDS=3    # at most this many finds on the road per journey
+WARE=1     # what any card costs on the merchant's cart, in Treasure
 DOUBLE=10  # chance in percent that a find is worth two Treasure
 WARP=2     # seconds of a planeswalk to any place, costs one spark
 from world import (COLORS, RING, BIOMES, PLACES, PATHS, ROLES, TAGS, NPCS, QUEST_DEFAULTS, BASICS, CONDITIONS, CLUE_CAP, require, code,
@@ -370,7 +371,7 @@ def barter(g,p):
 
 def dealing(g,p):
     """Can the merchant and this planeswalker still do business?"""
-    return bool(g["shop"]) and ("tausch" not in p["flags"] and bool(barter(g,p)) or any(p["coins"]>=stall_price(g["cards"][i]) for i in g["shop"]))
+    return bool(g["shop"]) and ("tausch" not in p["flags"] and bool(barter(g,p)) or p["coins"]>=WARE)
 
 def advisers(g,p):
     """Characters here who have nothing else for a planeswalker without clues. Each helps once per journey."""
@@ -895,9 +896,8 @@ def special(g,me,p,d,pool):
     elif action=="buy":
         i=d["card"]
         require(loc==g["npcs"]["haendler"]["loc"] and i in g["shop"],"Diese Karte liegt nicht mehr auf dem Karren.")
-        price=stall_price(g["cards"][i])
-        require(p["coins"]>=price,"Nicht genug Treasure.")
-        p["coins"]-=price
+        require(p["coins"]>=WARE,"Nicht genug Treasure.")
+        p["coins"]-=WARE
         g["shop"].remove(i)
         gain(g,p,[i])
         p["last"]=[i]
@@ -1241,6 +1241,7 @@ def view(g,me,admin):
                     expose(x["card"])
             if p["loc"]=="W":
                 v["range"]=treasures.shooting(g,p)
+                expose((v["range"] or {}).get("fire"))
             if lamp.suspect(g,p)==p["loc"]:
                 v["thief"]=g["thief"]
             v["alive"]=relics.alive(g,me,p)
@@ -1266,7 +1267,7 @@ def view(g,me,admin):
                 expose(i)
         if p["loc"]==g["npcs"]["haendler"]["loc"]:
             v["shop"]=g["shop"]
-            v["swap"]=dict(used="tausch" in p["flags"],cards=barter(g,p),prices={i:stall_price(g["cards"][i]) for i in g["shop"]})
+            v["swap"]=dict(used="tausch" in p["flags"],cards=barter(g,p),price=WARE)
             for i in g["shop"]:
                 expose(i)
     return v
