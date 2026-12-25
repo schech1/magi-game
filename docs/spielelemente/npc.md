@@ -12,6 +12,7 @@
 - **Commodore Guff:** leitet die [Abenteurergilde](gilde.md) im Basar.
 - **Mangara und Tocasia:** geben [Diamanten](diamanten.md).
 - **Agatha:** braut in Urborg mit ihrem [Seelenkessel](minispiele.md).
+- **Die Nekromantin:** nimmt am [Altar von Urborg](quests.md) Kreaturen entgegen und lehrt dich dafür, Tote zu wecken.
 - **Teferi:** wirkt nach jeder Etappe den [Zeitstrudel](laender.md).
 - **Die Enigmasphinx:** wacht im [Visitarium](sphinx.md).
 

@@ -68,6 +68,15 @@ Die Liste ist nur ein Anfang. Bitte alle Porträts und auch die Spielerfiguren (
 
 > Edit only the goblin in the lower left corner: his reaching arm must start at his own shoulder, bend once at the elbow and end in a grasping hand toward the pedestal. The other arm rests as a clenched fist in front of his chest. Keep everything else in the picture exactly as it is.
 
+### 10. Die linke Hand der Nekromantin
+
+- **Datei:** `public/altar.webp`
+- **Ort im Spiel:** Der Altar von Urborg
+- **Aufgabe:** nur ausbessern, das Bild ist sonst sehr gut. Die Hand über der Schale gehört zum linken Arm, ist aber wie eine rechte Hand gezeichnet, und der Daumen fehlt. Bei einer linken Hand mit der Handfläche nach unten liegt der Daumen auf der Seite, die zu uns zeigt. Die Hand auf dem Tisch ist die rechte und bleibt so.
+- **Im Spiel nötig:** nichts weiter, der Dateiname bleibt
+
+> Edit only the raised hand above the glowing bowl. It must be her LEFT hand, palm facing down, fingers pointing to the right. The thumb is clearly visible on the side nearest to the viewer, hanging slightly down toward the bowl, next to it the index finger, then middle, ring and little finger farther away from the viewer. Exactly four fingers and one thumb. Keep the ring, bracelet, sleeve and red nails. Do not change the hand resting on the table or anything else in the picture.
+
 ## Erledigt
 
 ### 1. Joven und Chandler

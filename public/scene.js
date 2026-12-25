@@ -1049,8 +1049,8 @@ function altarPage() {
           : n
             ? "Drei vom selben Volk. Der Patriarch erhebt sich. Das tut er sonst nie."
             : `Lege ein Lebewesen auf den Altar. Du lernst dafür, wie man Tote weckt.${secret ? " Bei drei vom selben Volk hebt sich sogar das Tuch." : ""}`;
-  return `<img class="guff" src="/altar.webp" width="288" height="192" alt="Ein hölzerner Altar mit grün leuchtender Schale unter einem Bogenfenster, daneben eine verhüllte Gestalt mit glimmenden Augen">
- <h3>Der Altar von Urborg</h3>
+  return `<img class="guff" src="/altar.webp" width="288" height="192" alt="Die Nekromantin mit weinroter Kapuze und grün glimmenden Augen hält eine Hand über die leuchtende Schale auf ihrem Altar">
+ <h3>Der Altar von Urborg</h3><small>Die Nekromantin</small>
  <p class="flavor">„${line}“</p>
  ${secret ? `<div class="hand small">${mini(secret)}</div>` : ""}
  ${cards.length ? `<p class="pickline">Deine Kreaturen</p><div class="hand small sacrifices">${cards.map((i) => riteTile("victim", rite.victims.includes(i) || rite.hollow === i, i, { card: i })).join("")}</div>
