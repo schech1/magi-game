@@ -1,8 +1,8 @@
 # Figuren unterwegs
 
 - **Fahrender Händler:** zieht von Ort zu Ort, siehe [Händler](haendler.md).
-- **Norin der Vorsichtige:** flieht, sobald du an seinem Ort ankommst. Ein Fenster zeigt ihn beim Weglaufen. Einmal pro Reise verliert er dabei einen Hinweis.
-- **Die Wetterlicht:** nimmt dich einmal pro Reise kostenlos an jeden Ort mit. Am Ende der ersten Reise, in der jemand geflogen ist, bekommt der letzte Fluggast Sisays Ring. Sisay überreicht ihn in einem eigenen Fenster.
+- **Norin der Vorsichtige:** flieht, sobald du an seinem Ort ankommst. Ein Fenster zeigt ihn beim Weglaufen. Einmal pro Etappe verliert er dabei einen Hinweis.
+- **Die Wetterlicht:** nimmt dich einmal pro Etappe kostenlos an jeden Ort mit. Am Ende der ersten Etappe, in der jemand geflogen ist, bekommt der letzte Fluggast Sisays Ring. Sisay überreicht ihn in einem eigenen Fenster.
 - **Der Messingherold:** bietet dem Ersten mit sechs Kreaturen eines Volkes seine Dienste an, egal wo dieser gerade ist. Menschen zählen nicht als Volk.
 - **Der Stoische Champion:** tauscht in der Arena eine Karte gegen ein [Cycling-Paket](quests.md).
 - **Grenzo:** gibt in Shiv Tipps für das [Goblinrennen](minispiele.md) und verkauft einen Zauber aus seinem Verlies, in dem die Rennfahrer sitzen.
@@ -12,12 +12,12 @@
 - **Commodore Guff:** leitet die [Abenteurergilde](gilde.md) im Basar.
 - **Mangara und Tocasia:** geben [Diamanten](diamanten.md).
 - **Agatha:** braut in Urborg mit ihrem [Seelenkessel](minispiele.md).
-- **Teferi:** wirkt nach jeder Reise den [Zeitstrudel](laender.md).
+- **Teferi:** wirkt nach jeder Etappe den [Zeitstrudel](laender.md).
 - **Die Enigmasphinx:** wacht im [Visitarium](sphinx.md).
 
-Hast du keinen Hinweis und kannst sonst nichts von ihnen bekommen, geben Händler, Wetterlicht und Guff dir je einmal pro Reise einen Hinweis.
+Hast du keinen Hinweis und kannst sonst nichts von ihnen bekommen, geben Händler, Wetterlicht und Guff dir je einmal pro Etappe einen Hinweis.
 
-**Joven und Chandler**, zwei Diebe, kaufen in Koilos Artefakte, jedes für 1 Treasure. Einmal pro Reise geben sie dir für zwei beliebige Karten einen Funken. Länder und besondere Karten sind geschützt.
+**Joven und Chandler**, zwei Diebe, kaufen in Koilos Artefakte, jedes für 1 Treasure. Einmal pro Etappe geben sie dir für zwei beliebige Karten einen Funken. Länder und besondere Karten sind geschützt.
 
 ## Am Spieltisch
 

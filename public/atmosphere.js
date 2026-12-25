@@ -15,7 +15,7 @@ const hours = [
 ];
 // Spent sparks carry the day to the evening, the final minutes bring the night.
 function hour() {
-  if (!g || g.stage !== "Reise") return 0.42;
+  if (!g || g.stage !== "Reise") return roams(g) ? 0.6 : 0.42;     // decks are built in the evening sun
   let h = (g.day || 0) * 0.7;
   if (g.deadline) {
     const now = g.paused || (Date.now() + clockDiff) / 1000;
@@ -179,7 +179,7 @@ function weaveGaps() {
   return c;
 }
 function mist(c, t) {
-  if (!g || g.stage !== "Reise" || !g.known) return;
+  if (!roams(g) || !g.known) return;
   if (fogPlan?.key !== Object.keys(g.places).join()) {
     fogPlan = chart();
     fogNow = null;
@@ -312,7 +312,7 @@ function landfall(k) {
   el.style.setProperty("--tone", tone(k));
   const motes = Array.from({ length: 18 }, (_, i) => `<i style="left:${Math.round(hash(i, 21) * 100)}%;top:${Math.round(38 + hash(i, 22) * 60)}%;animation-delay:${(-hash(i, 23) * 5).toFixed(2)}s;scale:${(0.6 + hash(i, 24)).toFixed(2)}"></i>`).join("");
   el.innerHTML = `<span class="view"><canvas></canvas><span class="hero">${walker(g.me)}</span></span><span class="motes">${motes}</span>
- <span class="words"><small>${start ? "Deine Reise beginnt" : "Du erreichst"}</small><b>${loc(k)}</b><span class="rule">${sprite("gem", tone(k))}</span><em>${e(lore[k]?.[0] || "Ein unbekannter Ort.")}</em></span>`;
+ <span class="words"><small>${start ? (g.round > 1 ? `Etappe ${g.round} beginnt` : "Deine Reise beginnt") : "Du erreichst"}</small><b>${loc(k)}</b><span class="rule">${sprite("gem", tone(k))}</span><em>${e(lore[k]?.[0] || "Ein unbekannter Ort.")}</em></span>`;
   document.body.appendChild(el);
   scene = { canvas: el.querySelector("canvas"), hero: el.querySelector(".hero"), k };
   drawScene();
@@ -420,7 +420,7 @@ function spot(k, share = 0.17) {
 }
 // Called after every update: whoever planeswalked steps through a portal.
 function rifts(old, v) {
-  if (!old || old.stage !== "Reise" || v.stage !== "Reise") return;
+  if (!roams(old) || !roams(v)) return;
   for (const [id, t] of entries(v.players)) {
     const was = old.players[id];
     if (!was || was.loc === t.loc || !t.warp) continue;
@@ -428,7 +428,7 @@ function rifts(old, v) {
       portal({ left: 0, top: 0, width: innerWidth, height: innerHeight }, t.loc, true);
     else {
       portal(spot(was.loc), t.loc);
-      setTimeout(() => g?.stage === "Reise" && portal(spot(t.loc), t.loc), 1300);
+      setTimeout(() => roams(g) && portal(spot(t.loc), t.loc), 1300);
     }
   }
 }
@@ -616,7 +616,7 @@ function ceremony() {
   return `<section class="frame ceremony"><small class="kicker">${e(g.title)}</small><h2>${who(g.winner)} gewinnt!</h2>
  <div class="podium">${step(order[1], 2)}${step(order[0], 1)}${step(order[2], 3)}</div>
  ${cards.length ? `<small class="kicker">Die Schätze des Siegers</small><div class="fan">${cards.map((i, j) => `<button class="sleeve" style="--turn:${j - (cards.length - 1) / 2}" data-action="zoom" data-body="${e(JSON.stringify({ card: i }))}" aria-label="${e(g.cards[i].name)} vergrößern">${mini(i, "", true)}</button>`).join("")}</div>` : ""}
- <p>Die Reise ist zu Ende. Gebt die Karten an die Spielleitung zurück.</p></section>`;
+ <p>Die Etappe ist zu Ende. Gebt die Karten an die Spielleitung zurück.</p></section>`;
 }
 let partied = 0;
 function party() {

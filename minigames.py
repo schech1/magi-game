@@ -32,7 +32,7 @@ def cauldron(g,p,pool):
 
 def brew(g,p,ids,pool):
     require(p["loc"]=="B","Agathas Kessel steht in Urborg.")
-    require("brew" not in p["flags"],"Der Kessel braucht Ruhe bis zur nächsten Reise.")
+    require("brew" not in p["flags"],"Der Kessel braucht Ruhe bis zur nächsten Etappe.")
     require(isinstance(ids,list) and len(set(ids))==2 and len(ids)==2 and set(ids)<=set(ingredients(g,p)),"Wirf zwei einfarbige Karten hinein.")
     a,b=(g["cards"][i]["color"] for i in ids)
     require(a!=b,"Die beiden Karten müssen verschiedene Farben haben.")
@@ -81,7 +81,7 @@ def runes(g,me,p,guess,pool):
     if not r:
         p["runes"]=dict(seq=sequence(),n=FIRST,over=False,got=[])
         return
-    require(not r["over"],"Die Runen schweigen bis zur nächsten Reise.")
+    require(not r["over"],"Die Runen schweigen bis zur nächsten Etappe.")
     require(isinstance(guess,str) and 0<len(guess)<=r["n"],"Die Runen haben dich nicht verstanden.")
     n=r["n"]
     if guess!=r["seq"][:n]:

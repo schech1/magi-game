@@ -65,7 +65,7 @@ const lore = {
   ],
   V: [
     "Im Visitarium wacht die Enigmasphinx. Sie hat gesehen, was du getan hast. Und was du noch tun wirst.",
-    "Drei Rätsel pro Reise · Meisterfrage",
+    "Drei Rätsel pro Etappe · Meisterfrage",
   ],
   A: ["Die Menge tobt. Wer wagt ein Duell?", "Kämpfer für dein Heer · Duelle · Cycling-Karten"],
   X: [
@@ -95,7 +95,7 @@ const npcInfo = {
   wetterlicht: {
     name: "Die Wetterlicht",
     sprite: "ship",
-    line: "Das Luftschiff nimmt dich einmal pro Reise überallhin mit.",
+    line: "Das Luftschiff nimmt dich einmal pro Etappe überallhin mit.",
   },
 };
 const labels = {
@@ -108,7 +108,7 @@ const labels = {
 // Upright screens show either the map or the place, wide ones both side by side.
 const sheeted = matchMedia("(max-aspect-ratio: 11/10)");
 // The screen may turn before app.js has loaded.
-sheeted.addEventListener("change", () => typeof g !== "undefined" && g?.stage === "Reise" && render());
+sheeted.addEventListener("change", () => typeof g !== "undefined" && roams(g) && render());
 const motion = () => !matchMedia("(prefers-reduced-motion: reduce)").matches;
 function iconButton(icon, label, action, data = {}, extra = "") {
   return `<button type="button" class="icon ${extra}" aria-label="${e(label)}" title="${e(label)}" data-action="${action}" data-body="${e(JSON.stringify(data))}">${sprite(icon)}</button>`;
@@ -140,9 +140,9 @@ function startMenu() {
   if (joinCode)
     choices = `<input id="code" aria-label="Raumcode" maxlength="5" autocomplete="off" placeholder="Raumcode">${primary("Beitreten", "enter")}${btn("Observer Mode · nur zuschauen", "watch")}${btn("Zurück", "joinCode")}`;
   else if (creating)
-    choices = `<small class="kicker">Name des Abenteuers</small><input id="advname" class="wide" aria-label="Name des Abenteuers" maxlength="48" autocomplete="off" value="Schatten über Dominaria">${primary("Abenteuer erschaffen", "create")}${btn("Zurück", "creating")}`;
+    choices = `<small class="kicker">Name der Reise</small><input id="advname" class="wide" aria-label="Name der Reise" maxlength="48" autocomplete="off" value="Schatten über Dominaria">${primary("Reise erschaffen", "create")}${btn("Zurück", "creating")}`;
   else
-    choices = `${recent ? primary("Weiterspielen", "resume") : ""}${phone ? "" : btn("Neues Abenteuer", "creating")}${btn("Beitreten", "joinCode")}${phone ? `<small class="note">Neue Abenteuer startet die Spielleitung am Laptop.</small>` : ""}`;
+    choices = `${recent ? primary("Weiterspielen", "resume") : ""}${phone ? "" : btn("Neue Reise", "creating")}${btn("Beitreten", "joinCode")}${phone ? `<small class="note">Neue Reisen startet die Spielleitung am Laptop.</small>` : ""}`;
   $("app").innerHTML = `<main class="start">
  <div class="wordmark"><h1>Funkenreise</h1><div class="crest"></div><p class="tagline">Ein Planeswalker-Abenteuer</p></div>
  <div class="choices">${choices}</div>
@@ -163,7 +163,7 @@ function lobby() {
  <p class="hint">Observer Mode · Hier erscheint gleich die Weltkarte. Klicken für Vollbild.</p></div>`;
   if (g.admin)
     return `<div class="camp host frame">
- <small class="kicker">Abenteuer</small><h2>${e(g.title)}</h2>
+ <small class="kicker">Reise</small><h2>${e(g.title)}</h2>
  <div class="invitation"><div class="qr">${qr.createSvgTag()}</div><div><small>Raumcode</small><div class="code">${room}</div><small>${g.total} ${g.total === 1 ? "Runde" : "Runden"} · Endspurt ${g.minutes} min</small></div></div>
  <p class="hint">Mitspielen, auch als Spielleitung: Code mit dem Handy scannen.</p>
  ${party}
@@ -219,7 +219,7 @@ function residents() {
   for (const [id, p] of entries(g.players))
     if (!p.out && id !== g.me) (at[p.loc] ||= []).push({ key: "p" + id, id });
   for (const [key, k] of entries(g.npcs || {}))
-    if (g.stage === "Reise") (at[k] ||= []).push({ key, npc: key });
+    if (roams(g)) (at[k] ||= []).push({ key, npc: key });
   return at;
 }
 // The ring of stones in Yavimaya lights up once, when its missing stone has been found.
@@ -304,7 +304,7 @@ function map(here) {
     token = `<div class="walker ${road(g.me) ? "moving" : ""}" style="left:${x}%;top:${y}%"><i class="ring"></i>${g.me ? walker(g.me) : sprite("hero")}<span class="you">Du</span></div>`;
   }
   const [px, py] = here ? lean(here) : [0, 0];
-  return `<div class="${here ? "lookout" : "overview"}"><div class="atlas"${here ? ` style="translate:${px}% ${py}%"` : ""}><i class="daylight"></i><i class="daylight sun"></i><i class="life"></i>${ash}${route}${places}${folk}${token}${stones()}</div></div>`;
+  return `<div class="${here ? "lookout" : "overview"}"><div class="atlas"${here ? ` style="translate:${px}% ${py}%"` : ""}><i class="daylight"></i><i class="daylight sun"></i><i class="life"></i>${ash}${route}${places}${folk}${token}${stones()}${g.calls?.length && xy.P ? `<i class="stones calling" style="left:${xy.P[0]}%;top:${xy.P[1]}%"></i>` : ""}</div></div>`;
 }
 function stock(p) {
   return p.cards.length + Object.values(p.lands).reduce((a, b) => a + b, 0);
@@ -315,9 +315,9 @@ function landless() {
 }
 function hud() {
   const p = g.p;
-  if (tv && g.stage === "Reise") return "";
+  if (tv && roams(g)) return "";
   return `<header class="hud">
- ${p && g.stage === "Rennen" ? `<span id="stat-coins" title="Treasure" aria-label="${p.coins} Treasure">${sprite("gold")} ${p.coins}</span>` : p && g.stage === "Reise" ? `<span id="stat-ap" title="Funken" aria-label="${p.ap} Funken"><i class="orb big"></i> ${p.ap}</span><span id="stat-coins" title="Treasure" aria-label="${p.coins} Treasure">${sprite("gold")} ${p.coins}</span><span id="stat-hints" title="Hinweise · höchstens ${g.cap || 6}" aria-label="${p.hints} Hinweise" class="${p.hints >= (g.cap || 6) ? "full" : ""}">${sprite("clue")} ${p.hints}</span>` : `<span>${g.stage === "Karussell" ? "" : e(g.title) + " · "}Runde ${g.round}/${g.total}</span>`}
+ ${p && g.stage === "Rennen" ? `<span id="stat-coins" title="Treasure" aria-label="${p.coins} Treasure">${sprite("gold")} ${p.coins}</span>` : p && roams(g) ? `${g.stage === "Reise" ? `<span id="stat-ap" title="Funken" aria-label="${p.ap} Funken"><i class="orb big"></i> ${p.ap}</span>` : p.saved ? `<span class="saved" title="Aufgespart für die nächste Etappe" aria-label="${p.saved} Funken aufgespart"><i class="orb big"></i> +${p.saved}</span>` : ""}<span id="stat-coins" title="Treasure" aria-label="${p.coins} Treasure">${sprite("gold")} ${p.coins}</span><span id="stat-hints" title="Hinweise · höchstens ${g.cap || 6}" aria-label="${p.hints} Hinweise" class="${p.hints >= (g.cap || 6) ? "full" : ""}">${sprite("clue")} ${p.hints}</span>` : `<span>${g.stage === "Karussell" ? "" : e(g.title) + " · "}Runde ${g.round}/${g.total}</span>`}
  <span class="fill"></span><span id="timer"></span>
  ${p && g.sealed ? `<button id="seal" data-action="seals" data-body="{}" aria-label="Petschaft: Tauschpartner" title="Petschaft">${sprite("seal")}</button>` : ""}${p ? `<button id="bag" data-action="tab" data-body='{"tab":"Inventar"}' aria-label="Inventar" title="${landless() ? "Inventar · wenig Länder" : "Inventar"}" class="${landless() ? "landless" : ""}">${sprite("cards")} ${stock(p)}</button>` : ""}
  ${tv ? "" : iconButton("menu", "Menü", "menu", {}, g.trades?.length ? "marked" : "")}
@@ -330,15 +330,17 @@ function gameMenu() {
   return `<div class="curtain"><section class="frame gamemenu"><small class="kicker">${e(g.title)}</small><h2>Runde ${g.round} / ${g.total}</h2><small>Raum ${room} · ${g.demo ? "Demo-Binder" : "Eigener Binder"} · ${stageName()}</small>
  <div class="choices">
  ${btn("Weiterspielen", "menu")}
- ${g.p && g.stage === "Reise" ? btn("Handel" + (g.trades.length ? " (" + g.trades.length + ")" : ""), "tab", { tab: "Handel" }) + btn(g.p.ready ? "Weiterreisen" : g.p.ap ? "Lager früh aufschlagen · +1 Funke, +1 Karte" : "Lager aufschlagen", "ready", {}, "", !!g.p.offer) : ""}
+ ${g.p && roams(g) ? btn("Handel" + (g.trades.length ? " (" + g.trades.length + ")" : ""), "tab", { tab: "Handel" }) + btn(g.stage === "Deckbau" ? (g.p.ready ? "Doch noch am Deck bauen" : "Mein Deck ist fertig") : g.p.ready ? "Weiterziehen" : g.p.ap ? "Lager früh aufschlagen · +1 Karte" : "Lager aufschlagen", "ready", {}, "", !!g.p.offer) : ""}
  ${g.admin ? btn("Spielleitung", "tab", { tab: "Leitung" }) : ""}
  ${g.admin && !g.winner ? phaseButton() : ""}
  ${btn(sound ? "Ton an" : "Ton aus", "sound")}
  ${g.admin ? `<a href="${link()}&tv" target="_blank">Observer Mode</a>` : ""}
  <a href="/">Zum Titelbild</a></div>
- ${g.stage === "Reise" ? `<small>${status} von ${Object.values(g.players).filter((p) => !p.out).length} haben ihr Lager aufgeschlagen</small>` : ""}
+ ${roams(g) ? `<small>${status} von ${Object.values(g.players).filter((p) => !p.out).length} haben ${g.stage === "Reise" ? "ihr Lager aufgeschlagen" : "ihr Deck fertig"}</small>` : ""}
  </section></div>`;
 }
+// The world is open during a journey and while decks are built; a pool kept for offline use has no world.
+const roams = (v) => !!v && ["Reise", "Deckbau"].includes(v.stage) && !v.stored;
 function stageName() {
   return (
     {
@@ -355,11 +357,11 @@ function stageName() {
 }
 function phaseButton() {
   const text = {
-    Reise: "Reise beenden · Goblinrennen",
+    Reise: "Etappe beenden · Goblinrennen",
     Rennen: g.race?.settled ? "Weiter zum Zeitstrudel" : "Rennen überspringen",
     Karussell: "Zeitstrudel überspringen",
     Deckbau: "Turnier auslosen",
-    Swiss: g.round === g.total ? "Sieger ermitteln" : "Nächste Reise",
+    Swiss: g.round === g.total ? "Sieger ermitteln" : "Nächste Etappe",
     Finale: "Sieger ermitteln",
   }[g.stage];
   return text ? primary(text, "next", { stage: g.stage }, !!g.paused) : "";
@@ -416,6 +418,59 @@ function stack(id, n, extra = "") {
 const back = (cls = "", tint = "") => `<i class="cb ${cls}"${tint ? ` style="--c:${tint}"` : ""}></i>`;
 const backs = (n, lit, fine = false) => Array.from({ length: n }, (_, j) => back(j < lit ? (fine ? "on fine" : "on") : "")).join("");
 const flow = (give, get) => `<div class="gain swap">${give && `${give}<b>→</b>`}${get}</div>`;
+// Every quest has a type and a sign for how often it can be done, always right below its name.
+const howOften = {
+  repeat: ["often", "Beliebig oft"],
+  phase: ["daily", "Einmal pro Etappe"],
+  player: ["once", "Einmal für dich"],
+  global: ["crown", "Legendär: nur einmal am ganzen Tisch"],
+};
+const questTypes = {
+  Handel: ["feilschen", "grenzo"],
+  Kampf: ["kampf", "jagd"],
+  Ritual: ["licht", "spiegelland", "steinkreis", "brunnen", "kookus", "lampe"],
+  Suche: ["schein", "archiv", "sonnenkelch", "kompassW", "kompassU", "kompassX", "kompassG"],
+};
+function questType(q) {
+  const known = entries(questTypes).find(([, keys]) => keys.includes(q.key));
+  if (known) return known[0];
+  return q.key.startsWith("erkunde") ? "Erkundung" : q.cost > 1 ? "Expedition" : "Streifzug";
+}
+// What people and places offer besides ordinary quests.
+const errands = {
+  dig: ["Prüfung", "phase"],
+  runes: ["Prüfung", "phase"],
+  range: ["Prüfung", "player"],
+  cauldron: ["Ritual", "phase"],
+  altar: ["Ritual", "repeat"],
+  kin: ["Ritual", "phase"],
+  polish: ["Ritual", "player"],
+  keepers: ["Ritual", "global"],
+  cliffs: ["Kampf", "global"],
+  champion: ["Handel", "phase"],
+  mangara: ["Handel", "global"],
+  stall: ["Handel", "repeat"],
+  market: ["Handel", "repeat"],
+  exchange: ["Handel", "repeat"],
+  herald: ["Suche", "global"],
+  thief: ["Suche", "global"],
+};
+const localErrands = { V: ["Prüfung", "phase"], X: ["Handel", "repeat"], A: ["Kampf", "phase"], P: ["Ritual", "repeat"] };
+function typeline(q, c) {
+  const [type, often] =
+    q.key === "quest" || q.key === "rumor"
+      ? [questType(q.q || q.r), (q.q || q.r).limit || "repeat"]
+      : q.key === "grenzo"
+        ? ["Handel", g.quests.some((x) => x.key === "grenzo") ? "player" : "phase"]
+        : q.key === "npc"
+          ? q.n === "haendler" ? ["Handel", "repeat"] : []
+          : q.key === "local"
+            ? localErrands[c] || []
+            : errands[q.key] || [];
+  if (!type) return "";
+  const [sign, text] = howOften[often];
+  return `<button type="button" class="typeline" data-action="often" data-body="${e(JSON.stringify({ text }))}" aria-label="${type}. ${text}">${sprite(sign)}<span>${type}</span></button>`;
+}
 const plainQuests = ["cards", "rich", "artifacts", "any", "fighters"];
 const gainRow = (t) => `<div class="gain" role="img" aria-label="${t.show} Karten sehen, ${t.take} behalten">${backs(t.show, t.take, t.cost > 1)}</div>`;
 // Quests around a certain card: what is said before, and what is worth knowing afterwards.
@@ -438,6 +493,25 @@ const tales = {
   kompassX: ["Im tiefen Süden zeigt jede Karte nur noch nach unten.", compassTale],
   kompassG: ["Im wilden Westen fragt niemand nach dem Weg. Man nimmt ihn sich.", compassTale],
 };
+// The supply of basic lands is limited. The Reflecting Pool remembers who went away empty-handed.
+const aLand = { W: "eine Ebene", U: "eine Insel", B: "einen Sumpf", R: "ein Gebirge", G: "einen Wald" };
+const landCount = (k, n) => (n === 1 ? aLand[k] : `${n} ${labels[k]}`);
+function scarce(o) {
+  if (!o.scarce) return "";
+  const { loc: k, n = 1 } = o.scarce;
+  return `<p class="flavor scarce">${o.lands[k] ? "Mehr" : "Alle"} ${labels[k]} ${o.lands[k] ? "gibt es gerade nicht" : "sind vergeben"}. Der Reflecting Pool schuldet dir ${landCount(k, n)}.</p>`;
+}
+const debt = () => {
+  const list = entries(g.owed).map(([k, n]) => landCount(k, n));
+  return list.length ? `<p class="deal">Der Pool schuldet dir ${list.join(" und ")}. Sobald etwas frei wird, gehört es dir.</p>` : "";
+};
+// Somebody waits for lands: whoever gives one back is thanked.
+function callings(p) {
+  return (g.calls || [])
+    .map((k) => `<div class="callin" style="--tone:${hue[k]}">${manaSymbol(k)}<span>Der Pool ruft nach <b>${called4[k]}</b>.</span>${p.lands[k] ? rich(`Zurückgeben · +1 ${sprite(p.hints < (g.cap || 6) ? "clue" : "gold")}`, "release", { color: k }) : ""}</div>`)
+    .join("");
+}
+const called4 = { W: "Ebenen", U: "Inseln", B: "Sümpfen", R: "Gebirgen", G: "Wäldern" };
 function reward(o) {
   if (chosen.offer !== o.id)
     chosen = {
@@ -465,7 +539,7 @@ function reward(o) {
        : `<button class="choose ${chosen.ids.has(i) ? "on" : ""}" style="--i:${j}" data-action="choose" data-body="${e(JSON.stringify({ card: i }))}" aria-pressed="${chosen.ids.has(i)}">${mini(i, chosen.ids.has(i) ? "data-chosen" : "")}</button>`,
    )
    .join("")}</div>
- ${extras.length ? `<div class="bonus"><small>Dazu</small>${extras.join("")}</div>` : ""}
+ ${scarce(o)}${extras.length ? `<div class="bonus"><small>Dazu</small>${extras.join("")}</div>` : ""}
  </section></div>`;
 }
 const claimLabel = (n) => (n || ["relic", "choice"].includes(g.p.offer?.q?.kind) ? "Belohnung annehmen" : "Nichts nehmen");
@@ -516,7 +590,7 @@ function sphinxPage(p) {
   if (s.asked < 3)
     return `${head}<p class="flavor">${s.asked ? "„Eine Tür fällt zu. Eine andere war nie geschlossen.“" : "„Drei Türen, kein Schloss. Der Schlüssel ist, was du gesehen hast.“"}</p>
  <div class="commands">${primary(s.asked ? "Nächste Frage" : "Rätsel hören", "riddle")}</div>`;
-  if (g.master)
+  if (g.master && g.stage === "Reise")
     return `${head}<p class="flavor">„Drei Türen stehen offen. Die vierte war immer hinter dir.“</p>
  <div class="commands">${rich("Meisterfrage " + orbs(1), "riddle", {}, "primary", !p.ap)}</div>`;
   return `${head}<p class="flavor">${s.right === 3 ? "„Du bist hindurch. Frag nicht, wohin.“" : s.right ? "„Halb gesehen ist doppelt geträumt. Komm wieder, wenn die Sterne anders stehen.“" : "„Auch Schweigen ist eine Antwort. Es wäre deine beste gewesen.“"}</p>`;
@@ -528,7 +602,7 @@ const guffLines = {
   free: "Keine Münzen, keine Hinweise, nicht einmal ein rostiges Artefakt? Bemerkenswert. Nimm die Karten, bevor ich anfange, Mitleid zu empfinden.",
   sparks: "Du glühst ja noch vor Funken und bittest mich um Hilfe? Hinaus mit dir! Abenteuer erleben sich nicht von allein.",
   full: "Deine Bibliothek ist beachtlich. Für einen Anfänger. Komm wieder, wenn du etwas verloren hast.",
-  done: "Schon wieder du? Ich leite eine Gilde, kein Waisenhaus. Auf der nächsten Reise vielleicht.",
+  done: "Schon wieder du? Ich leite eine Gilde, kein Waisenhaus. Auf der nächsten Etappe vielleicht.",
 };
 const guffAdvice = "Aber so ahnungslos kann ich dich nicht gehen lassen. Lies wenigstens diese Seite.";
 function advice(key, line = "") {
@@ -557,7 +631,7 @@ const aliLines = {
   rich: "Willkommen, willkommen! Anfassen kostet nichts. Atmen auch nicht. Alles andere schon.",
   some: "Ein einzelner Treasure? Nun gut. Schau dich ruhig bei den kleinen Preisen um.",
   broke: "Kein Treasure? Dann bewundere die Auslage. Aber mit den Händen auf dem Rücken.",
-  empty: "Ausverkauft! Wer gestern gezögert hat, weint heute. Neue Ware kommt mit der nächsten Reise.",
+  empty: "Ausverkauft! Wer gestern gezögert hat, weint heute. Neue Ware kommt mit der nächsten Etappe.",
 };
 // Suleiman's bottle: Ali only hints at who lives in it.
 function flask(p) {
@@ -615,16 +689,17 @@ function mangaraPage() {
  ${missing.length ? "<p>Mangara wartet, aber vielleicht kommt dir jemand zuvor.</p>" : `<div class="commands">${primary("Frieden schließen", "peace", {}, Object.keys(tribute).length !== 2)}</div>`}`;
 }
 // The shrine at the Reflecting Pool turns basic lands into others, as many as you like.
+const most = (k) => g.p.lands[k] + g.landstock.free[k];
 function shrine(p) {
   const key = JSON.stringify(p.lands),
     total = Object.values(p.lands).reduce((a, b) => a + b, 0);
   if (wish.key !== key) wish = { key, lands: { ...p.lands } };
-  const head = `${encounterArt("shrine", "Fünf Farben spiegeln sich im Wasser des Schreins", total > 0)}<h3>Der Schrein am Reflecting Pool</h3><p class="flavor">Was ins Wasser blickt, kommt in einer anderen Farbe wieder heraus. So oft du willst.</p>`;
+  const head = `${encounterArt("shrine", "Fünf Farben spiegeln sich im Wasser des Schreins", total > 0)}<h3>Der Schrein am Reflecting Pool</h3><p class="flavor">Was ins Wasser blickt, kommt in einer anderen Farbe wieder heraus. So oft du willst.</p>${callings(p)}${debt()}`;
   if (!total) return `${head}<p>Du hast noch keine Standardländer.</p>`;
   return `${head}<div class="basins">${entries(lands)
     .map(
       ([k, name]) =>
-        `<div class="basin" style="--tone:${hue[k]}">${manaSymbol(k)}<label for="wish${k}">${name}<small>du hast ${p.lands[k]}</small></label>${btn("−", "pour", { k, n: -1 }, "step")}<input id="wish${k}" data-wish="${k}" type="number" inputmode="numeric" min="0" max="${total}" value="${wish.lands[k]}" aria-label="${name}">${btn("+", "pour", { k, n: 1 }, "step")}</div>`,
+        `<div class="basin" style="--tone:${hue[k]}">${manaSymbol(k)}<label for="wish${k}">${name}<small>du hast ${p.lands[k]} · ${g.landstock.free[k]} frei</small></label>${btn("−", "pour", { k, n: -1 }, "step")}<input id="wish${k}" data-wish="${k}" type="number" inputmode="numeric" min="0" max="${Math.min(total, most(k))}" value="${wish.lands[k]}" aria-label="${name}">${btn("+", "pour", { k, n: 1 }, "step")}</div>`,
     )
     .join("")}</div><p class="pickline" id="wishleft"></p><div class="commands">${primary("Länder verwandeln", "shrine")}${btn("Zurücksetzen", "pour", {})}</div>`;
 }
@@ -634,14 +709,16 @@ function balance() {
   if (!left || !g.p) return;
   const sum = (x) => Object.values(x).reduce((a, b) => a + b, 0);
   const free = sum(g.p.lands) - sum(wish.lands);
-  left.innerHTML = free ? `Noch <b>${free}</b> ${free === 1 ? "Land" : "Länder"} zu verteilen` : "Alle Länder sind verteilt.";
+  // A colour that has run dry is worth a word, but only once somebody reaches for it.
+  const dry = entries(wish.lands).find(([k, n]) => n > g.p.lands[k] && n >= most(k))?.[0];
+  left.innerHTML = (dry ? `Mehr ${labels[dry]} spiegeln sich nicht im Becken.<br>` : "") + (free ? `Noch <b>${free}</b> ${free === 1 ? "Land" : "Länder"} zu verteilen` : "Alle Länder sind verteilt.");
   for (const el of document.querySelectorAll("[data-wish]")) {
     const n = wish.lands[el.dataset.wish];
     if (document.activeElement !== el || +el.value !== n) el.value = n;
   }
   for (const b of document.querySelectorAll('[data-action="pour"].step')) {
     const { k, n } = JSON.parse(b.dataset.body);
-    b.disabled = n > 0 ? free < 1 : wish.lands[k] < 1;
+    b.disabled = n > 0 ? free < 1 || wish.lands[k] >= most(k) : wish.lands[k] < 1;
   }
   const go = document.querySelector('[data-action="shrine"]');
   if (go) go.disabled = free !== 0 || JSON.stringify(wish.lands) === JSON.stringify(g.p.lands);
@@ -649,7 +726,7 @@ function balance() {
 function pour(k, n) {
   const sum = (x) => Object.values(x).reduce((a, b) => a + b, 0);
   const free = sum(g.p.lands) - sum(wish.lands);
-  wish.lands[k] = Math.max(0, Math.min(wish.lands[k] + free, Math.round(n) || 0));
+  wish.lands[k] = Math.max(0, Math.min(wish.lands[k] + free, most(k), Math.round(n) || 0));
   balance();
 }
 document.addEventListener("input", (ev) => {
@@ -666,7 +743,7 @@ function cauldronPage() {
   const tint = ingredients.map((i) => hue[g.cards[i].color[0]] || "#8a93a8"),
     able = cards.length > 1;
   const line = used
-    ? "Geduld. Ein guter Sud will ruhen. Komm auf der nächsten Reise wieder zu mir."
+    ? "Geduld. Ein guter Sud will ruhen. Komm auf der nächsten Etappe wieder zu mir."
     : retort
       ? retort
       : able
@@ -931,7 +1008,7 @@ function kinPage() {
   const line = treasure
     ? `${x.n} ${name} folgen dir. Nimm, was ihnen gehört. Sie bestehen darauf.`
     : used
-      ? "Der Wald ist heiser. Auf der nächsten Reise trägt er deinen Ruf wieder."
+      ? "Der Wald ist heiser. Auf der nächsten Etappe trägt er deinen Ruf wieder."
       : !x
         ? "Ruf hinein, und der Wald ruft weiter. Es kommt, wer dich schon kennt. Und die größte Herde hütet etwas."
         : x.n < need
@@ -943,7 +1020,7 @@ function kinPage() {
   return `${vista("S")}<h3>Ruf der Sippe</h3>
  <p class="flavor">„${line}“</p>
  <div class="hand small packs kin">${all.map((t) => (t.card ? riteTile("tribe", t.tribe === rite.tribe, t.card, { tribe: t.tribe }, `<b>${tribes[t.tribe]} ${Math.min(t.n, goal)} / ${goal}</b><small>${t.free ? "Schatz wartet" : t.holder && g.players[t.holder] ? "bei " + e(g.players[t.holder].name) : "vergeben"}</small>`) : "")).join("")}</div>
- <div class="commands">${treasure ? primary("Den Schatz annehmen", "heirloom", { tribe: x.tribe }) : ""}${used ? "" : rich((name ? name + " rufen " : "Rufen ") + orbs(cost), "kin", { tribe: rite.tribe }, treasure ? "" : "primary", !call || g.p.ap < cost)}${!used && g.p.ap < cost ? `<small class="lacking">Du hast keine Funken mehr.</small>` : ""}</div>`;
+ <div class="commands">${treasure ? primary("Den Schatz annehmen", "heirloom", { tribe: x.tribe }) : ""}${used || g.stage !== "Reise" ? "" : rich((name ? name + " rufen " : "Rufen ") + orbs(cost), "kin", { tribe: rite.tribe }, treasure ? "" : "primary", !call || g.p.ap < cost)}${!used && g.stage === "Reise" && g.p.ap < cost ? `<small class="lacking">Du hast keine Funken mehr.</small>` : ""}</div>`;
 }
 const tribeOf = (i) => (g.cards[i].type?.split("—")[1] || "").trim().split(/\s+/).filter(Boolean);
 // Constructs may be laid down, but the altar only sneers at them.
@@ -990,7 +1067,7 @@ function championPage() {
   if (!cards.includes(training.card)) training.card = "";
   const pack = packs.find((x) => x.name === training.pack);
   const line = used
-    ? "Genug für heute. Auch Gelassenheit will geübt sein. Komm auf der nächsten Reise wieder."
+    ? "Genug für heute. Auch Gelassenheit will geübt sein. Komm auf der nächsten Etappe wieder."
     : !cards.length
       ? "Du hast nichts, was du fortwerfen könntest. Beneidenswert. Komm wieder, wenn du etwas besitzt."
       : pack
@@ -1015,7 +1092,7 @@ function runePage() {
   const line = over
     ? n === last
       ? "Der Kreis verneigt sich vor dir. So weit kommen nur wenige."
-      : "Die Steine sind dunkel. Auf der nächsten Reise singen sie wieder."
+      : "Die Steine sind dunkel. Auf der nächsten Etappe singen sie wieder."
     : n
       ? rune.busy
         ? "Sieh hin und hör zu …"
@@ -1097,7 +1174,7 @@ async function touch(c) {
 function bill(a, d) {
   const p = g?.p;
   if (a === "bet" && p?.coins && d.runner >= 0) return { title: "Auf " + runners[d.runner] + " setzen", verb: "Wetten", coins: 1, icon: runnerFace(d.runner) };
-  if (!p || g.stage !== "Reise") return null;
+  if (!p || !roams(g)) return null;
   const name = (i) => g.cards[i]?.name_de || g.cards[i]?.name || "Eine verdeckte Karte";
   if (a === "take") {
     const q = g.quests.find((x) => x.key === d.key);
@@ -1331,7 +1408,7 @@ function cartPage() {
   const line = !g.shop.length
     ? "Der Karren ist leer. Das Pferd ist erleichtert."
     : used
-      ? "Ein Tausch pro Reise, sonst weiß ich nicht mehr, was mir gehört. Für Treasure mache ich gern eine Ausnahme."
+      ? "Ein Tausch pro Etappe, sonst weiß ich nicht mehr, was mir gehört. Für Treasure mache ich gern eine Ausnahme."
       : !cards.length
         ? "Tauschen? Mit dem da? Ich führe gute Ware, keinen Trödel. Aber Treasure ist nie Trödel."
         : "Tausch mir etwas Gutes oder zahl etwas Glänzendes. Gewöhnliches habe ich selbst zu Hause.";
@@ -1354,7 +1431,7 @@ function npcPage(key) {
           .filter(([k]) => k !== p.loc)
           .map(([k, t]) => btn(t, "board", { dest: k }))
           .join("")}</div>`
-      : "<p>Du bist auf dieser Reise schon mitgeflogen.</p>";
+      : "<p>Du bist auf dieser Etappe schon mitgeflogen.</p>";
   return `${encounterArt(key, info.name, key === "haendler")}<h3>${info.name}</h3><small>${info.line}</small>${body}${advice(key, key === "haendler" ? "Kein Geschäft heute? Dann nimm wenigstens ein Gerücht mit." : "Von hier oben sieht man so einiges.")}`;
 }
 // ── Met on the way: a walk sometimes brings a Treasure ──────────
@@ -1380,7 +1457,7 @@ function roadside(p) {
   const { met, spook } = p;
   if (g.ring === g.me && unseen("ring", "given"))
     return tableau("ring", "given", `<div class="gift" role="img" aria-label="Kapitänin Sisay hält dir einen goldenen Ring hin"></div>`, "Die Wetterlicht", "<b>Sisays Ring</b>", "Ein Geschenk von Sisay", "„Für unsere gemeinsame Reise. Du hast kein einziges Mal gefragt, wann wir da sind.“", "Annehmen");
-  if (g.stage !== "Reise" || p.offer) return "";
+  if (!roams(g) || p.offer) return "";
   if (unseen("spook", spook?.id) && !road(g.me))
     return tableau("spook", spook.id, `<img class="wide" src="/norin.webp" width="288" height="192" alt="Norin der Vorsichtige flieht und blickt erschrocken zurück">`, loc(p.loc), spook.hint ? `${sprite("clue")}<b>+ 1 Hinweis</b>` : "", "Norin der Vorsichtige", spook.hint ? "Er hat dich gesehen. Du siehst nur noch seine Fersen und einen Zettel, den er verloren hat." : "Er hat dich gesehen. Verloren hat er diesmal nichts, er lernt dazu.");
   if (!unseen("met", met?.id)) return "";
@@ -1402,6 +1479,21 @@ function company(k) {
         `<button class="company" data-action="deal" data-body="${e(JSON.stringify({ id: i }))}">${figure(i, true)}<span class="fill">${who(i)} ist auch hier.</span><span class="go">Tauschen ›</span></button>`,
     )
     .join("");
+}
+// Sparks that are left over: up to two of them glow on until the next journey.
+const SAVE = 2;
+const savings = (n) => (n && g.round < g.total ? ` ${Math.min(SAVE, n) === 1 ? "<b>1 Funke</b> glüht" : `<b>${Math.min(SAVE, n)} Funken</b> glühen`} bis zur nächsten Etappe weiter.` : "");
+let deckAt = { round: 0, loc: "" };
+function decksPage(p) {
+  const out = p.cards.filter((i) => !p.sent.includes(i)).length + Object.values(g.returns || {}).filter((x) => x.player === g.me).length;
+  const done = Object.values(g.players).filter((t) => t.ready && !t.out).length,
+    all = Object.values(g.players).filter((t) => !t.out).length;
+  return `<h3>${p.ready ? "Dein Deck ist fertig." : `Zeit für dein Deck · ${size()} Karten`}</h3>
+ <p>${p.ready ? "Bis alle so weit sind, steht dir die Welt offen." : "Hol deine Karten bei der Spielleitung ab und bau dein Deck."} Alles, was keine Funken kostet, geht weiter: tauschen, die Sphinx besuchen, Artefakte verkaufen oder ein Duell in der Arena.</p>
+ ${p.saved ? `<p class="restnote"><i class="orb big"></i><span>${savings(p.saved)}</span></p>` : ""}
+ <div class="commands">${btn(out ? `Karten abholen (${out})` : "Inventar", "tab", { tab: "Inventar" }, out && !p.ready ? "primary" : "")}${btn(p.ready ? "Doch noch bauen" : "Mein Deck ist fertig", "ready", {}, !out && !p.ready ? "primary" : "")}</div>
+ ${g.admin ? `<div class="commands">${btn("Karten ausgeben", "tab", { tab: "Leitung" })}${btn("Turnier auslosen", "next", { stage: g.stage })}</div>` : ""}
+ <small>${done} von ${all} Decks sind fertig</small>`;
 }
 function travel() {
   const p = g.p,
@@ -1430,16 +1522,19 @@ function travel() {
       .filter(([, at]) => at === k)
       .map(([n]) => npcInfo[n].name);
     const guided = g.guided?.includes(k);
-    const toll = guided
+    const toll = g.stage === "Deckbau"
+      ? `<div class="tollbar"><span>Solange ihr Decks baut, kostet <b>Weltenwandeln</b> nichts.</span></div>`
+      : guided
       ? `<div class="tollbar">${sprite("compass")}<span>${g.guided.length > 1 ? "Vier Kompasse, vier Himmelsrichtungen: <b>Weltenwandeln</b> kostet dich nichts mehr." : "Dein Kompass zeigt nach Hause. <b>Weltenwandeln</b> hierher kostet dich nichts."}</span></div>`
       : ok
-      ? `<div class="tollbar"><span><b>Reisen</b> zum Nachbarort ist kostenlos und dauert 10 Sekunden. <b>Weltenwandeln</b> bringt dich sofort hin, kostet aber einen Funken.</span></div>`
-      : `<div class="tollbar ${p.ap ? "" : "broke"}"><span>${p.ap ? `Kein direkter Weg von ${loc(c)}. Möchtest du weltenwandeln?` : `Kein direkter Weg und kein Funke mehr. Reise über einen Nachbarort.`}</span><span class="fill"></span>${orbs(1)}</div>`;
+      ? `<div class="tollbar"><span><b>Zu Fuß</b> zum Nachbarort ist kostenlos und dauert 10 Sekunden. <b>Weltenwandeln</b> bringt dich sofort hin, kostet aber einen Funken.</span></div>`
+      : `<div class="tollbar ${p.ap ? "" : "broke"}"><span>${p.ap ? `Kein direkter Weg von ${loc(c)}. Möchtest du weltenwandeln?` : `Kein direkter Weg und kein Funke mehr. Geh über einen Nachbarort.`}</span><span class="fill"></span>${orbs(1)}</div>`;
     return frame(`<div class="dialogtop">${label}</div>${vista(k)}<p class="flavor">${e(flavor)}</p>
  ${purpose ? `<small class="purpose">${e(purpose)}</small>` : ""}${company(k)}
  ${npcs.length ? `<small class="purpose">Dort: ${npcs.join(", ")}</small>` : ""}
+ ${k === "P" && g.calls?.length ? `<small class="purpose">Der Pool ruft nach ${g.calls.map((x) => called4[x]).join(" und ")}.</small>` : ""}
  ${toll}
- <div class="commands">${ok ? primary("Reisen · 10 s", "move", { dest: k }) : ""}${rich("Weltenwandeln " + (guided ? sprite("compass") : orbs(1)), "move", { dest: k, warp: true }, ok ? "" : "primary", !p.ap && !guided)}${btn("Zurück", "dest", { k: c, map: true })}</div>`);
+ <div class="commands">${ok ? btn("Zu Fuß · 10 s", "move", { dest: k }, g.stage === "Deckbau" ? "" : "primary") : ""}${rich("Weltenwandeln " + (g.stage === "Deckbau" ? "" : guided ? sprite("compass") : orbs(1)), "move", { dest: k, warp: true }, ok && g.stage !== "Deckbau" ? "" : "primary", !p.ap && !guided)}${btn("Zurück", "dest", { k: c, map: true })}</div>`);
   }
   const events = g.quests.filter((q) => !(g.grenzo && q.key === "grenzo") && !(g.keepers && q.key === "kookus") && !(g.polish && q.key === "lampe")).map((q) => ({ key: "quest", q }));
   if (g.dig) events.push({ key: "dig" });
@@ -1464,14 +1559,17 @@ function travel() {
   if (c === "H" && g.market) events.push({ key: "market" });
   if (c === "H") events.push({ key: "exchange" });
   if (c === "H" && g.guild) events[g.guild.state === "help" ? "unshift" : "push"]({ key: "guff" });
-  if (p.ready) events.unshift({ key: "finish" });
+  if (g.stage === "Deckbau") {
+    events[deckAt.loc === c ? "unshift" : "push"]({ key: "decks" });     // first where you stand, later only at the end
+    if (deckAt.loc !== c) deckAt.loc = "";
+  } else if (p.ready) events.unshift({ key: "finish" });
   else if (!p.ap) events.push({ key: "finish" });
   if (!events.length) events.push({ key: "empty" });
   // Out on the map the sheet only says where you are; everything else waits inside.
   if (sheeted.matches && !inside) {
-    const n = events.filter((x) => !["empty", "finish"].includes(x.key)).length;
+    const n = events.filter((x) => !["empty", "finish", "decks"].includes(x.key)).length;
     return frame(`<div class="dialogtop">${label}<small class="waiting">${n ? `${n} ${n === 1 ? "Begegnung" : "Begegnungen"}` : "Nichts mehr zu tun"}</small></div>${vista(c)}${company(c)}
- <small class="purpose roam">Tippe auf der Karte einen Ort an, um weiterzureisen.</small><div class="commands">${primary("Ort betreten", "sheet")}</div>`);
+ <small class="purpose roam">Tippe auf der Karte einen Ort an, um weiterzuziehen.</small><div class="commands">${primary("Ort betreten", "sheet")}</div>`);
   }
   encounter = (encounter + events.length) % events.length;
   const q = events[encounter];
@@ -1480,10 +1578,11 @@ function travel() {
       ? `<div class="paging">${btn("‹", "cycle", { step: -1 }, "arrow")}<span>${encounter + 1} / ${events.length}</span>${btn("›", "cycle", { step: 1 }, "arrow")}</div>`
       : "";
   let story = "";
-  if (q.key === "finish")
+  if (q.key === "decks") story = decksPage(p);
+  else if (q.key === "finish")
     story = p.ready
-      ? `<h3>Dein Lager steht.</h3><p>Du wartest am Feuer, bis alle Planeswalker zurück sind.</p>${g.players[g.me]?.rested ? `<p class="restnote">${sprite("ap")}<span>Früh gerastet: In der nächsten Reise hast du <b>1 Funken mehr</b>, und in deinem ersten Duell startest du mit <b>einer Karte mehr</b>.</span></p>` : ""}<div class="commands">${primary("Weiterreisen", "ready")}${g.admin ? phaseButton() : ""}</div>`
-      : `<h3>Deine Funken sind verglüht.</h3><p>Reisen, Handeln und der Schrein am Reflecting Pool kosten nichts. Wenn du fertig bist, schlag dein Lager auf.</p>${g.guild?.state === "help" ? `<p class="deal">Deine Bibliothek ist noch zu klein. Commodore Guff von der Abenteurergilde hilft dir im ${e(g.places.H)}.</p>` : ""}<div class="commands">${primary("Lager aufschlagen", "ready")}${g.admin ? phaseButton() : ""}</div>`;
+      ? `<h3>Dein Lager steht.</h3><p>Du wartest am Feuer, bis alle Planeswalker zurück sind.</p>${g.players[g.me]?.rested ? `<p class="restnote">${sprite("ap")}<span>Früh gerastet: In deinem ersten Turnierspiel startest du mit <b>einer Karte mehr</b>.${savings(p.ap)}</span></p>` : ""}<div class="commands">${primary("Weiterziehen", "ready")}${g.admin ? phaseButton() : ""}</div>`
+      : `<h3>Deine Funken sind verglüht.</h3><p>Zu Fuß gehen, Handeln und der Schrein am Reflecting Pool kosten nichts. Wenn du fertig bist, schlag dein Lager auf.</p>${g.guild?.state === "help" ? `<p class="deal">Deine Bibliothek ist noch zu klein. Commodore Guff von der Abenteurergilde hilft dir im ${e(g.places.H)}.</p>` : ""}<div class="commands">${primary("Lager aufschlagen", "ready")}${g.admin ? phaseButton() : ""}</div>`;
   else if (q.key === "rumor") {
     const r = q.r;
     const price = [
@@ -1524,7 +1623,9 @@ function travel() {
     story = `<div class="talk ${tier} ${p.ap < t.cost ? "cold" : ""}"><div class="portrait">${t.kind === "sign" ? sprite("seal") : ["fixed", "bundle", "choice"].includes(t.kind) ? sprite("gem", "#ffd36b") : bust(givers[c] || "hero")}${tier === "q-legend" ? '<i class="glint"></i><i class="glint"></i><i class="glint"></i>' : ""}</div><div><h3>${e(t.title)}</h3>${plain ? gainRow(t) : ""}</div></div>${!plain && tales[t.key]?.[0] ? `<p class="flavor">„${tales[t.key][0]}“</p>` : ""}
  <div class="commands">${rich("Annehmen " + orbs(t.cost), "take", { key: t.key }, "primary", p.ap < t.cost)}${p.ap < t.cost ? `<small class="lacking">${p.ap ? "Dafür reichen deine Funken nicht." : "Du hast keine Funken mehr."}</small>` : ""}</div>`;
   }
-  const alone = q.key === "exchange" && !story.includes("<button") && !story.includes("<input");
+  const line = typeline(q, c);
+  if (line) story = story.includes("</h3>") ? story.replace("</h3>", "</h3>" + line) : line + story;
+  const alone = q.key === "exchange" && !story.replace(line, "").includes("<button") && !story.includes("<input");
   const solo = alone || ["quest", "rumor", "finish", "empty"].includes(q.key) ? " solo" : "";
   const top = sheeted.matches
     ? `${vista(c, "mast")}<div class="dialogtop">${btn("‹ Karte", "sheet", {}, "tomap")}${page}</div>${label}`
@@ -1547,7 +1648,7 @@ function travel() {
 function render() {
   const p = g.p,
     stage = g.stage,
-    traveling = stage === "Reise",
+    traveling = roams(g),
     lobbying = stage === "Lobby";
   const opened = [...document.querySelectorAll("details[open]")].map(
     (x) => x.querySelector("summary").textContent,
@@ -1562,14 +1663,21 @@ function render() {
   if (!tabs.includes(tab)) tab = tabs[0];
   const home = tabs[0] === tab;
   // Whoever reaches a place sees it once in full, then the large sheet opens.
-  const landed = home && traveling && p && !p.out && !menuOpen && !road(g.me) && greeted() !== `${g.round}:${p.loc}`;
+  const landed = home && traveling && p && !p.out && !menuOpen && !road(g.me) && greeted() !== `${g.round}:${p.loc}` && !(stage === "Deckbau" && !greeted().startsWith(g.round + ":"));
   if (landed) tall = true;
+  // The first look at a new building phase is what to do now.
+  if (stage === "Deckbau" && traveling && p && deckAt.round !== g.round) {
+    deckAt = { round: g.round, loc: p.loc };
+    encounter = 0;
+    dest = "";
+    tall = true;
+  }
   let page;
   const back = btn("‹ Zurück", "tab", { tab: tabs[0] }, "back");
   if (!home) {
     const actions =
       tab === "Leitung"
-        ? `<div class="row">${traveling ? btn(g.paused ? "Fortsetzen" : "Pause", "pause") + (g.deadline ? btn("+5 min", "extend") : btn("Endspurt · " + g.minutes + " min", "omen", { minutes: g.minutes })) : ""}${phaseButton()}</div>`
+        ? `<div class="row">${stage === "Reise" ? btn(g.paused ? "Fortsetzen" : "Pause", "pause") + (g.deadline ? btn("+5 min", "extend") : btn("Endspurt · " + g.minutes + " min", "omen", { minutes: g.minutes })) : ""}${phaseButton()}</div>`
         : "";
     const content = {
       Leitung: host,
@@ -1589,12 +1697,12 @@ function render() {
     page = `<main class="journey">${map(p.loc)}${travel()}</main>`;
   else if (tv) page = board();
   else
-    page = `<main class="journey spectator">${map("")}<div class="frame"><small class="kicker">${e(g.title)}</small><h2>Runde ${g.round}</h2>${entries(
+    page = `<main class="journey spectator">${map("")}<div class="frame"><small class="kicker">${e(g.title)}</small><h2>${g.stage === "Reise" ? "" : "Deckbau · "}Runde ${g.round}</h2>${g.admin && g.stage === "Deckbau" ? btn("Karten ausgeben", "tab", { tab: "Leitung" }) : ""}${entries(
       g.players,
     )
       .map(
         ([id, t]) =>
-          `<div class="item row between">${figure(id, true)}<span class="fill">${who(id)}${t.ready ? " · rastet" : ""}</span><b>${loc(t.loc)}</b></div>`,
+          `<div class="item row between">${figure(id, true)}<span class="fill">${who(id)}${t.ready ? (g.stage === "Reise" ? " · rastet" : " · Deck fertig") : ""}</span><b>${loc(t.loc)}</b></div>`,
       )
       .join("")}${g.admin ? phaseButton() : ""}</div></main>`;
   const place = p && traveling && home ? p.loc : "";
@@ -1946,6 +2054,10 @@ function uiAction(a, d) {
     render();
     return true;
   }
+  if (a === "often") {
+    toast(d.text);
+    return true;
+  }
   if (a === "recall") d.card = memory;
   if (a === "onward") {
     localStorage.setItem(d.key + room, d.id);
@@ -2205,16 +2317,16 @@ function board() {
     .filter(([, t]) => !t.out)
     .map(
       ([id, t]) =>
-        `<div class="seat" style="--tone:${tone(t.home || t.loc)}">${figure(id)}<div class="fill"><div class="row between"><b>${who(id)}</b><span class="where" style="color:${tone(t.loc)}">${t.ready ? "Im Lager" : road(id) ? "→ " + loc(t.loc) : loc(t.loc)}</span></div>
+        `<div class="seat" style="--tone:${tone(t.home || t.loc)}">${figure(id)}<div class="fill"><div class="row between"><b>${who(id)}</b><span class="where" style="color:${tone(t.loc)}">${t.ready ? (g.stage === "Reise" ? "Im Lager" : "Deck fertig") : road(id) ? "→ " + loc(t.loc) : loc(t.loc)}</span></div>
  <div class="meter"><i style="width:${Math.min(100, ((t.stock || 0) / goal) * 100)}%"></i></div><small>${t.stock || 0} / ${goal} Karten</small></div></div>`,
     )
     .join("");
-  return `<main class="journey spectator"><div class="stagebox">${map("")}</div><aside class="board"><section class="frame"><div class="row between"><div><small class="kicker">${e(g.title)}</small><h2>Runde ${g.round} / ${g.total}</h2></div><span id="timer"></span></div>${rows}</section>
- <section class="frame news"><small class="kicker">Neuigkeiten</small>${ticker.length ? ticker.map((t) => `<p style="--tone:${t.tone}">${e(t.text)}</p>`).join("") : "<p>Die Planeswalker brechen auf …</p>"}</section></aside></main>`;
+  return `<main class="journey spectator"><div class="stagebox">${map("")}</div><aside class="board"><section class="frame"><div class="row between"><div><small class="kicker">${e(g.title)}</small><h2>${g.stage === "Reise" ? "" : "Deckbau · "}Runde ${g.round} / ${g.total}</h2></div><span id="timer"></span></div>${rows}</section>
+ <section class="frame news"><small class="kicker">Neuigkeiten</small>${ticker.length ? ticker.map((t) => `<p style="--tone:${t.tone}">${e(t.text)}</p>`).join("") : `<p>${g.stage === "Reise" ? "Die Planeswalker brechen auf …" : "Überall entstehen Decks …"}</p>`}</section></aside></main>`;
 }
 // News for observers come from comparing two states, so nothing secret is needed.
 function gossip(old, v) {
-  if (!tv || !old || v.stage !== "Reise") return;
+  if (!tv || !old || !roams(v)) return;
   if (old.stage !== v.stage) ticker = [];
   else {
     const add = (text, k) => ticker.unshift({ text, tone: tone(k) });
@@ -2224,7 +2336,7 @@ function gossip(old, v) {
       if (was.loc !== t.loc) add(`${t.name} ${t.warp ? "wandelt nach" : "reist nach"} ${v.places[t.loc]}`, t.loc);
       const more = (t.stock || 0) - (was.stock || 0);
       if (more > 0) add(`${t.name} erhält ${more === 1 ? "eine Karte" : more + " Karten"}`, t.loc);
-      if (t.ready && !was.ready) add(`${t.name} schlägt das Lager auf`, t.loc);
+      if (t.ready && !was.ready) add(`${t.name} ${v.stage === "Reise" ? "schlägt das Lager auf" : "hat das Deck fertig"}`, t.loc);
     }
     for (const f of v.feats || [])
       if (!old.feats?.some((x) => x.id === f.id)) {

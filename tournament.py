@@ -69,7 +69,7 @@ def result(g,me,admin,d):
     m=next((x for x in g["games"] if x["id"]==d["id"]),None)
     require(m and m["pair"][1] and (admin or me in m["pair"]),"Keine Partie.")
     require(m["round"]==g["round"] and not m.get("closed") and
-            ((m["kind"]=="Arena" and g["stage"]=="Reise") or g["stage"]==m["kind"]),"Partie abgeschlossen.")
+            ((m["kind"]=="Arena" and g["stage"] in ("Reise","Deckbau")) or g["stage"]==m["kind"]),"Partie abgeschlossen.")
     require("prize" not in m,"Der Einsatz ist schon vergeben.")
     win=d["winner"]
     require(win in m["pair"] or win=="draw" and m["kind"]=="Swiss","Bei Gleichstand erneut spielen.")

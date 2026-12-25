@@ -34,6 +34,8 @@ function dealings(player, cards, sent) {
     out: g.stage === "Ende" ? [] : cards.filter((i) => !sent.includes(i)),
   };
 }
+// Cards that still have to change hands before the decks are complete.
+const undealt = () => entries(g.players).filter(([, t]) => !t.out).reduce((n, [id, t]) => n + dealings(id, t.cards, t.sent).out.length, 0) + Object.keys(g.returns || {}).length;
 const confirmed = (way, i) => (way === "in" ? g.returns[i]?.ok : g.handing?.[i]) || [];
 const words = {
   host: { in: "Erhalten", out: "Übergeben", other: "Spieler" },
@@ -141,7 +143,7 @@ function called(old, v) {
     return f(v).filter((i) => !was.has(i));
   };
   const name = (ids) => (ids.length === 1 ? v.cards[ids[0]]?.name || "eine Karte" : cardCount(ids.length));
-  const where = ["Reise", "Rennen", "Karussell"].includes(v.stage) ? " Bestätige im Inventar." : " Bitte bestätigen.";
+  const where = ["Reise", "Rennen", "Karussell", "Deckbau"].includes(v.stage) ? " Bestätige im Inventar." : " Bitte bestätigen.";
   const back = fresh(mine),
     out = fresh(given);
   if (back.length) toast(`Zurück an die Spielleitung: ${name(back)}.${where}`);

@@ -1,5 +1,9 @@
 // Tiny original indexed sprites. One character maps to a single pixel.
 const pixels = {
+  // How often a quest can be done, see typeline in scene.js.
+  often: ["..yy...yy..", ".y..y.y..y.", "y....y....y", ".y..y.y..y.", "..yy...yy.."],
+  daily: ["....y....", ".y..y..y.", "...yyy...", "..yyyyy..", "y.yyyyy.y", ".........", "ggggggggg"],
+  once: [".yy.", "yyy.", ".yy.", ".yy.", ".yy.", "yyyy"],
   ap: [
     ".....yy.",
     "....ywy.",

@@ -73,7 +73,7 @@ function duelPage() {
   if (asking2)
     return `${head(`Du forderst ${who(asking2.pair[1])}`)}${asking2.legendary ? `<div class="hand small">${mini(asking2.stake)}</div>` : `<p class="deal">Du willst: <b>${e(oneOf(asking2.stake))}</b></p>`}
  <p class="flavor">„Die Menge wartet. Dein Gegenüber überlegt noch, wie man würdevoll ablehnt.“</p><div class="commands">${btn("Zurückziehen", "reply", { id: asking2.id, no: true })}</div>`;
-  if (used[0] && used[1]) return `${head("")}<p class="flavor">„Für heute ist der Sand geharkt. Komm auf der nächsten Reise wieder.“</p>${results}`;
+  if (used[0] && used[1]) return `${head("")}<p class="flavor">„Für heute ist der Sand geharkt. Komm auf der nächsten Etappe wieder.“</p>${results}`;
   const foes = entries(rivals);
   if (!foes.length)
     return `${head("")}<p class="flavor">„${poor ? "Du hast nichts zu verlieren. Das klingt mutiger, als es ist." : results ? "Niemand mehr da, der sich traut. Man nennt es Ruf." : "Niemand da, der dich fürchten könnte. Bring jemanden mit. Jeder sagt, was er vom anderen will, und der Sieger bekommt es."}“</p>

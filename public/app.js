@@ -208,7 +208,7 @@ async function rpc(action, data = {}, poll = false) {
     )
       return;
     afterUpdate(action, v);
-    const omen = g && g.stage === "Reise" && v.stage === "Reise" && !g.deadline && v.deadline;
+    const omen = roams(g) && roams(v) && !g.deadline && v.deadline;
     const nameValue = $("name")?.value,
       locValue = $("loc")?.value;
     const old = g;
@@ -229,6 +229,7 @@ async function rpc(action, data = {}, poll = false) {
         returns: {},
         log: [],
         stage: "Deckbau",
+        stored: true,
         deadline: 0,
       };
       try {
@@ -247,7 +248,7 @@ async function rpc(action, data = {}, poll = false) {
     }
     rifts(old, v);
     called(old, v);
-    if (omen) announce("Das Jahr neigt sich dem Ende zu …", "Die Reise endet in " + Math.round((v.deadline - v.now) / 60) + " Minuten.");
+    if (omen) announce("Das Jahr neigt sich dem Ende zu …", "Die Etappe endet in " + Math.round((v.deadline - v.now) / 60) + " Minuten.");
     if (nameValue && $("name")) $("name").value = nameValue;
     if (locValue && $("loc")) $("loc").value = locValue;
     if (action === "next" || action === "join") $("toast").hidden = true;
@@ -275,7 +276,7 @@ function react(old, v, action) {
   const before = old?.p,
     now = v.p;
   raceNews(old, v);
-  if (!before || !now || old.stage !== "Reise" || v.stage !== "Reise") return;
+  if (!before || !now || !roams(old) || !roams(v)) return;
   const had = new Set(before.cards);
   const gained = now.cards.filter((i) => !had.has(i));
   const lost = before.cards.filter((i) => !now.cards.includes(i));
@@ -342,10 +343,11 @@ async function withImages(rows) {
 function settings() {
   return panel(
     "Regeln",
-    `${field("Name des Abenteuers", "advtitle", g.title)}
+    `${field("Name der Reise", "advtitle", g.title)}
  ${field("Turnierrunden (1–12)", "total", g.total, "number")}
  ${field("Endspurt in Minuten (1–90)", "minutes", g.minutes, "number")}
- <div class="row">${g.ap.map((x, i) => `<div class="fill">${field("Funken Reise " + (i + 1) + (i === 2 ? "+" : ""), "ap" + i, x, "number")}</div>`).join("")}</div>
+ ${field("Standardländer je Farbe (0–500)", "landpool", g.landpool, "number")}
+ <div class="row">${g.ap.map((x, i) => `<div class="fill">${field("Funken Etappe " + (i + 1) + (i === 2 ? "+" : ""), "ap" + i, x, "number")}</div>`).join("")}</div>
  ${select("Gleichstand an der Spitze", "tie", { yes: "Gegnerpunkte, dann Finale", no: "Direkt ins Finale" }, g.tie ? "yes" : "no")}
  ${primary("Regeln speichern", "settings")}`,
   );
@@ -366,6 +368,7 @@ function specials(c, p) {
     if (!spare.length) return head + say("Leere Taschen? Bei dir war wohl schon jemand vor uns.");
     if (!scrapFor || !deals[scrapFor])
       return `${head}${say(gear.length ? "Artefakte? Immer her damit. Wir fragen nicht, woher. Das wäre unhöflich, gerade von uns." : "Kein einziges Artefakt? Komm wieder, wenn dir eines zugelaufen ist. So machen wir das auch.")}<div class="barter">${entries(deals)
+        .filter(([k]) => k !== "ap" || g.stage === "Reise")
         .map(([resource, [label, n]]) => {
           const off = resource === "ap" ? p.flags.includes("scrap") || spare.length < 2 : !gear.length;
           return `<button class="deal" data-action="scrapfor" data-body='${JSON.stringify({ resource })}' aria-label="${n === 1 ? "1 Artefakt" : n + " Karten"} gegen ${label}" ${off ? "disabled" : ""}>${flow(resource === "ap" ? backs(n, n) : `<i class="cb on gear">${sprite("pick")}</i>`, purse[resource][2]())}</button>`;
@@ -582,7 +585,7 @@ const conditions = {
 const limits = {
   repeat: "Wiederholbar",
   player: "Einmal pro Spieler",
-  phase: "Einmal pro Spieler und Reise",
+  phase: "Einmal pro Spieler und Etappe",
   global: "Legendär: nur ein Spieler am Tisch",
 };
 function editor() {
@@ -739,6 +742,7 @@ document.addEventListener("click", async (ev) => {
   if (a === "settings")
     d = {
       minutes: +val("minutes"),
+      landpool: +val("landpool"),
       total: +val("total"),
       tie: val("tie") === "yes",
       ap: [0, 1, 2].map((i) => +val("ap" + i)),
@@ -746,9 +750,17 @@ document.addEventListener("click", async (ev) => {
     };
   if (
     a === "next" &&
+    g.stage === "Deckbau" &&
+    !confirm(
+      (undealt() ? `Noch ${cardCount(undealt())} nicht übergeben. ` : "") + "Das Turnier beginnt jetzt für alle. Offene Duelle verfallen. Auslosen?",
+    )
+  )
+    return;
+  if (
+    a === "next" &&
     g.stage === "Reise" &&
     !confirm(
-      "Die Reise endet jetzt für alle. Wer noch eine Belohnung offen hat, bekommt sie automatisch. Weiter zum Goblinrennen?",
+      "Die Etappe endet jetzt für alle. Wer noch eine Belohnung offen hat, bekommt sie automatisch. Weiter zum Goblinrennen?",
     )
   )
     return;

@@ -41,7 +41,7 @@ def offer(g,p,key,title,ids):
 
 def call(g,p,tribe,pool):
     require(p["loc"]=="S","Nur Yavimaya trägt deinen Ruf weit genug.")
-    require("kin" not in p["flags"],"Auf dieser Reise hast du schon gerufen.")
+    require("kin" not in p["flags"],"Auf dieser Etappe hast du schon gerufen.")
     require(tribe in KIN and following(g,p,tribe)>=NEED,"Dieses Volk kennt dich noch nicht.")
     ids=distinct(g["cards"],callable_kin(pool,tribe),SHOW)
     require(ids,"Es ist niemand mehr da, der dich hören könnte.")

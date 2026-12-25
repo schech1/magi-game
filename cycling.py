@@ -42,7 +42,7 @@ def companions(g,p,colour,n,pool):
 
 def trade(g,p,name,gift,pool):
     require(p["loc"]=="A","Der Stoische Champion steht in der Arena.")
-    require("cycling" not in p["flags"],"Der Champion hat dir auf dieser Reise schon geholfen.")
+    require("cycling" not in p["flags"],"Der Champion hat dir auf dieser Etappe schon geholfen.")
     ids=packs(pool).get(name)
     require(ids,"Dieses Paket ist vergeben.")
     require(gift in minigames.offered(g,p),"Gib dem Champion eine deiner Karten.")

@@ -1,4 +1,4 @@
-const version = "funkenreise-v51";
+const version = "funkenreise-v54";
 self.addEventListener("install", (ev) =>
   ev.waitUntil(
     caches

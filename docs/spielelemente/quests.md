@@ -1,16 +1,36 @@
 # Quests und Gerüchte
 
+**Begriffe:** Eine **Reise** ist der ganze Spielabend. Sie besteht aus **Runden**. Jede Runde beginnt mit einer **Etappe**, der Questphase am Handy.
+
+| Typ | Was dich erwartet |
+|---|---|
+| Erkundung | den Ort kennenlernen, überall einmal |
+| Streifzug | klein und günstig |
+| Expedition | groß, erst mit Hinweisen offen |
+| Handel | kaufen und tauschen |
+| Kampf | Kreaturen und Gegner |
+| Prüfung | Geschick, Wissen oder Glück |
+| Ritual | etwas opfern, verwandeln oder beschwören |
+| Suche | ein besonderes Fundstück |
+
+| Zeichen | Wie oft |
+|---|---|
+| ∞ | beliebig oft |
+| Sonne | einmal pro Etappe |
+| 1 | einmal pro Spieler auf der ganzen Reise |
+| Krone | legendär, nur einmal am ganzen Tisch |
+
 | Quest | Ort | Funken | Karten | Häufigkeit |
 |---|---|---|---|---|
-| Erkunde … | Farbregionen, Caves of Koilos, Tocasia's Dig Site | 1 | alle 3, dazu 1 Treasure, in den Farbregionen auch 3 Standardländer | einmal pro Spieler |
-| günstige Quest | jede Farbregion | 1 | 2 von 4 | wiederholbar |
+| Erkunde … | jeder Ort | 1 | alle 3, dazu 1 Treasure, in den Farbregionen auch 3 Standardländer | einmal pro Spieler |
+| Streifzug | jede Farbregion | 1 | 2 von 4 | wiederholbar |
 | Expedition | jede Farbregion | 2 | 3 von 6 | wiederholbar, 2 Hinweise zum Freischalten |
 | Feilschen im Basar | Bazaar of Baghdad | 2 | 3 von 6, dazu 1 Treasure | wiederholbar |
 | Tief in den Höhlen von Koilos | Caves of Koilos | 1 | 2 von 4 Artefakten | wiederholbar |
 | Die Kämpfer von Estark | Arena von Estark | 1 | 2 von 4 Kreaturen aller Farben | wiederholbar |
 | Relikte der Thran | Tocasia's Dig Site | 2 | 3 von 6 Artefakten, mindestens ein Rare dabei | wiederholbar, 2 Hinweise zum Freischalten |
 
-**Erkunden** gibt es im ganzen Spiel nur einmal pro Ort und Spieler, ohne Auswahl. In den Caves of Koilos findest du schwarze und rote Karten, an Tocasia's Dig Site Artefakte. An der Dig Site bekommst du zusätzlich eine Archaeological Dig, in den Caves of Koilos eine Henge of Ramos. Von beiden besonderen Karten gibt es acht Stück.
+**Erkunden** gibt es im ganzen Spiel nur einmal pro Ort und Spieler, ohne Auswahl. In den Caves of Koilos findest du schwarze und rote Karten, in Yavimaya grüne, im Visitarium blaue, in der Arena Kreaturen, an Tocasia's Dig Site Artefakte und im Basar und am Reflecting Pool von allem etwas. An der Dig Site bekommst du zusätzlich eine Archaeological Dig, in den Caves of Koilos eine Henge of Ramos. Von beiden besonderen Karten gibt es acht Stück.
 
 ## Quests für besondere Karten
 
@@ -41,15 +61,15 @@ Eine Quest erscheint nur, solange ihre Karten im Bestand und frei sind. Mehrere 
 
 **Die Klippen** zeigen in Llanowar und Shiv schon vorher, was dir für die Jagd noch fehlt.
 
-**Der Ruf der Sippe:** In Yavimaya rufst du einmal pro Reise für 1 Funken Elfen, Goblins, Zombies, Soldaten oder Bestien. Dafür brauchst du schon eine Kreatur des Volkes. Du siehst vier und behältst zwei. Wer als Erstes acht Kreaturen eines Volkes hat, bekommt dort ohne Funken den Schatz: Priest of Titania, Goblin Marshal, Bad Moon, Crusade oder Ravenous Baloth.
+**Der Ruf der Sippe:** In Yavimaya rufst du einmal pro Etappe für 1 Funken Elfen, Goblins, Zombies, Soldaten oder Bestien. Dafür brauchst du schon eine Kreatur des Volkes. Du siehst vier und behältst zwei. Wer als Erstes acht Kreaturen eines Volkes hat, bekommt dort ohne Funken den Schatz: Priest of Titania, Goblin Marshal, Bad Moon, Crusade oder Ravenous Baloth.
 
 **Der Altar von Urborg:** Du opferst eine Kreatur, aber keine Artefaktkreatur, und 1 Funken und wählst zwei von vier schwarzen Karten, die Kreaturen aus dem Friedhof holen. Das geht beliebig oft. Wer stattdessen drei Kreaturen desselben Volkes auf einmal gibt, bekommt für 1 Funken Patriarch's Bidding. Das geht nur einmal am Tisch.
 
-**Der Stoische Champion** steht in der Arena von Estark. Einmal pro Reise gibst du ihm 1 Funken und eine deiner Karten und wählst ein Paket aus vier Karten: 2 Stoic Champion, 2 Lightning Rift, 2 Warped Researcher, 2 Invigorating Boon oder 1 Astral Slide. Den Rest füllen Karten mit Cycling, zuerst in der Farbe des Pakets und in deiner stärksten anderen Farbe. Die Hauptkarten gibt es nur bei ihm.
+**Der Stoische Champion** steht in der Arena von Estark. Einmal pro Etappe gibst du ihm 1 Funken und eine deiner Karten und wählst ein Paket aus vier Karten: 2 Stoic Champion, 2 Lightning Rift, 2 Warped Researcher, 2 Invigorating Boon oder 1 Astral Slide. Den Rest füllen Karten mit Cycling, zuerst in der Farbe des Pakets und in deiner stärksten anderen Farbe. Die Hauptkarten gibt es nur bei ihm.
 
 Weitere besondere Karten geben [Ali, der Messingherold, die Wetterlicht](npc.md) und [Torsten in Benalia](minispiele.md).
 
-**Rarität:** „Erkunde …“ und die günstigen Quests geben Commons und dazu eine Uncommon. Expeditionen, der Basar, Koilos und Tocasia's Dig Site geben Uncommons und dazu eine Common. Als Uncommon zählt auch alles Seltenere. Im Editor lässt sich die Stufe je Quest einstellen.
+**Rarität:** „Erkunde …“ und die Streifzüge geben Commons und dazu eine Uncommon. Expeditionen, der Basar, Koilos und Tocasia's Dig Site geben Uncommons und dazu eine Common. Als Uncommon zählt auch alles Seltenere. Im Editor lässt sich die Stufe je Quest einstellen.
 
 **Ohne Funken** werden alle Orte grau, an denen du nichts mehr tun kannst, und ebenso die Quests, die du nicht bezahlen kannst. Farbig bleiben Orte mit Aktionen ohne Funken, etwa Basar, Sphinx, Ausgrabung, Kessel, Runen, Schießübung oder der Schrein.
 

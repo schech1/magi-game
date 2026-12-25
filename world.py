@@ -20,6 +20,7 @@ TAGS = dict(W=[0,1,3,6,0], U=[0,2,5,6,5], B=[0,1,2,3,1], R=[0,1,2,6,0], G=[0,4,6
 REL = {"W":"Licht","U":"Nebel","B":"Asche","R":"Funken","G":"Dornen"}
 
 BASIC_CHANCE = 40
+BASIC_STOCK = 50     # printed basic lands per colour, the game master can change it
 
 # Quest names per biome: exploring, a cheap errand and a richer expedition.
 ERRANDS = {
@@ -67,8 +68,9 @@ def default_quests():
         add(key="erkunde"+c, loc=c, title="Erkunde "+PLACES[c], kind="cards", cost=1, show=3, take=3, limit="player", coins=1, rarity="common")
         add(key="streif"+c, loc=c, title=cheap, kind="cards", cost=1, show=4, take=2, rarity="common", basics=BASIC_CHANCE)
         add(key="expedition"+c, loc=c, title=rich, kind="rich", cost=2, show=6, take=3, price_hints=2, rarity="uncommon", basics=BASIC_CHANCE)
-    # Outside the five regions only the two ruins can be explored. Every other place has something of its own.
-    for c, kind, area in (("X", "cards", "BR"), ("D", "artifacts", "")):
+    # Every place can be explored once, but basic lands only grow in the five regions.
+    for c, kind, area in (("X", "cards", "BR"), ("D", "artifacts", ""), ("H", "any", ""), ("P", "any", ""), ("A", "fighters", ""),
+                          ("V", "cards", "U"), ("S", "cards", "G")):
         add(key="erkunde"+c, loc=c, title="Erkunde "+PLACES[c], kind=kind, cost=1, show=3, take=3, limit="player", coins=1,
             rarity="common", area=area, gift={"D":"Archaeological Dig","X":"Henge of Ramos"}.get(c,""))
     add(key="schein", loc="U", title="Der Bibliotheksschein", kind="sign", cost=1, show=4, take=1, limit="player")
@@ -161,6 +163,16 @@ def inventory(g):
         taken.update(x["id"] for x in group["items"])
     return {i:c for i,c in g["cards"].items() if i not in taken}
 
+def basics_left(g):
+    """Basic lands per colour nobody holds. Lands on offer and in the whirl of time count as gone."""
+    left={c:g.get("landpool",BASIC_STOCK)-sum(p["lands"].get(c,0) for p in g["players"].values()) for c in COLORS}
+    shown=[i for p in g["players"].values() if p.get("offer") for i in p["offer"]["ids"]]
+    shown+=[x["id"] for group in (g.get("carousel") or {}).get("groups",[]) for x in group["items"] if not x["by"]]
+    for i in shown:
+        if i.startswith("land-"):
+            left[i[5]]-=1
+    return {c:max(0,n) for c,n in left.items()}
+
 def ley(g, pool):
     result={}
     for c in COLORS:
@@ -232,7 +244,7 @@ def reward(g,p,quest,pool):
     show=max(1,quest.get("show",3))
     if kind=="lands":
         land=c if c in COLORS else random.choice(COLORS)
-        ids=[f"land-{land}-{n}" for n in range(show)]
+        ids=[f"land-{k}-{n}" for n,k in enumerate(land*min(show,basics_left(g)[land]))]
     elif kind=="wild":
         for land in [True,False]:
             options=[i for i,v in pool.items() if v["kind"]=="wild" and ("Land" in v["tags"])==land]

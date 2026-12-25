@@ -6,10 +6,10 @@ Eine spielbare Testfassung für einen Tisch mit bis zu acht Spielern. In der App
 
 ## In fünf Minuten ausprobieren
 
-1. Am Laptop „Neues Abenteuer“ wählen und einen Namen vergeben. Unter Regeln, Quests & Orte und Kartenpool das Abenteuer vorbereiten.
+1. Am Laptop „Neue Reise“ wählen und einen Namen vergeben. Unter Regeln, Quests & Orte und Kartenpool die Reise vorbereiten.
 2. Alle Spieler, auch die Spielleitung, scannen den QR-Code mit dem Handy und setzen sich ans Feuer. Dann „Aufbruch!“.
-3. „Erkunde Llanowar“ annehmen und mit „Belohnung annehmen“ bestätigen. Das Kartensymbol oben öffnet das Inventar. Tippt auf einen Ort zum Reisen. Blättert mit den Pfeilen oder wischt über den Dialog.
-4. Die Leitung startet über das Menü oben rechts den Endspurt oder beendet die Reise, gibt die Karten aus, lost das Turnier aus und ermittelt den Sieger.
+3. „Erkunde Llanowar“ annehmen und mit „Belohnung annehmen“ bestätigen. Das Kartensymbol oben öffnet das Inventar. Tippt auf einen Ort, um dorthin zu gehen. Blättert mit den Pfeilen oder wischt über den Dialog.
+4. Die Leitung startet über das Menü oben rechts den Endspurt oder beendet die Etappe, gibt die Karten aus, lost das Turnier aus und ermittelt den Sieger.
 
 Die Spielleitung hängt am Browserprofil. Raumcode aufbewahren und Website-Daten behalten. Ein neuer Tab im gleichen Profil teilt denselben Platz. Ein anderes Gerät oder ein eigenes Browserprofil hat einen eigenen Platz.
 

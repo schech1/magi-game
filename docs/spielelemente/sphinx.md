@@ -1,6 +1,6 @@
 # Enigmasphinx
 
-Im Visitarium stellt die Enigmasphinx pro Reise drei kostenlose Fragen. Eine offene Frage bleibt, auch wenn du weggehst.
+Im Visitarium stellt die Enigmasphinx pro Etappe drei kostenlose Fragen. Eine offene Frage bleibt, auch wenn du weggehst.
 
 | Richtig | Lohn |
 |---|---|
@@ -9,7 +9,7 @@ Im Visitarium stellt die Enigmasphinx pro Reise drei kostenlose Fragen. Eine off
 | 2 | 1 Treasure und 1 Hinweis |
 | 3 | 1 von 3 Karten (mindestens Uncommon) und die Meisterfrage |
 
-Die Meisterfrage kostet einen Funken, einen Versuch gibt es pro Reise. Die ersten zwei Spieler, die sie schaffen, erhalten je eine Sphinx's Revelation, alle weiteren eine seltene Karte.
+Die Meisterfrage kostet einen Funken, einen Versuch gibt es pro Etappe. Die ersten zwei Spieler, die sie schaffen, erhalten je eine Sphinx's Revelation, alle weiteren eine seltene Karte.
 
 Die meisten Fragen handeln von euch: Zauber einer Farbe, Kreaturen, Artefakte, größte Bibliothek, wer zuerst an einem Ort war, wer Guffs Hilfe brauchte oder wer der Rätselmeister ist. Nach dem ersten Duell in der [Arena](arena.md) fragt sie nach dem letzten Sieger und dem größten Duellanten. Ab Runde 2 kommen Turnierpartien und ausgegebene Foils dazu. Etwa ein Viertel sind Fragen zu Karten aus eurem Pool. Bei Gleichstand zählt jede richtige Antwort. Sobald es das Länder-Karussell gibt, fragt sie auch nach bereisten Ländern.
 

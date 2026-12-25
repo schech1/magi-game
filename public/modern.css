@@ -41,6 +41,29 @@ table,
   letter-spacing: 0;
   text-shadow: none;
 }
+.typeline {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: fit-content;
+  min-height: 0;
+  margin: 2px 0 6px;
+  padding: 3px 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--dim);
+  font: 14px/1.4 var(--read);
+  letter-spacing: 0.04em;
+  text-shadow: none;
+}
+.typeline svg {
+  width: auto;
+  height: 13px;
+}
+#location.solo .typeline {
+  margin-inline: auto;
+}
 .talk small,
 .purpose,
 .card small,
@@ -1461,3 +1484,36 @@ button.sleeve:is(:hover, :focus-visible) {
 .pick.on b {
   text-decoration: line-through;
 }
+
+/* The Reflecting Pool calls for lands somebody is waiting for. */
+.stones.calling {
+  background: radial-gradient(closest-side, #f4fbff 0 10%, #8fd8ffcc 34%, #3f9fe066 62%, #0000);
+  animation: calling 1.8s ease-in-out infinite alternate;
+}
+.stones.calling::after { border-color: #dff3ff; }
+@keyframes calling {
+  from { opacity: 0.25; scale: 0.7; }
+  to { opacity: 0.95; scale: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .stones.calling { animation: none; opacity: 0.7; }
+}
+.callin {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0;
+  padding: 8px 10px;
+  border: 1px solid var(--tone);
+}
+.callin > span { flex: 1 1 9em; }
+.hud .saved { opacity: 0.75; }
+.callin svg { flex: none; width: 22px; }
+.callin button {
+  min-height: 44px;
+  padding: 4px 14px;
+  border: 1px solid var(--tone);
+  background: color-mix(in srgb, var(--tone) 16%, transparent);
+}
+.callin button svg { vertical-align: middle; }

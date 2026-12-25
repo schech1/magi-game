@@ -13,7 +13,7 @@ In der Lobby unter „Quests & Orte“ bearbeitet, ergänzt und löscht die Spie
 ## Felder
 
 - **Rarität:** alle Karten, Commons mit einer Uncommon oder Uncommons (auch Rares) mit einer Common.
-- **Häufigkeit:** wiederholbar, einmal pro Reise, einmal pro Spieler oder einmal am Tisch (legendär).
+- **Häufigkeit:** wiederholbar, einmal pro Etappe, einmal pro Spieler oder einmal am Tisch (legendär).
 - **Zugangsbedingung:** N Karten einer Farbe, Artefakte, Länder oder Karten einer Rolle, alle fünf Farben, als Erster am Ort oder eine bestimmte Karte. Bedingung und Freischaltpreis lassen sich kombinieren.
 - **Extras:** zusätzliche Treasure oder Hinweise, eine gesuchte Rolle, eine feste legendäre Karte.
 

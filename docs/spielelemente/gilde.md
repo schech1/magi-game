@@ -1,6 +1,6 @@
 # Abenteurergilde
 
-Commodore Guff sitzt mit Monokel und Buch im Bazaar of Baghdad. Er hilft einmal pro Reise, wenn du keine Funken mehr hast und weniger als Deckminimum + 4 Karten besitzt, also unter 34, 44 oder 64. Standardländer zählen mit. Er füllt genau bis zu dieser Zahl auf.
+Commodore Guff sitzt mit Monokel und Buch im Bazaar of Baghdad. Er hilft einmal pro Etappe, wenn du keine Funken mehr hast und weniger als Deckminimum + 4 Karten besitzt, also unter 34, 44 oder 64. Standardländer zählen mit. Er füllt genau bis zu dieser Zahl auf.
 
 Der Preis, in dieser Reihenfolge: alle Treasure und Hinweise, sonst ein zufälliges Artefakt, sonst nichts. Besondere Karten nimmt er nie. Der Dialog zeigt ihn vorher an.
 

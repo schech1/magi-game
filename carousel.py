@@ -7,7 +7,7 @@ Second whirl: those who still have the fewest lands get a weaker land, the other
 import random
 import time
 import game
-from world import COLORS, inventory, in_tier, require
+from world import COLORS, basics_left, inventory, in_tier, require
 
 LOOK=6      # seconds to look at the cards before the first pair chooses
 LEAD=4      # seconds until the next pair may choose
@@ -36,8 +36,17 @@ def weak_lands(g,n):
         ids=free()
     return ids[:n]
 
-def basics(n,start=0):
-    return ["land-"+c+"-"+str(start+k) for k,c in enumerate((random.sample(COLORS,5)*(n//5+1))[:n])]
+def basics(g,n):
+    """Colours take turns. Once the basic lands run out, ordinary cards fill the whirl."""
+    left=basics_left(g)
+    ids=[]
+    while len(ids)<n and any(left.values()):
+        for c in random.sample(COLORS,5):
+            if left[c] and len(ids)<n:
+                left[c]-=1
+                ids.append("land-"+c+"-"+str(len(ids)))
+    free=[i for i,v in inventory(g).items() if v["kind"]=="normal"]
+    return ids+random.sample(free,min(n-len(ids),len(free)))
 
 def circle(g,kind,ids,items):
     """One round of choosing. `at` says when each pair may start."""
@@ -51,7 +60,7 @@ def begin(g):
     ids=[i for i,p in g["players"].items() if not p["out"]]
     n=len(ids)+1
     weak=weak_lands(g,n//2)
-    g.update(stage="Karussell",carousel=dict(step=1,groups=[circle(g,"mixed",ids,weak+basics(n-len(weak)))]))
+    g.update(stage="Karussell",carousel=dict(step=1,groups=[circle(g,"mixed",ids,weak+basics(g,n-len(weak)))]))
     game.log(g,"Teferi wirkt einen Zeitstrudel.")
 
 def second(g):
@@ -63,7 +72,7 @@ def second(g):
         return finish(g)
     g["carousel"]=dict(step=2,groups=[])
     weak=weak_lands(g,len(behind)+1)
-    groups=[circle(g,"lands",behind,weak+basics(max(0,len(behind)-len(weak))))]
+    groups=[circle(g,"lands",behind,weak+basics(g,max(0,len(behind)-len(weak))))]
     free=[i for i,v in inventory(g).items() if v["kind"]=="normal" and "Land" not in v["tags"]]
     better=[i for i in free if in_tier(g["cards"][i],"uncommon")]
     if len(better)<=len(ahead):
@@ -74,6 +83,7 @@ def second(g):
 
 def finish(g):
     g.update(stage="Deckbau",carousel=None)
+    game.camp(g)
     game.log(g,"Zeit für die Kartenausgabe.")
 
 def waiting(group):

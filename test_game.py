@@ -13,6 +13,12 @@ import lamp
 import rites
 import server
 
+def random_cards(g,p,n):
+    """Hands over a few ordinary coloured cards."""
+    ids=[i for i,c in game.inventory(g).items() if c["kind"]=="normal" and c["color"] and c["color"][0] in "WUBRG" and not game.special_card(c) and "Land" not in c["tags"]][:n]
+    p["cards"]+=ids
+    return ids
+
 class Campaign(unittest.TestCase):
     def setUp(self):
         game.TRAVEL=game.WARP=0
@@ -261,8 +267,49 @@ class Campaign(unittest.TestCase):
         self.assertTrue(view(g,self.ids[1],False)["players"][self.ids[0]]["rested"])
         g["stage"]="Swiss"; g["round"]=2
         start(g)
-        self.assertEqual(self.p["ap"],other["ap"]+1)
+        self.assertEqual(self.p["ap"],other["ap"])      # the reward is the extra card, sparks are saved on their own
         self.assertFalse(self.p["rested"])
+
+    def test_world_stays_open_while_decks_are_built(self):
+        g,p,other=self.g,self.p,self.g["players"][self.ids[1]]
+        g["round"]=1; g["total"]=3
+        p.update(ap=5,flags=["arena"]); other["ap"]=1
+        g["stage"]="Deckbau"
+        game.camp(g)
+        self.assertEqual([(t["ap"],t["saved"]) for t in (p,other)],[(0,2),(0,1)])
+        p["loc"]="R"
+        self.do("move",dest="A",warp=True)          # planeswalking is free now
+        p["arrive"]=0; other["loc"]="A"
+        mine=random_cards(g,p,3)
+        theirs=random_cards(g,other,3)
+        self.assertFalse(any(q["cost"] for q in view(g,self.ids[0],False)["quests"]))
+        with self.assertRaises(ValueError):
+            self.do("take",key="erkundeA")
+        wish=lambda ids: g["cards"][ids[0]]["color"][0]
+        self.do("arena",player=self.ids[1],wish=wish(theirs))
+        self.do("reply",1,id=g["dares"][0]["id"],wish=wish(mine))
+        m=g["games"][-1]
+        self.do("result",id=m["id"],winner=self.ids[0])
+        self.do("result",1,id=m["id"],winner=self.ids[0])
+        self.assertEqual(m["winner"],self.ids[0])
+        self.do("pick",id=p["offer"]["id"],ids=p["offer"]["ids"])
+        p["loc"]="X"
+        gear=next(i for i,c in game.inventory(g).items() if c["kind"]=="normal" and "Artefakt" in c["tags"] and not game.special_card(c) and "Land" not in c["tags"])
+        p["cards"].append(gear); p["coins"]=0
+        self.do("scrap",resource="coins",ids=[gear])
+        self.assertEqual(p["coins"],1)
+        with self.assertRaises(ValueError):
+            self.do("scrap",resource="ap",ids=p["cards"][:2])
+        self.do("ready")
+        self.do("move",dest="H",warp=True)
+        self.assertTrue(p["ready"])                 # the deck stays finished
+        self.do("next",stage="Deckbau")
+        self.assertEqual((g["stage"],g["trades"],p["offer"]),("Swiss",[],None))
+        with self.assertRaises(ValueError):
+            self.do("move",dest="A",warp=True)
+        g["round"]=2
+        start(g)
+        self.assertEqual((p["ap"]-other["ap"],p["saved"]),(1,0))
 
     def test_travel_takes_time(self):
         game.TRAVEL=3
@@ -289,7 +336,7 @@ class Campaign(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.do("bazaar",1,card=card)
         keys=[q["key"] for q in quests(g,self.p,inventory(g))]
-        self.assertEqual(keys,["feilschen"])
+        self.assertEqual(keys,["erkundeH","feilschen"])
         g["stage"]="Swiss"; g["round"]=2
         start(g)
         self.assertEqual(len(g["bazaar"]),8)
@@ -1791,19 +1838,20 @@ class Specials(unittest.TestCase):
 
     def test_explore_everywhere(self):
         self.p["ap"]=20
-        for loc in "HSVAP":
-            self.assertFalse(any(q["key"]=="erkunde"+loc for q in self.g["quests"]))
-        for loc in "XD":
+        self.assertEqual({q["loc"] for q in self.g["quests"] if q["key"].startswith("erkunde")},set(self.g["places"]))
+        for loc in "XDHSVAP":
             self.p["loc"]=loc
             before=(len(self.p["cards"]),sum(self.p["lands"].values()),self.p["coins"])
             act(self.g,self.id,False,dict(action="take",key="erkunde"+loc))
             o=self.p["offer"]
             self.assertEqual(len(o["ids"]),3)
-            colours={"X":"BR"}.get(loc)
+            colours={"X":"BR","S":"G","V":"U"}.get(loc)
             for i in o["ids"]:
                 c=self.g["cards"][i]
                 if colours:
                     self.assertTrue(set(c["color"])<=set(colours) and c["color"])
+                if loc=="A":
+                    self.assertIn("Creature",c["type"])
                 if loc=="D":
                     self.assertTrue("Artefakt" in c["tags"] or "Artifact" in c["type"])
             act(self.g,self.id,False,dict(action="pick",id=o["id"],ids=o["ids"]))
@@ -1973,6 +2021,62 @@ class Relics(unittest.TestCase):
         self.assertEqual(set(view(g,self.ids[0],False)["alive"]),set("HPX"))
         a["cards"]=[]
         self.assertEqual(set(view(g,self.ids[0],False)["alive"]),set("HP"))
+
+    def test_rumours_tell_type_and_limit(self):
+        g,p=self.g,self.ps[0]
+        rare=dict(next(q for q in g["quests"] if q["key"]=="expeditionG"),key="einmalig",limit="global")
+        g["quests"].append(rare)
+        p.update(loc="G",rumors=["expeditionG","einmalig"])
+        told={r["key"]:(r["cost"],r["limit"]) for r in view(g,self.ids[0],False)["rumors"]}
+        self.assertEqual(told,{"expeditionG":(2,"repeat"),"einmalig":(2,"global")})
+
+    def test_basic_lands_run_out(self):
+        g,p,other=self.g,self.ps[0],self.ps[1]
+        g["landpool"]=10
+        left=lambda: basics_left(g)
+        self.assertEqual(left(),dict.fromkeys("WUBRG",10))
+        other["lands"].update(G=9,U=8,B=9,W=9,R=9)
+        p.update(ap=9,offer=None)
+        self.do("take",key="erkundeG")              # one forest, the pool owes the other two
+        self.assertEqual((p["lands"]["G"],sum(p["lands"].values())),(1,1))
+        self.assertEqual(p["offer"]["scarce"],dict(loc="G",n=2))
+        self.assertEqual(view(g,self.ids[0],False)["owed"],{"G":2})
+        self.assertEqual(view(g,self.ids[1],False)["calls"],["G"])
+        self.assertIn("Wäldern",other["news"]["text"])
+        self.do("pick",id=p["offer"]["id"],ids=p["offer"]["ids"])
+        other.update(loc="P",hints=0,offer=None)
+        with self.assertRaises(ValueError):
+            self.do("release",1,color="U")          # nobody waits for islands
+        self.do("release",1,color="G")
+        self.assertEqual((p["lands"]["G"],other["lands"]["G"],other["hints"]),(2,8,1))
+        other["lands"]["G"]-=1                      # a forest becomes free in some other way
+        self.assertTrue(tick(g))
+        self.assertEqual((p["lands"]["G"],g["owed"]),(3,[]))
+        p["lands"]=dict.fromkeys("WUBRG",0)
+        other["lands"]=dict.fromkeys("WUBRG",10)
+        coins=p["coins"]
+        with unittest.mock.patch("game.random.randrange",return_value=0):
+            self.do("take",key="streifG")               # no forest left: none to choose either
+        self.assertEqual((sum(p["lands"].values()),p["coins"]),(0,coins))
+        self.assertFalse(any(i.startswith("land-") for i in p["offer"]["ids"]))
+        self.do("pick",id=p["offer"]["id"],ids=[])
+        g["owed"]=[]
+        p["offer"]=dict(ids=["land-G-0"])           # a land on offer is spoken for
+        other["lands"]["G"]=8
+        self.assertEqual(left()["G"],1)
+        p.update(offer=None,loc="P",lands=dict(W=3,U=0,B=0,R=0,G=0))
+        with self.assertRaises(ValueError):
+            self.do("shrine",lands=dict(W=0,U=0,B=0,R=0,G=3))
+        self.do("shrine",lands=dict(W=1,U=0,B=0,R=0,G=2))
+        self.assertEqual(left()["G"],0)
+
+    def test_whirl_respects_the_land_supply(self):
+        g=self.g
+        g["landpool"]=1
+        ids=game.carousel.basics(g,8)
+        lands=[i for i in ids if i.startswith("land-")]
+        self.assertEqual((len(set(ids)),len(lands)),(8,5))
+        self.assertTrue(all(i in g["cards"] for i in ids if i not in lands))
 
     def test_older_room(self):
         g=self.g

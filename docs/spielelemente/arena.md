@@ -1,6 +1,6 @@
 # Arena
 
-In der Arena von Estark kannst du jemanden am selben Ort zum Duell fordern: pro Reise einmal gewöhnlich und einmal legendär. Das kostet keine Funken und bringt keine Turnierpunkte. Dein Gegenüber darf ablehnen.
+In der Arena von Estark kannst du jemanden am selben Ort zum Duell fordern: pro Etappe einmal gewöhnlich und einmal legendär. Das kostet keine Funken und bringt keine Turnierpunkte. Dein Gegenüber darf ablehnen.
 
 ## Gewöhnliches Duell
 
@@ -18,7 +18,9 @@ Gespielt wird am Tisch mit echten Karten: Jeder nimmt einen Satz aus Rock Lobste
 - Echse schlägt Tiger.
 - Tiger schlägt Hummer.
 
-Wer zuerst zwei Runden gewinnt, siegt. Eine Seite trägt das Ergebnis ein, die andere bestätigt. Seid ihr euch nicht einig, entscheidet die Spielleitung. Bestätigt bis zum Ende der Reise niemand, zählt die gemeldete Seite. Ein strittiges oder nie gemeldetes Duell verfällt.
+Wer zuerst zwei Runden gewinnt, siegt. Eine Seite trägt das Ergebnis ein, die andere bestätigt. Seid ihr euch nicht einig, entscheidet die Spielleitung. Bestätigt bis zum Ende der Etappe oder des Deckbaus niemand, zählt die gemeldete Seite. Ein strittiges oder nie gemeldetes Duell verfällt.
+
+Die Arena bleibt im Deckbau offen. Wer früh fertig ist, kann dort noch einmal kämpfen: je ein gewöhnliches und ein legendäres Duell, auch wenn du auf der Etappe schon gekämpft hast.
 
 ## Die Sphinx
 
@@ -26,7 +28,7 @@ Die [Sphinx](sphinx.md) fragt, wer die Arena zuletzt als Sieger verließ und wer
 
 ## Außerdem in der Arena
 
-Für 1 Funken findest du Kämpfer: Du siehst vier Kreaturen beliebiger Farben und behältst zwei. Der Stoische Champion hilft dir einmal pro Reise zu einem [Cycling-Deck](quests.md).
+Für 1 Funken findest du Kämpfer: Du siehst vier Kreaturen beliebiger Farben und behältst zwei. Der Stoische Champion hilft dir einmal pro Etappe zu einem [Cycling-Deck](quests.md).
 
 ## Am Spieltisch
 

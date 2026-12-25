@@ -78,7 +78,7 @@ def dig(g,me,p,tile):
     require(p["loc"]=="D","Gegraben wird nur an Tocasias Ausgrabungsstätte.")
     require(type(tile)==int and 0<=tile<FIELD,"Unbekanntes Feld.")
     require(not site["field"][tile],"Hier hat schon jemand gegraben.")
-    require(p["digs"]<DIGS,"Deine Arme sind müde. Auf der nächsten Reise geht es weiter.")
+    require(p["digs"]<DIGS,"Deine Arme sind müde. Auf der nächsten Etappe geht es weiter.")
     bag=site["bag"]
     find=bag.pop() if bag else "empty"
     if find=="diamond" and me in g["dug"].values():
@@ -140,7 +140,7 @@ def alive(g,me,p):
         found.add("U")
     if minigames.brewable(g,p,inventory(g)):
         found.add("B")
-    if any("Artefakt" in g["cards"][i]["tags"] for i in loose) or (len(loose)>1 and "scrap" not in p["flags"]):
+    if any("Artefakt" in g["cards"][i]["tags"] for i in loose) or (len(loose)>1 and "scrap" not in p["flags"] and g["stage"]=="Reise"):
         found.add("X")
     if lamp.suspect(g,p):
         found.add(lamp.suspect(g,p))
