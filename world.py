@@ -72,11 +72,11 @@ def default_quests():
     for c, kind, area in (("X", "cards", "BR"), ("D", "artifacts", ""), ("H", "any", ""), ("P", "any", ""), ("A", "fighters", ""),
                           ("V", "cards", "U"), ("S", "cards", "G")):
         add(key="erkunde"+c, loc=c, title="Erkunde "+PLACES[c], kind=kind, cost=1, show=3, take=3, limit="player", coins=1,
-            rarity="common", area=area, gift={"D":"Archaeological Dig","X":"Henge of Ramos"}.get(c,""))
+            rarity="common", area=area, gift={"X":"Archaeological Dig","S":"Henge of Ramos"}.get(c,""))
     add(key="schein", loc="U", title="Der Bibliotheksschein", kind="sign", cost=1, show=4, take=1, limit="player")
     add(key="feilschen", loc="H", title="Feilschen im Basar", kind="any", cost=2, show=6, take=3, coins=1, rarity="uncommon")
     add(key="kampf", loc="A", title="Die Kämpfer von Estark", kind="fighters", cost=1, show=4, take=2, rarity="common")
-    add(key="koilos", loc="X", title="Tief in den Höhlen von Koilos", kind="artifacts", cost=1, show=4, take=2, rarity="uncommon")
+    add(key="koilos", loc="X", title="Tief in den Höhlen von Koilos", kind="artifacts", cost=1, show=4, take=2, rarity="common")
     add(key="relikte", loc="D", title="Relikte der Thran", kind="artifacts", cost=2, show=6, take=3, price_hints=2, rarity="uncommon", rare=1)
     # Quests for fixed quest cards. They only appear when the cards are in the binder.
     def bundle(names, **q):
@@ -92,13 +92,17 @@ def default_quests():
            limit="global", cond="hunt", also="R")
     add(key="grenzo", loc="R", title="Grenzos Verlies", kind="ruin", cost=1, show=2, take=1, limit="player")
     for loc, title in (("W", "Der hohe Norden"), ("U", "Der ferne Osten"), ("X", "Der tiefe Süden"), ("G", "Der wilde Westen")):
-        bundle(["Star Compass"], key="kompass"+loc, loc=loc, title=title, cost=0, limit="global", cond="compass", price_hints=2)
+        bundle(["Star Compass"], key="kompass"+loc, loc=loc, title=title, cost=0, limit="global", cond="compass", price_hints=1)
     bundle(["Sol Grail"], key="sonnenkelch", loc="V", title="Der Sonnenkelch", cost=1, limit="global", phase=2)   # game.new() hides it anywhere
     add(key="steinkreis", loc="S", title="Der Steinkreis", kind="choice", cards=RAMOS, cost=1, show=len(RAMOS), take=1, limit="player",
         cond="card", card="Henge of Ramos")
     add(key="spiegelland", loc="P", title="Das Land unter dem Spiegel", kind="choice", cards=CYCLING_LANDS, cost=1, show=len(CYCLING_LANDS),
         take=1, limit="player")
     return out
+
+# Exploring a place shows the way to the next one. The Bazaar and the pool are found by everybody, see game.explore.
+# Shiv will lead to Grenzo's racetrack once its picture exists, until then to the pool.
+OPENS = {"W":"V", "U":"A", "B":"X", "R":"P", "G":"S", "X":"D"}
 
 def require(ok, msg):
     if not ok:

@@ -100,6 +100,8 @@ function weave() {
 }
 // Three things lift the fog: places you know, the land between them, and roads you have walked.
 // A road you never walked stays under a bank of its own, even where the land around it is clear.
+// Ways just discovered stay hidden until their picture has been looked at.
+const clear = () => entries(g.places).map(([k]) => k).filter((k) => named(k) && (g.known.includes(k) || !(g.p && spotted().some((s) => s.loc === k))));
 const FINE = 4,
   FN = Math.ceil(LIFE / FINE);
 const ease = (a, b, x) => ((x = clamp((x - a) / (b - a))), x * x * (3 - 2 * x));
@@ -141,7 +143,7 @@ function chart() {
 }
 function aimFog(plan, step, way, from) {
   const goal = new Float32Array(FN * FN),
-    known = new Set(g.known.filter((k) => plan.far[k] && !(step < 1 && k === g.p.loc && !fogFree.includes(k)))),
+    known = new Set(clear().filter((k) => plan.far[k] && !(step < 1 && k === g.p.loc && !fogFree.includes(k)))),
     walked = new Set(g.trails || []);
   for (let n = 0; n < goal.length; n++) {
     let a = plan.near[n].every((k) => known.has(k)) ? 0 : 1;
@@ -187,11 +189,11 @@ function mist(c, t) {
   }
   // While you walk, the fog gives way step by step in front of you.
   const rest = g.p ? road(g.me) : 0;
-  if (!rest) fogFree = g.known;
+  if (!rest) fogFree = clear();
   const me = g.players[g.me],
     step = rest ? clamp(1 - rest / trip(g.me)) : 1,
     way = rest && !me.warp ? [me.src, g.p.loc].sort().join("") : "";
-  const key = [room, g.known, g.trails, rest ? Math.round(step * 60) : ""].join("|");
+  const key = [room, clear(), g.trails, rest ? Math.round(step * 60) : ""].join("|");
   if (key !== fogKey) {
     fogKey = key;
     fogGoal = aimFog(fogPlan, step, way, me?.src);

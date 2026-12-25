@@ -110,7 +110,10 @@ const panel = (title, body) =>
 const fold = (title, body) =>
   `<details><summary>${e(title)}</summary>${body}</details>`;
 const who = (i) => e(g.players[i]?.name || "Freilos");
-const loc = (k) => e(g.places[k]);
+// Places nobody has shown you yet have no name: only a question mark in the fog.
+const named = (k, v = g) => !v.found || !["Reise", "Deckbau"].includes(v.stage) || v.found.includes(k) || v.known.includes(k);
+const placeName = (k, v = g) => (named(k, v) ? v.places[k] : "?");
+const loc = (k) => e(placeName(k));
 const size = () => (g.round === 1 ? 30 : g.round === 2 ? 40 : 60);
 const link = () => location.origin + "/?raum=" + room;
 function enter(code) {
@@ -314,7 +317,7 @@ function react(old, v, action) {
   for (const [id, t] of entries(v.players)) {
     const was = old.players[id];
     if (id !== v.me && was && was.loc !== t.loc && t.loc === now.loc && !t.out)
-      toast(t.name + " ist in " + v.places[t.loc] + " eingetroffen.");
+      toast(t.name + " ist in " + placeName(t.loc, v) + " eingetroffen.");
   }
 }
 // Look up card images by name, 75 names per request as Scryfall allows.

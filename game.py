@@ -9,7 +9,7 @@ FINDS=3    # at most this many finds on the road per journey
 WARE=1     # what any card costs on the merchant's cart, in Treasure
 DOUBLE=10  # chance in percent that a find is worth two Treasure
 WARP=2     # seconds of a planeswalk to any place, costs one spark
-from world import (COLORS, RING, BIOMES, PLACES, PATHS, ROLES, TAGS, NPCS, QUEST_DEFAULTS, BASICS, BASIC_STOCK, basics_left, CONDITIONS, CLUE_CAP, require, code,
+from world import (COLORS, RING, BIOMES, PLACES, PATHS, ROLES, TAGS, NPCS, QUEST_DEFAULTS, BASICS, BASIC_STOCK, basics_left, OPENS, CONDITIONS, CLUE_CAP, require, code,
                    inventory, demo, reward, distinct, in_tier, ley, routes, default_quests, LAMP)
 from tournament import standings, match, draw, advance, result
 from cards import collection, pockets
@@ -73,6 +73,8 @@ def upgrade(g):
     for p in g["players"].values():
         p.setdefault("home",p["loc"])
         p.setdefault("saved",0)
+        p.setdefault("found",list(g["places"]))      # older rooms knew every way from the start
+        p.setdefault("spots",[])
         p.setdefault("unlocked",[])
         p.setdefault("rumors",[])
         p.setdefault("sphinx",dict(asked=0,right=0))
@@ -156,6 +158,24 @@ def feat(g,me,title,loc):
     """A deed everyone may know about. The Observer Mode moves the camera there."""
     g["feats"]=(g.get("feats",[])+[dict(id=code(6),player=me,title=title,loc=loc)])[-6:]
 
+DISCOVER=True       # tests of other things switch the slow start off
+
+def spot(p,loc):
+    """A planeswalker discovers a way. The browser shows a picture of the place."""
+    if loc not in p["found"]:
+        p["found"].append(loc)
+        p["spots"].append(dict(id=code(6),loc=loc,known=loc in p["known"]))
+
+def open_routes(g,p):
+    """Neighbours a planeswalker may walk to: only the ways already discovered."""
+    return [k for k in routes(g,p["loc"]) if k in p["found"]]
+
+BUILTIN={q["key"] for q in default_quests()}
+def explored(g,p,loc):
+    """A region shows everything it has to offer only after somebody has explored it."""
+    k="erkunde"+loc
+    return not DISCOVER or loc not in COLORS or k in p["done"] or all(q["key"]!=k for q in g["quests"])
+
 def discover(p,loc):
     """Places somebody has been to stay clear of mist for the whole campaign."""
     if loc not in p.setdefault("known",[]):
@@ -194,7 +214,7 @@ def join(g,d):
     look=d.get("look","hero")
     require(look in LOOKS,"Wähle eine Figur.")
     key=code(5)
-    g["players"][key]=dict(name=n,look=look,loc=d["loc"],home=d["loc"],known=[d["loc"]],trails=[],cards=[],sent=[],history=[],lands={k:0 for k in COLORS},
+    g["players"][key]=dict(name=n,look=look,loc=d["loc"],home=d["loc"],known=[d["loc"]],found=list(d["loc"]+RING[d["loc"]] if DISCOVER else g["places"]),spots=[],trails=[],cards=[],sent=[],history=[],lands={k:0 for k in COLORS},
                           coins=1,hints=2,ap=0,done=[],counts={},offer=None,ready=False,visited=[],flags=[],out=False,deck=[],
                           unlocked=[],rumors=[],sphinx=dict(asked=0,right=0),heard=[],deeds=[],digs=0,runes=None)
     return key
@@ -221,7 +241,7 @@ def lost(g,p,q):
 
 def reveal(g,p,loc):
     """At most one new rumour per visit: the first locked quest here that is almost affordable."""
-    if g["stage"]=="Deckbau":
+    if g["stage"]=="Deckbau" or not explored(g,p,loc):
         return ""
     for q in g["quests"]:
         k=q["key"]
@@ -552,6 +572,8 @@ def quests(g,p,pool):
         limit=q.get("limit","repeat")
         if (limit=="player" and k in p["done"]) or (limit=="phase" and k in p["flags"]) or (limit=="global" and k in g["taken"]):
             continue
+        if not explored(g,p,c) and k in BUILTIN and k not in ("erkunde"+c,"streif"+c):
+            continue
         if g["stage"]=="Deckbau" and q["cost"]:     # while decks are built, only what costs no sparks stays open
             continue
         if locked(q) and k not in p.get("unlocked",[]):
@@ -649,6 +671,16 @@ def explore(g,p,d,pool):
     if k not in p["deeds"]:
         p["deeds"].append(k)
     p["coins"]+=q.get("coins",0)
+    if DISCOVER:
+        if k.startswith("streif"):
+            spot(p,"H")
+        if k=="erkunde"+loc:
+            if loc in OPENS and OPENS[loc] in g["places"]:
+                spot(p,OPENS[loc])
+            if sum("erkunde"+c in p["done"] for c in COLORS)>1:
+                spot(p,"P")
+            clue(p,q.get("hints",0))
+            return reveal(g,p,loc)
     if clue(p,q.get("hints",0)):
         return reveal(g,p,loc)
 
@@ -712,6 +744,8 @@ def camp(g):
     for p in g["players"].values():
         p.update(saved=min(SAVE,p["ap"]) if g["round"]<g["total"] else 0,ap=0,ready=False)
         p["flags"]=[f for f in p["flags"] if f not in duel.FLAG.values()]      # time for another round in the sand
+        for k in "HP":      # trading and swapping lands must be possible for everybody
+            spot(p,k)
 
 def close_world(g):
     """Everything still open is settled before the next stage."""
@@ -900,6 +934,12 @@ def land(g,p,due):
             p["flags"].append("norin")
         p["spook"]=dict(id=code(6),hint=bool(first and clue(p)))
     news.append(reveal(g,p,loc))
+    fresh=[k for k in (RING[loc] if loc in COLORS else "") if k not in p["found"]]      # a region shows the way to its neighbours
+    if not fresh and not open_routes(g,p):      # nobody gets stuck where a portal has dropped them
+        fresh=[k for k in routes(g,loc) if k in COLORS][:1]
+    p["found"]+=fresh
+    if fresh:
+        news.append("Du siehst einen Weg nach "+" und ".join(g["places"][k] for k in fresh))
     if any(news):
         p["news"]=dict(id=code(6),text=" · ".join(n for n in news if n))
 
@@ -912,11 +952,12 @@ def special(g,me,p,d,pool):
         warp=bool(d.get("warp"))
         require(dest in g["places"] and dest!=loc,"Unbekanntes Ziel.")
         if warp:
+            require(g["stage"]=="Reise" or dest in p["found"]+p["known"],"Ins Ungewisse wandelst du erst wieder auf der nächsten Etappe.")
             cost=int(g["stage"]=="Reise" and dest not in treasures.guided(g,p))
             require(p["ap"]>=cost,"Für das Weltenwandeln fehlt dir ein Funke.")
             p["ap"]-=cost
         else:
-            require(dest in routes(g,loc),"Kein direkter Weg. Wandle zwischen den Welten.")
+            require(dest in open_routes(g,p),"Kein direkter Weg. Wandle zwischen den Welten.")
             roadside(p,loc,dest,TRAVEL/4)
         depart(g,me,p,dest,WARP if warp else TRAVEL,warp)
     elif action=="board":
@@ -1281,6 +1322,7 @@ def view(g,me,admin):
                 expose(x)
     v.update(day=daytime(g),feats=g.get("feats",[]),trophies=g.get("trophies",[]) if g["winner"] else [],
              ways=ways(g),trails=g["players"][me]["trails"] if me else sorted({w for t in g["players"].values() for w in t["trails"]}),
+             found=g["players"][me]["found"] if me else sorted({k for t in g["players"].values() for k in t["found"]}),
              known=g["players"][me].get("known",[]) if me else sorted({k for t in g["players"].values() for k in t.get("known",[])}))
     for i in v["trophies"]:
         expose(i)
@@ -1305,7 +1347,7 @@ def view(g,me,admin):
         v["p"]={k:value for k,value in p.items() if k not in ["riddle","history","heard","runes","due","ahead"]}
         soon=[t for t in ((p.get("ahead") or {}).get("at"),p["arrive"] if p.get("due") else None) if t]
         v["wake"]=round(max(0,min(soon)-time.time()),2) if soon else None     # when the browser should ask again
-        v.update(routes=routes(g,p["loc"]),riddle={k:p["riddle"][k] for k in ("q","options","master")} if p.get("riddle") and p["loc"]=="V" else None,
+        v.update(routes=open_routes(g,p),riddle={k:p["riddle"][k] for k in ("q","options","master")} if p.get("riddle") and p["loc"]=="V" else None,
                  master=master_open(p),
                  quests=[{k:x for k,x in q.items() if k not in ("fixed","need","cards")} for q in quests(g,p,pool)],
                  rumors=[dict(key=q["key"],title=q["title"],price_hints=q["price_hints"],price_coins=q["price_coins"],
@@ -1333,7 +1375,7 @@ def view(g,me,admin):
         v["ring"]=g["honors"].get("ring")
         v["owed"]={c:n for c in COLORS if (n:=sum(x["player"]==me and x["color"]==c for x in g["owed"]))}
         if roaming(g):
-            v["guided"]=treasures.guided(g,p) if g["stage"]=="Reise" else list(g["places"])
+            v["guided"]=treasures.guided(g,p) if g["stage"]=="Reise" else [k for k in g["places"] if k in p["found"]+p["known"]]
             v["herald"]=treasures.herald(g,p,pool)
             if p["loc"]=="R":
                 v["grenzo"]=race.talk(g)
@@ -1362,6 +1404,7 @@ def view(g,me,admin):
             if lamp.suspect(g,p)==p["loc"]:
                 v["thief"]=g["thief"]
             v["alive"]=relics.alive(g,me,p)
+            v["veiled"]=not explored(g,p,p["loc"])
             if g["stage"]=="Deckbau":       # these all cost sparks
                 for k in ("grenzo","keepers","cliffs","champion"):
                     v.pop(k,None)
@@ -1382,6 +1425,9 @@ def view(g,me,admin):
                 v["circle"]=minigames.circle(p)
             if p["loc"]=="D":
                 v["dig"]=dict(field=g["dig"]["field"],left=max(0,relics.DIGS-p["digs"]))
+            if v["veiled"]:
+                for k in ("grenzo","keepers","polish","cliffs","range","thief","mangara","cauldron","altar","circle"):
+                    v.pop(k,None)
         if p["loc"]=="H":
             if p["coins"]>=MARKET_COINS and p["hints"]>=MARKET_HINTS:
                 v["market"]=market(g,inventory(g))

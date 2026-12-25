@@ -30,7 +30,7 @@
 | Die Kämpfer von Estark | Arena von Estark | 1 | 2 von 4 Kreaturen aller Farben | wiederholbar |
 | Relikte der Thran | Tocasia's Dig Site | 2 | 3 von 6 Artefakten, mindestens ein Rare dabei | wiederholbar, 2 Hinweise zum Freischalten |
 
-**Erkunden** gibt es im ganzen Spiel nur einmal pro Ort und Spieler, ohne Auswahl. In den Caves of Koilos findest du schwarze und rote Karten, in Yavimaya grüne, im Visitarium blaue, in der Arena Kreaturen, an Tocasia's Dig Site Artefakte und im Basar und am Reflecting Pool von allem etwas. An der Dig Site bekommst du zusätzlich eine Archaeological Dig, in den Caves of Koilos eine Henge of Ramos. Von beiden besonderen Karten gibt es acht Stück.
+**Erkunden** gibt es im ganzen Spiel nur einmal pro Ort und Spieler, ohne Auswahl. In den Caves of Koilos findest du schwarze und rote Karten, in Yavimaya grüne, im Visitarium blaue, in der Arena Kreaturen, an Tocasia's Dig Site Artefakte und im Basar und am Reflecting Pool von allem etwas. In den Caves of Koilos bekommst du zusätzlich eine Archaeological Dig, in Yavimaya eine Henge of Ramos. Erkunden zeigt dir außerdem neue [Orte](welt.md). Von beiden besonderen Karten gibt es acht Stück.
 
 ## Quests für besondere Karten
 
@@ -47,13 +47,13 @@
 | Kookus und seine Hüter | Shiv | 2 | Kookus und alle vier Keeper of Kookus | einmal am Tisch, ab Runde 2, gegen Aladdin's Lamp |
 | Die verlassene Lampe | Shiv | 1 | Mahamoti Djinn | einmal pro Spieler, sobald Kookus beschworen ist, 3 Exemplare, nicht für den Besitzer von Kookus |
 | Der Sonnenkelch | zufälliger Ort | 1 | Sol Grail | einmal am Tisch, ab Runde 2 |
-| vier Himmelsrichtungen | siehe unten | 0 | je ein Star Compass | einmal am Tisch, 2 Hinweise |
+| vier Himmelsrichtungen | siehe unten | 0 | je ein Star Compass | einmal am Tisch, 1 Hinweis |
 
 Eine Quest erscheint nur, solange ihre Karten im Bestand und frei sind. Mehrere Karten bekommst du immer alle zusammen.
 
 **Die Sternkompasse:** Der hohe Norden liegt in Benalia, der ferne Osten in der Tolarianischen Akademie, der tiefe Süden in den Caves of Koilos und der wilde Westen in Llanowar. Jeder findet nur einen selbst, danach bekommst du die anderen Gerüchte nicht mehr zu hören. Weitere Kompasse gibt es nur im Tausch. Ein Kompass zeigt nach Hause: Weltenwandeln in dein Startgebiet kostet dich keine Funken mehr, so oft du willst. Mit allen vier gilt das für jeden Ort.
 
-**Der Steinkreis:** Sobald du deine Henge of Ramos hast, leuchtet er in Yavimaya einmal auf der Weltkarte auf. Erst dann erscheint dort die Quest.
+**Der Steinkreis:** Die Henge of Ramos findest du, wenn du Yavimaya erkundest. Sobald du sie hast, leuchtet er in Yavimaya einmal auf der Weltkarte auf. Erst dann erscheint dort die Quest.
 
 **Die Hüter von Kookus** stehen in Shiv, jemand hat ihre Lampe gestohlen. Fragst du nach, beschreiben sie den Dieb, ohne den Namen zu nennen. Es ist jedes Mal zufällig Agatha, Torsten, Ali, Guff, der Stoische Champion oder Tocasia. Nur wer mit den Goblins gesprochen hat, kann dort nach der Lampe fragen und bekommt sie geschenkt. Wer die Lampe zurückbringt, gibt sie ab und bekommt Kookus samt seinen vier Hütern. Die Lampe lässt sich auch tauschen.
 
@@ -69,7 +69,7 @@ Eine Quest erscheint nur, solange ihre Karten im Bestand und frei sind. Mehrere 
 
 Weitere besondere Karten geben [Ali, der Messingherold, die Wetterlicht](npc.md) und [Torsten in Benalia](minispiele.md).
 
-**Rarität:** „Erkunde …“ und die Streifzüge geben Commons und dazu eine Uncommon. Expeditionen, der Basar, Koilos und Tocasia's Dig Site geben Uncommons und dazu eine Common. Als Uncommon zählt auch alles Seltenere. Im Editor lässt sich die Stufe je Quest einstellen.
+**Rarität:** „Erkunde …“, die Streifzüge, die Arena und Koilos geben Commons und dazu eine Uncommon. Expeditionen, der Basar und Tocasia's Dig Site geben Uncommons und dazu eine Common. Als Uncommon zählt auch alles Seltenere. Im Editor lässt sich die Stufe je Quest einstellen.
 
 **Ohne Funken** werden alle Orte grau, an denen du nichts mehr tun kannst, und ebenso die Quests, die du nicht bezahlen kannst. Farbig bleiben Orte mit Aktionen ohne Funken, etwa Basar, Sphinx, Ausgrabung, Kessel, Runen, Schießübung oder der Schrein.
 

@@ -160,4 +160,8 @@ def alive(g,me,p):
         found.add("P")
     if not (treasures.shooting(g,p) or dict(over=True))["over"]:
         found.add("W")
-    return [k for k in g["places"] if k in found]
+    if stock:
+        cart=g["npcs"]["haendler"]["loc"]
+    else:
+        cart=""
+    return [k for k in g["places"] if k in found and (game.explored(g,p,k) or k==cart)]

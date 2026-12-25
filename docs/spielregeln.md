@@ -10,6 +10,8 @@ Alle scannen den QR-Code und wählen Namen und Heimat. Die Heimat ist eine der f
 
 Die Farbregionen liegen auf einem Ring: Benalia, Tolarianische Akademie, Urborg, Shiv, Llanowar. Zu Nachbarorten reist ihr kostenlos in 10 Sekunden. Weltenwandeln bringt euch in 2 Sekunden an jeden Ort und kostet einen Funken. Der Bazaar of Baghdad ist mit allen Orten verbunden.
 
+Erkundungen öffnen Orte, Hinweise öffnen Quests. Am Anfang kennt ihr nur eure Heimat und die beiden Nachbarregionen. Alles andere ist ein „?“ im Nebel. Der erste Streifzug zeigt euch den Basar, und jede erkundete Region führt euch zu einem neuen Ort. Für einen Funken wandelt ihr auch zu einem „?“, dann seht ihr erst dort, wo ihr gelandet seid. In einer Farbregion trefft ihr Figuren und besondere Quests erst, wenn ihr sie erkundet habt. Basar und Reflecting Pool kennt spätestens im Deckbau jeder.
+
 Jeder Ort bringt beim ersten Besuch auf der Reise einen Hinweis. Danach müsst ihr gezielt suchen, zum Beispiel bei der Sphinx, bei den Runen oder bei Norin. Auf Wegen, die ihr zum ersten Mal zu Fuß geht, trefft ihr manchmal jemanden und verdient 1 Treasure. Diese Wege erkennt ihr am Nebel. Euer Notizbuch fasst höchstens sechs. Ohne Funken könnt ihr weiter zu Fuß gehen, tauschen, den Schrein nutzen, die Sphinx besuchen und die Gilde um Hilfe bitten.
 
 ## 03   Quests und Gerüchte
@@ -22,7 +24,7 @@ Manche Quests sind verborgen. Fehlt euch nur noch wenig zum Preis, taucht vor Or
 
 ## 04   Länder
 
-Jeden Ort könnt ihr einmal im Spiel erkunden: 1 Funken für drei Karten und 1 Treasure. In den fünf Farbregionen kommen drei Standardländer dazu, an Tocasia's Dig Site eine Archaeological Dig.
+Jeden Ort könnt ihr einmal im Spiel erkunden: 1 Funken für drei Karten und 1 Treasure. In den fünf Farbregionen kommen drei Standardländer dazu, in den Caves of Koilos eine Archaeological Dig und in Yavimaya eine Henge of Ramos.
 
 Unter jedem Namen steht der Typ der Quest: Erkundung, Streifzug, Expedition, Handel, Kampf, Prüfung, Ritual oder Suche. Das Zeichen davor sagt, wie oft sie geht: ∞ beliebig oft, die Sonne einmal pro Etappe, die 1 einmal für euch und die Krone nur einmal am ganzen Tisch. Tippt es an, wenn ihr es vergessen habt.
 

@@ -6,7 +6,7 @@ Scanne den QR-Code oder gib den Raumcode ein. Wähle Namen und Heimat. Bleibe im
 
 ## 02   Losziehen
 
-Alle spielen gleichzeitig. Tippe auf einen Ort. Zu Nachbarorten reist du kostenlos, an jeden anderen wandelst du für einen Funken. Jeder Ort bringt beim ersten Besuch einen Hinweis, höchstens sechs passen ins Notizbuch. Auf nebligen Wegen findest du zu Fuß manchmal Treasure.
+Alle spielen gleichzeitig. Am Anfang kennst du nur deine Heimat und zwei Nachbarn. Dein erster Streifzug zeigt dir den Basar. Sonst gilt: Erkundungen öffnen Orte, Hinweise öffnen Quests. Zu Nachbarorten gehst du kostenlos, überall sonst hin wandelst du für einen Funken, auch zu einem „?“. Jeder Ort bringt beim ersten Besuch einen Hinweis, höchstens sechs passen ins Notizbuch. Auf nebligen Wegen findest du zu Fuß manchmal Treasure.
 
 ## 03   Karten sammeln
 

@@ -14,7 +14,7 @@ Beim Beitritt wählt jeder eine von acht Figuren, sie ist reine Optik. Die Leitu
 
 ## Während der Etappe
 
-Orte, an denen man noch nie war, liegen unter dichtem Nebel. Mit den verbrauchten Funken aller Spieler wird es Abend, im Endspurt Nacht.
+Orte, an denen man noch nie war, liegen unter dichtem Nebel. Unentdeckte Orte heißen „?“. Der Fernseher zeigt, was irgendjemand am Tisch schon gefunden hat. Mit den verbrauchten Funken aller Spieler wird es Abend, im Endspurt Nacht.
 
 Eine Etappe läuft ohne Zeitlimit. „Endspurt“ im Menü startet die Uhr mit der eingestellten Dauer. Danach gibt „+5 min“ mehr Zeit. „Pause“ hält alles an. Du kannst die Etappe auch direkt beenden. Offene, bezahlte Angebote füllt das Spiel dann automatisch auf.
 

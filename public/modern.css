@@ -882,7 +882,7 @@ body {
     grid-template-columns: 43% 1fr;
     width: min(100%, 820px);
   }
-  .wayside .frame > :is(img, .gift) {
+  .wayside .frame > :is(img, .gift, .outlook) {
     grid-row: 1 / 5;
     align-self: center;
     border-bottom: 0;
@@ -1517,3 +1517,17 @@ button.sleeve:is(:hover, :focus-visible) {
   background: color-mix(in srgb, var(--tone) 16%, transparent);
 }
 .callin button svg { vertical-align: middle; }
+
+/* Places nobody has shown you yet are only a question mark. */
+.node.unseen .placename {
+  display: block;
+  padding: 1px 9px;
+  opacity: 0.8;
+}
+.node.unseen .gem { visibility: hidden; }
+.outlook {
+  aspect-ratio: 3 / 2;
+  background: url(/world.webp) 50% 50% / 380% auto;
+  image-rendering: pixelated;
+  border-bottom: 2px solid #b07a41;
+}

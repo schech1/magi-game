@@ -16,11 +16,13 @@ Wege sind frei, Funken fließen in Quests und Weltenwandeln. In der ersten Etapp
 
 ## Worauf beim Test achten
 
+- Ist die kleine Karte am Anfang angenehm oder zu eng? Wie viele Orte kennt jeder nach der ersten Etappe? Welcher Ort öffnet was: `world.OPENS`.
+- Wird das Wandeln ins Ungewisse genutzt?
 - Bleiben in Runde 1 noch Gründe für andere Quests als Erkunden?
 - Reichen die Länder? Die Gilde zählt sie mit, gibt aber selbst keine aus. Ein volles Kartenkonto kann trotzdem zu wenig Mana haben. Der Zeitstrudel bringt jedem ein Land pro Runde, den Schwächsten zwei.
 - Reichen 3 Standardländer beim Erkunden, 1 für die erste weitere Quest je Region und Etappe und 40 % Chance auf eines in der Auswahl?
 - Runde 3 verlangt 20 Karten mehr als Runde 2. Tragen sie farblich?
-- Reichen die Hinweise? 2 am Start und 11 für neue Orte auf der ganzen Reise, dazu Sphinx, Runen, Norin und Ausgrabung. Alle Expeditionen und Relikte zusammen kosten 12, jeder Kompass 2.
+- Reichen die Hinweise? 2 am Start und 11 für neue Orte auf der ganzen Reise, dazu Sphinx, Runen, Norin und Ausgrabung. Alle Expeditionen und Relikte zusammen kosten 12, jeder Kompass 1.
 - Lohnt sich der Fußweg? Es gibt 30 Wege. Jeder bringt beim ersten Mal mit 50 % 1 Treasure, in 10 % dieser Fälle 2, höchstens drei Funde pro Etappe (`ROAD`, `DOUBLE`, `FINDS`). Zum Testen erhöht.
 - Der Händler tauscht jede Uncommon auch gegen eine seltene Karte. Ist das zu gut? Beim Kauf kostet jede Karte 1 Treasure (`WARE`).
 - Joven und Chandler zahlen für jedes Artefakt 1 Treasure, ohne Grenze pro Etappe.

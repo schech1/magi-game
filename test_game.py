@@ -19,6 +19,83 @@ def random_cards(g,p,n):
     p["cards"]+=ids
     return ids
 
+game.DISCOVER=False      # most tests need the whole world from the start, see Discovery
+
+class Discovery(unittest.TestCase):
+    """The world grows with every place somebody explores."""
+    def setUp(self):
+        game.TRAVEL=game.WARP=0
+        random.seed(3)
+        game.DISCOVER=True
+        self.addCleanup(setattr,game,"DISCOVER",False)
+        self.g=g=new()
+        self.ids=[join(g,dict(name=n,loc="G")) for n in "AB"]
+        start(g)
+        self.p,self.q=[g["players"][i] for i in self.ids]
+
+    def do(self,action,n=0,**data):
+        return act(self.g,self.ids[n],n==0,dict(action=action,**data))
+
+    def quest(self,key):
+        self.do("take",key=key)
+        self.do("pick",id=self.p["offer"]["id"],ids=self.p["offer"]["ids"][:self.p["offer"]["take"]])
+
+    def view(self,n=0):
+        return view(self.g,self.ids[n],False)
+
+    def test_starts_small(self):
+        v=self.view()
+        self.assertEqual((sorted(v["found"]),sorted(v["routes"])),(["G","R","W"],["R","W"]))
+        self.assertEqual({q["key"] for q in v["quests"]},{"erkundeG","streifG"})
+        self.assertEqual(v["rumors"],[])
+        with self.assertRaises(ValueError):
+            self.do("move",dest="H")
+        self.do("move",dest="R")                    # every region shows the way to the next one
+        self.assertIn("B",self.p["found"])
+        self.assertNotIn("grenzo",self.view())
+        self.quest("erkundeR")
+        self.assertIn("grenzo",self.view())
+
+    def test_exploring_opens_places(self):
+        self.quest("streifG")
+        self.assertEqual([s["loc"] for s in self.p["spots"]],["H"])
+        self.quest("erkundeG")
+        self.assertEqual([s["loc"] for s in self.p["spots"]],["H","S"])
+        self.assertTrue(self.view()["rumors"])      # the larger errand can be heard of now
+        self.assertEqual(self.q["spots"],[])        # everybody discovers alone
+        self.p["loc"]="R"
+        self.quest("erkundeR")
+        self.assertEqual([s["loc"] for s in self.p["spots"]],["H","S","P"])
+        self.p["loc"]="W"
+        self.quest("erkundeW")
+        self.assertEqual(self.p["spots"][-1]["loc"],"V")
+        self.p.update(loc="B")
+        self.quest("erkundeB")
+        self.do("move",dest="X")
+        self.quest("erkundeX")
+        self.assertEqual(self.p["spots"][-1]["loc"],"D")
+        self.assertIn("Archaeological Dig",[self.g["cards"][i]["name"] for i in self.p["cards"]])
+
+    def test_portal_into_the_unknown(self):
+        for home in "WUBRG":
+            for dest in "HSVAXDP":
+                self.p.update(loc=home,home=home,known=[home],found=list(home+game.RING[home]),spots=[],ap=1,arrive=0)
+                self.do("move",dest=dest,warp=True)
+                v=self.view()
+                self.assertTrue(v["routes"],(home,dest))        # there is always a way back
+                self.assertIn(dest,v["known"])
+                self.assertNotIn(dest,v["found"])
+                self.do("move",dest=v["routes"][0])
+                self.assertNotIn(dest,self.view()["routes"])    # but not on foot to the place again
+
+    def test_bazaar_and_pool_for_everybody(self):
+        self.g["stage"]="Deckbau"
+        game.camp(self.g)
+        self.assertEqual([s["loc"] for s in self.q["spots"]],["H","P"])
+        self.do("move",dest="H",warp=True)
+        with self.assertRaises(ValueError):
+            self.do("move",dest="V",warp=True)      # free portals only lead to places you know
+
 class Campaign(unittest.TestCase):
     def setUp(self):
         game.TRAVEL=game.WARP=0
@@ -1061,8 +1138,7 @@ class Treasures(unittest.TestCase):
     def test_ring_of_stones(self):
         self.p["loc"]="S"
         self.assertNotIn("steinkreis",self.keys(self.p))
-        self.p["loc"]="X"
-        self.do("take",key="erkundeX")
+        self.do("take",key="erkundeS")
         self.claim()
         self.assertIn("Henge of Ramos",self.names(self.p))
         self.p["loc"]="S"
@@ -1086,7 +1162,7 @@ class Treasures(unittest.TestCase):
         self.assertEqual([q["key"] for q in rumors(g,self.q)],["kompassX"])
         self.do("unlock",key="kompassX")
         self.claim()
-        self.assertEqual((self.names(self.p),self.p["hints"]),(["Star Compass"],0))
+        self.assertEqual((self.names(self.p),self.p["hints"]),(["Star Compass"],1))
         self.assertEqual(rumors(g,self.q),[])           # gone for everybody
         self.p["hints"]=6
         self.p["loc"]="W"
@@ -1855,7 +1931,7 @@ class Specials(unittest.TestCase):
                 if loc=="D":
                     self.assertTrue("Artefakt" in c["tags"] or "Artifact" in c["type"])
             act(self.g,self.id,False,dict(action="pick",id=o["id"],ids=o["ids"]))
-            dig=loc=="D"
+            dig=loc=="X"
             self.assertEqual((len(self.p["cards"]),sum(self.p["lands"].values()),self.p["coins"]),
                              (before[0]+3+int(dig),before[1],before[2]+1))
             with self.assertRaises(ValueError):

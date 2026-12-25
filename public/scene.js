@@ -260,20 +260,21 @@ function map(here) {
     route = `<svg class="roads" viewBox="0 0 100 100">${lines}</svg>`;
   }
   // Without sparks, places that have nothing left to offer lose their colour.
-  const spent = (k) => here && g.p && !g.p.ap && g.alive && !g.alive.includes(k);
+  const spent = (k) => here && named(k) && g.p && !g.p.ap && g.alive && !g.alive.includes(k);
   const ash = entries(g.places)
     .filter(([k]) => spent(k) && xy[k])
     .map(([k]) => `<i class="ash" style="left:${xy[k][0]}%;top:${xy[k][1]}%"></i>`)
     .join("");
   const places = entries(g.places)
-    .map(([k, title]) => {
+    .map(([k]) => {
+      const title = placeName(k);
       const current = k === here,
         focus = target === k,
         reachable = !here || current || g.routes.includes(k);
       const [x, y] = xy[k];
       const side = (x > 70 ? "east" : x < 26 ? "west" : "") + (y > 85 ? " south" : "");
       const body = `${!current ? sprite("gem", hue[k] || "#b88742") : ""}<span class="placename ${side}">${e(title)}</span>`;
-      return `<button class="node ${y > 85 ? "low" : ""} ${current ? "current" : ""} ${focus ? "focus" : ""} ${reachable ? "" : "far"} ${spent(k) ? "spent" : ""} ${here && reachable && g.known && !g.known.includes(k) ? "veiled" : ""} ${g.ley[k] < 3 ? "weak" : ""}" style="left:${x}%;top:${y}%" data-action="dest" data-body="${e(JSON.stringify({ k }))}" aria-label="${e(title)}" ${!here || g.p?.offer || road(g.me) ? "disabled" : ""}>${body}</button>`;
+      return `<button class="node ${y > 85 ? "low" : ""} ${current ? "current" : ""} ${focus ? "focus" : ""} ${reachable ? "" : "far"} ${spent(k) ? "spent" : ""} ${!named(k) ? "unseen" : here && reachable && g.known && !g.known.includes(k) ? "veiled" : ""} ${g.ley[k] < 3 ? "weak" : ""}" style="left:${x}%;top:${y}%" data-action="dest" data-body="${e(JSON.stringify({ k }))}" aria-label="${named(k) ? e(title) : "Unbekannter Ort"}" ${!here || g.p?.offer || road(g.me) ? "disabled" : ""}>${body}</button>`;
     })
     .join("");
   let folk = "";
@@ -1180,7 +1181,7 @@ function bill(a, d) {
     const q = g.quests.find((x) => x.key === d.key);
     return q?.cost ? { title: q.title, verb: "Quest annehmen", ap: q.cost, icon: bust(givers[p.loc] || "hero") } : null;
   }
-  if (a === "move" && d.warp) return !g.guided?.includes(d.dest) && { title: "Weltenwandeln nach " + g.places[d.dest], verb: "Portal öffnen", ap: 1, icon: sprite("gem", tone(d.dest)) };
+  if (a === "move" && d.warp) return !g.guided?.includes(d.dest) && { title: named(d.dest) ? "Weltenwandeln nach " + g.places[d.dest] : "Weltenwandeln ins Ungewisse", verb: "Portal öffnen", ap: 1, icon: sprite("gem", tone(d.dest)) };
   if (a === "unlock") {
     const r = g.rumors?.find((x) => x.key === d.key);
     return r && { title: r.title, verb: "Dem Gerücht folgen", hints: r.price_hints, coins: r.price_coins, icon: sprite("clue") };
@@ -1418,6 +1419,7 @@ function cartPage() {
  ${used || !cards.length ? "" : `${flow(back(cart.give ? "on" : ""), back(cart.want ? "on fine" : ""))}<div class="hand small sacrifices">${cards.map((i) => tile("give", i)).join("")}</div>`}
  <div class="commands">${used || !cards.length ? "" : primary("Tauschen", "swap", { card: cart.want, give: cart.give }, !cart.want || !cart.give)}${rich(`Kaufen ${sprite("gold").repeat(price)}`, "buy", { card: cart.want }, used || !cards.length ? "primary" : "", !cart.want || g.p.coins < price)}</div>`;
 }
+const unknown = () => entries(g.places).map(([k]) => k).filter((k) => !named(k));
 function npcPage(key) {
   const info = npcInfo[key],
     p = g.p;
@@ -1428,9 +1430,9 @@ function npcPage(key) {
       ? `<div class="row dests">${entries(
           g.places,
         )
-          .filter(([k]) => k !== p.loc)
+          .filter(([k]) => k !== p.loc && named(k))
           .map(([k, t]) => btn(t, "board", { dest: k }))
-          .join("")}</div>`
+          .join("")}${unknown().length ? btn("Ins Ungewisse", "board", { dest: unknown()[g.rev % unknown().length] }) : ""}</div>`
       : "<p>Du bist auf dieser Etappe schon mitgeflogen.</p>";
   return `${encounterArt(key, info.name, key === "haendler")}<h3>${info.name}</h3><small>${info.line}</small>${body}${advice(key, key === "haendler" ? "Kein Geschäft heute? Dann nimm wenigstens ein Gerücht mit." : "Von hier oben sieht man so einiges.")}`;
 }
@@ -1453,6 +1455,17 @@ const tableau = (key, id, picture, kicker, gain, title, text, verb = "Weiter") =
  <div class="road-reward"><small class="kicker">${kicker}</small>${gain ? `<div class="gain found">${gain}</div>` : ""}</div>
  <h2 id="road-title">${title}</h2><p class="flavor">${text}</p>
  <div class="commands centered">${primary(verb, "onward", { key, id })}</div></section></div>`;
+// Discoveries wait in a row: one window after the other, each lifts its own patch of fog.
+const spotted = () => {
+  const all = g.p?.spots || [];
+  return all.slice(all.findIndex((s) => !unseen("spots", s.id)) + 1);
+};
+// A look at the place, cut out of the map.
+const outlook = (k) => {
+  const at = (n) => clamp(((n / 100) * 380 - 50) / 280) * 100,
+    [x, y] = coords()[k] || [50, 50];
+  return `<div class="outlook" role="img" aria-label="${e(g.places[k])}" style="background-position:${at(x)}% ${at(y - 4)}%"></div>`;
+};
 function roadside(p) {
   const { met, spook } = p;
   if (g.ring === g.me && unseen("ring", "given"))
@@ -1460,6 +1473,8 @@ function roadside(p) {
   if (!roams(g) || p.offer) return "";
   if (unseen("spook", spook?.id) && !road(g.me))
     return tableau("spook", spook.id, `<img class="wide" src="/norin.webp" width="288" height="192" alt="Norin der Vorsichtige flieht und blickt erschrocken zurück">`, loc(p.loc), spook.hint ? `${sprite("clue")}<b>+ 1 Hinweis</b>` : "", "Norin der Vorsichtige", spook.hint ? "Er hat dich gesehen. Du siehst nur noch seine Fersen und einen Zettel, den er verloren hat." : "Er hat dich gesehen. Verloren hat er diesmal nichts, er lernt dazu.");
+  const [spot, more] = road(g.me) ? [] : spotted();
+  if (spot) return tableau("spots", spot.id, outlook(spot.loc), spot.known ? "Du findest den Weg" : "Neuer Ort entdeckt", "", e(g.places[spot.loc]), e(lore[spot.loc]?.[0] || ""), more ? "Weiter" : "Auf der Karte zeigen");
   if (!unseen("met", met?.id)) return "";
   const tale = met.tale % encounters.length;
   const [title, text] = encounters[tale];
@@ -1513,9 +1528,16 @@ function travel() {
  <p class="flavor">${loc(from)} → <b style="color:${hue[c] || "var(--gold)"}">${loc(c)}</b></p>
  <div class="trek ${warp ? "warp" : ""}" style="--t:${ms}ms;--d:-${ms - rest}ms"><span class="mark from">${sprite("gem", hue[from] || "#b88742")}</span><span class="path"></span><span class="hiker">${walker(g.me)}</span><span class="mark to">${sprite("gem", hue[c] || "#b88742")}</span></div>`);
   }
-  const fading = g.ley[k] < 3 ? `<small>${g.ley[k] === 1 ? "Das Mana ist fast erschöpft" : "Das Mana schwindet"}</small>` : "";
+  const fading = named(k) && g.ley[k] < 3 ? `<small>${g.ley[k] === 1 ? "Das Mana ist fast erschöpft" : "Das Mana schwindet"}</small>` : "";
   const label = `<div class="place"><span style="color:${hue[k] || "var(--gold)"}">${loc(k)}</span>${fading}</div>`;
   const [flavor, purpose] = lore[k] || ["Ein unbekannter Ort.", ""];
+  if (!named(k)) {
+    const free = g.guided?.includes(k),
+      shut = g.stage === "Deckbau";
+    return frame(`<div class="dialogtop"><div class="place"><span>Unbekannter Ort</span></div></div>
+ <p class="flavor">${shut ? "Der Nebel ist dicht. Solange ihr Decks baut, führt niemand dich hindurch." : "Kein Weg führt dorthin, jedenfalls keiner, den du kennst. Wer zwischen den Welten wandelt, braucht keinen."}</p>
+ <div class="commands">${shut ? "" : rich("Ins Ungewisse wandeln " + (free ? sprite("compass") : orbs(1)), "move", { dest: k, warp: true }, "primary", !p.ap && !free)}${btn("Zurück", "dest", { k: c, map: true })}</div>`);
+  }
   if (c !== k) {
     const ok = g.routes.includes(k);
     const npcs = entries(g.npcs || {})
@@ -2061,6 +2083,8 @@ function uiAction(a, d) {
   if (a === "recall") d.card = memory;
   if (a === "onward") {
     localStorage.setItem(d.key + room, d.id);
+    // After the last discovery the map shows how the fog lifts.
+    if (d.key === "spots" && !spotted().length && sheeted.matches) pull(false);
     render();
     return true;
   }
@@ -2333,7 +2357,7 @@ function gossip(old, v) {
     for (const [id, t] of entries(v.players)) {
       const was = old.players[id];
       if (!was || t.out) continue;
-      if (was.loc !== t.loc) add(`${t.name} ${t.warp ? "wandelt nach" : "reist nach"} ${v.places[t.loc]}`, t.loc);
+      if (was.loc !== t.loc) add(`${t.name} ${t.warp ? "wandelt nach" : "reist nach"} ${placeName(t.loc, v)}`, t.loc);
       const more = (t.stock || 0) - (was.stock || 0);
       if (more > 0) add(`${t.name} erhält ${more === 1 ? "eine Karte" : more + " Karten"}`, t.loc);
       if (t.ready && !was.ready) add(`${t.name} ${v.stage === "Reise" ? "schlägt das Lager auf" : "hat das Deck fertig"}`, t.loc);
@@ -2356,7 +2380,7 @@ function gossip(old, v) {
       }
     for (const n of ["haendler", "wetterlicht"]) {
       const at = v.npcs?.[n];
-      if (at && old.npcs?.[n] && old.npcs[n] !== at) add(`${npcInfo[n].name}: jetzt in ${v.places[at]}`, at);
+      if (at && named(at, v) && old.npcs?.[n] && old.npcs[n] !== at) add(`${npcInfo[n].name}: jetzt in ${v.places[at]}`, at);
     }
   }
   ticker = ticker.slice(0, 5);

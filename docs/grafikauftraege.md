@@ -77,6 +77,15 @@ Die Liste ist nur ein Anfang. Bitte alle Porträts und auch die Spielerfiguren (
 
 > Edit only the raised hand above the glowing bowl. It must be her LEFT hand, palm facing down, fingers pointing to the right. The thumb is clearly visible on the side nearest to the viewer, hanging slightly down toward the bowl, next to it the index finger, then middle, ring and little finger farther away from the viewer. Exactly four fingers and one thumb. Keep the ring, bracelet, sleeve and red nails. Do not change the hand resting on the table or anything else in the picture.
 
+### 11. Die Goblin-Rennbahn
+
+- **Dateien:** `public/world.webp` (die Weltkarte, um einen Ort ergänzt)
+- **Ort im Spiel:** ein neuer Ort auf der Weltkarte und das Fenster, wenn ihn jemand entdeckt. Das Fenster schneidet sein Bild aus der Karte aus.
+- **Aufgabe:** eine kleine Rennbahn zwischen Shiv und dem Reflecting Pool, etwa ein Drittel von links und zwei Drittel von oben. So groß wie Tocasias Ausgrabung. Alle anderen Orte und Wege bleiben genau, wo sie sind, und das Bild behält seine Größe.
+- **Im Spiel nötig:** Der Ort bekommt Namen, Koordinaten und Wege. Danach ziehen Grenzos Renntipp und das Verlies hierher, und die Erkundung von Shiv führt zur Rennbahn statt zum Reflecting Pool. Nach dem ersten Rennen kennt sie jeder.
+
+> Edit the existing pixel art world map. Add one small new landmark in the empty land between the red volcano and the round reflecting pool: a shabby goblin racetrack seen from the same slightly raised angle. An oval dirt track with a crooked wooden fence, a tiny ramshackle grandstand patched together from planks, tattered red pennants on poles, a few torches, a finish arch made of bones and scrap wood, tyre-like ruts in the red dust. A little smoke and one broken cart wheel beside the track. Same 16-bit SNES palette, pixel size and evening light as the rest of the map. No text, no figures. Do not move or change anything else.
+
 ## Erledigt
 
 ### 1. Joven und Chandler
