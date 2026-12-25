@@ -1189,19 +1189,6 @@ body.offline:after {
   color: var(--gold);
   margin-bottom: 8px;
 }
-#toast.norin:not([hidden]) {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-#toast.norin::before {
-  content: "";
-  flex: 0 0 56px;
-  height: 56px;
-  border-radius: 8px;
-  background: url("/norin.webp") center / cover;
-  image-rendering: pixelated;
-}
 .dests button {
   font-size: 0.85em;
   padding: 4px 8px;

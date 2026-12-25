@@ -1,8 +1,8 @@
 # Figuren unterwegs
 
 - **Fahrender Händler:** zieht von Ort zu Ort, siehe [Händler](haendler.md).
-- **Norin der Vorsichtige:** flieht, sobald jemand ankommt, und verliert dabei einmal pro Reise einen Hinweis.
-- **Die Wetterlicht:** nimmt dich einmal pro Reise kostenlos an jeden Ort mit. Am Ende der ersten Reise, in der jemand geflogen ist, bekommt der letzte Fluggast Sisays Ring.
+- **Norin der Vorsichtige:** flieht, sobald du an seinem Ort ankommst. Ein Fenster zeigt ihn beim Weglaufen. Einmal pro Reise verliert er dabei einen Hinweis.
+- **Die Wetterlicht:** nimmt dich einmal pro Reise kostenlos an jeden Ort mit. Am Ende der ersten Reise, in der jemand geflogen ist, bekommt der letzte Fluggast Sisays Ring. Sisay überreicht ihn in einem eigenen Fenster.
 - **Der Messingherold:** bietet dem Ersten mit sechs Kreaturen eines Volkes seine Dienste an, egal wo dieser gerade ist. Menschen zählen nicht als Volk.
 - **Der Stoische Champion:** tauscht in der Arena eine Karte gegen ein [Cycling-Paket](quests.md).
 - **Grenzo:** gibt in Shiv Tipps für das [Goblinrennen](minispiele.md) und verkauft einen Zauber aus seinem Verlies, in dem die Rennfahrer sitzen.

@@ -4,7 +4,7 @@ Funken bezahlen Quests, Weltenwandeln und die Meisterfrage der Sphinx. Zu Beginn
 
 Hinweise sind knapp. Es gibt sie für jeden Ort beim ersten Besuch im Abenteuer, bei der Sphinx, bei den Runen, bei Tocasia, bei Norin und bei NPCs, die sonst nichts für dich haben.
 
-Treasure bringen „Erkunde …“, „Feilschen im Basar“, Begegnungen beim Reisen zu Fuß, Joven und Chandler in Koilos (1 pro Artefakt), die Sphinx, Tocasia, das Goblinrennen und Verkäufe an Mitspieler. Unterwegs machst du höchstens drei Funde pro Reise, jeder zehnte bringt 2 Treasure, und nur auf Wegen, die du noch nie gegangen bist.
+Treasure bringen „Erkunde …“, „Feilschen im Basar“, Begegnungen beim Reisen zu Fuß, Joven und Chandler in Koilos (1 pro Artefakt), die Sphinx, Tocasia, das Goblinrennen und Verkäufe an Mitspieler. Was ein Ort dir bringt, bekommst du erst bei der Ankunft. Unterwegs machst du höchstens drei Funde pro Reise, jeder zehnte bringt 2 Treasure, und nur auf Wegen, die du noch nie gegangen bist.
 
 ## Am Spieltisch
 

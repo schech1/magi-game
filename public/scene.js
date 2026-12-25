@@ -1368,23 +1368,25 @@ const encounters = [
   ["Ein alter Stiefel", "Du schüttelst ihn aus. Kein Stein, eine Münze. Den Stiefel lässt du trotzdem stehen."],
   ["Ein Goblin mit Landkarte", "Er hat sich verlaufen. Du drehst die Karte richtig herum. Er hält dich für ein Genie und bezahlt dich auch so."],
 ];
-let meeting = 0;
+const unseen = (key, id) => id && localStorage.getItem(key + room) !== id;
+// Small scenes in a window of their own: a picture, what it brings and a few words.
+const tableau = (key, id, picture, kicker, gain, title, text, verb = "Weiter") =>
+  `<div class="curtain wayside"><section class="frame" role="dialog" aria-modal="true" aria-labelledby="road-title">
+ ${picture}
+ <div class="road-reward"><small class="kicker">${kicker}</small>${gain ? `<div class="gain found">${gain}</div>` : ""}</div>
+ <h2 id="road-title">${title}</h2><p class="flavor">${text}</p>
+ <div class="commands centered">${primary(verb, "onward", { key, id })}</div></section></div>`;
 function roadside(p) {
-  const met = p.met;
-  if (!met || g.stage !== "Reise" || p.offer || localStorage.getItem("met" + room) === met.id) return "";
-  const wait = road(g.me) - (trip(g.me) - 2500); // a few steps first
-  if (wait > 0) {
-    clearTimeout(meeting);
-    meeting = setTimeout(render, wait + 40);
-    return "";
-  }
+  const { met, spook } = p;
+  if (g.ring === g.me && unseen("ring", "given"))
+    return tableau("ring", "given", `<div class="gift" role="img" aria-label="Kapitänin Sisay hält dir einen goldenen Ring hin"></div>`, "Die Wetterlicht", "<b>Sisays Ring</b>", "Ein Geschenk von Sisay", "„Für unsere gemeinsame Reise. Du hast kein einziges Mal gefragt, wann wir da sind.“", "Annehmen");
+  if (g.stage !== "Reise" || p.offer) return "";
+  if (unseen("spook", spook?.id) && !road(g.me))
+    return tableau("spook", spook.id, `<img class="wide" src="/norin.webp" width="288" height="192" alt="Norin der Vorsichtige flieht und blickt erschrocken zurück">`, loc(p.loc), spook.hint ? `${sprite("clue")}<b>+ 1 Hinweis</b>` : "", "Norin der Vorsichtige", spook.hint ? "Er hat dich gesehen. Du siehst nur noch seine Fersen und einen Zettel, den er verloren hat." : "Er hat dich gesehen. Verloren hat er diesmal nichts, er lernt dazu.");
+  if (!unseen("met", met?.id)) return "";
   const tale = met.tale % encounters.length;
   const [title, text] = encounters[tale];
-  return `<div class="curtain wayside"><section class="frame" role="dialog" aria-modal="true" aria-labelledby="road-title">
- <img src="/road-${tale}.webp" width="288" height="192" alt="">
- <div class="road-reward"><small class="kicker">Unterwegs</small><div class="gain found">${sprite("gold")}<b>+ ${met.gold || 1} Treasure</b></div></div>
- <h2 id="road-title">${title}</h2><p class="flavor">${text}</p>
- <div class="commands centered">${primary("Weiter", "onward")}</div></section></div>`;
+  return tableau("met", met.id, `<img src="/road-${tale}.webp" width="288" height="192" alt="">`, "Unterwegs", `${sprite("gold")}<b>+ ${met.gold || 1} Treasure</b>`, title, text);
 }
 function company(k) {
   const ids = entries(g.players)
@@ -1946,7 +1948,7 @@ function uiAction(a, d) {
   }
   if (a === "recall") d.card = memory;
   if (a === "onward") {
-    localStorage.setItem("met" + room, g.p.met.id);
+    localStorage.setItem(d.key + room, d.id);
     render();
     return true;
   }

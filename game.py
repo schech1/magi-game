@@ -658,6 +658,7 @@ def start(g):
     log(g,"Die Reise beginnt · Runde "+str(g["round"]))
 
 def close_travel(g):
+    settle(g,force=True)
     duel.close(g)
     for p in g["players"].values():
         while p["offer"]:       # a deal closed right now can bring a prize of its own
@@ -673,9 +674,12 @@ def tick(g):
         return carousel.tick(g)
     if g["stage"]=="Rennen":
         return race.tick(g)
-    if g["paused"] or g["stage"]!="Reise":
+    if g["stage"]!="Reise":
         return False
-    moved=wander(g)
+    landed=settle(g)
+    if g["paused"]:
+        return landed
+    moved=wander(g) or landed
     if g["deadline"] and now>=g["deadline"]:
         close_travel(g)
         return True
@@ -764,16 +768,64 @@ def wander_one(g,key):
     for k,v in keep.items():
         g["npcs"][k]["next"]=v
 
-def roadside(p,a,b):
-    """The first walk along a path lifts its fog for good and can bring a Treasure."""
+def roadside(p,a,b,wait=0):
+    """The first walk along a path lifts its fog for good and can bring a Treasure, a few steps down the road."""
     if path(a,b) in p["trails"]:
         return
     p["trails"].append(path(a,b))
     if p["flags"].count("fund")<FINDS and random.randrange(100)<ROAD:
         p["flags"].append("fund")
         gold=2 if random.randrange(100)<DOUBLE else 1
-        p["coins"]+=gold
-        p["met"]=dict(id=code(6),gold=gold,tale=random.randrange(1000))   # the browser picks the story
+        p["ahead"]=dict(at=time.time()+wait,met=dict(id=code(6),gold=gold,tale=random.randrange(1000)))   # the browser picks the story
+        if not wait:
+            find(p)
+
+def find(p):
+    p["met"]=p.pop("ahead")["met"]
+    p["coins"]+=p["met"]["gold"]
+
+def depart(g,me,p,dest,trip,warp=False,ship=False):
+    """Sets out for a place. Whatever waits there is only handed over on arrival, see settle."""
+    now=time.time()
+    p["due"]=dict(new=dest not in p.get("known",[]),ship=ship)      # clues are rare: a place gives one only once in the whole adventure
+    p.update(src=p["loc"],loc=dest,arrive=now+trip,trip=trip,warp=warp)
+    p["visited"].append(dest)
+    discover(p,dest)
+    g.setdefault("firsts",{}).setdefault(dest,me)
+    norin=g["npcs"]["norin"]
+    if norin["loc"]==dest:
+        norin["next"]=max(norin["next"],p["arrive"]+30)     # he only notices when it is too late
+    settle(g)
+
+def settle(g,force=False):
+    """Hands over what the road and the destination hold, at the moment a planeswalker gets there."""
+    now=time.time()
+    changed=False
+    for p in g["players"].values():
+        if p.get("ahead") and (force or now>=p["ahead"]["at"]):
+            find(p)
+            changed=True
+        if p.get("due") and (force or now>=p.get("arrive",0)):
+            land(g,p,p.pop("due"))
+            changed=True
+    return changed
+
+def land(g,p,due):
+    loc=p["loc"]
+    news=["Die Wetterlicht setzt dich in "+g["places"][loc]+" ab."] if due["ship"] else []
+    if due["new"]:
+        news.append("Neuer Ort entdeckt · "+("+1 Hinweis" if clue(p) else "dein Notizbuch ist voll"))
+    if g["npcs"]["haendler"]["loc"]==loc:
+        restock(g)
+    if g["npcs"]["norin"]["loc"]==loc:
+        wander_one(g,"norin")
+        first="norin" not in p["flags"]
+        if first:
+            p["flags"].append("norin")
+        p["spook"]=dict(id=code(6),hint=bool(first and clue(p)))
+    news.append(reveal(g,p,loc))
+    if any(news):
+        p["news"]=dict(id=code(6),text=" · ".join(n for n in news if n))
 
 def special(g,me,p,d,pool):
     action=d["action"]
@@ -789,45 +841,16 @@ def special(g,me,p,d,pool):
             p["ap"]-=cost
         else:
             require(dest in routes(g,loc),"Kein direkter Weg. Wandle zwischen den Welten.")
-            roadside(p,loc,dest)
-        p["loc"]=dest
-        trip=WARP if warp else TRAVEL
-        p.update(src=loc,arrive=time.time()+trip,trip=trip,warp=warp)
-        msg=""
-        if dest not in p.get("known",[]):     # clues are rare: a place gives one only once in the whole adventure
-            msg="Neuer Ort entdeckt"+(" · +1 Hinweis" if clue(p) else " · dein Notizbuch ist voll")
-        p["visited"].append(dest)
-        discover(p,dest)
-        g.setdefault("firsts",{}).setdefault(dest,me)
-        if g["npcs"]["haendler"]["loc"]==dest:
-            restock(g)
-        news=reveal(g,p,dest)
-        if news:
-            msg=(msg+" · " if msg else "")+news
-        norin=g["npcs"]["norin"]
-        if norin["loc"]==dest:
-            wander_one(g,"norin")
-            if "norin" not in p["flags"]:
-                p["flags"].append("norin")
-                clue(p)
-                return "Norin der Vorsichtige erschrickt und flieht. Er hat etwas verloren: +1 Hinweis"
-            return "Norin der Vorsichtige ergreift die Flucht."
-        return msg
+            roadside(p,loc,dest,TRAVEL/4)
+        depart(g,me,p,dest,WARP if warp else TRAVEL,warp)
     elif action=="board":
         ship=g["npcs"]["wetterlicht"]
         dest=d["dest"]
         require(ship["loc"]==loc and "wetterlicht" not in p["flags"] and dest in g["places"] and dest!=loc,"Die Wetterlicht nimmt dich nicht mit.")
         p["flags"].append("wetterlicht")
         g["flown"]=me
-        p["loc"]=ship["loc"]=dest
-        ship["next"]=time.time()+90
-        p.update(src=loc,arrive=time.time()+WARP,trip=WARP,warp=False)
-        p["visited"].append(dest)
-        discover(p,dest)
-        if g["npcs"]["haendler"]["loc"]==dest:
-            restock(g)
-        news=reveal(g,p,dest)
-        return "Die Wetterlicht setzt dich in "+g["places"][dest]+" ab."+(" · "+news if news else "")
+        ship.update(loc=dest,next=time.time()+90)
+        depart(g,me,p,dest,WARP,ship=True)
     elif action=="market":
         return blackmarket(g,p,d,pool)
     elif action=="unlock":
@@ -1109,6 +1132,7 @@ def act(g,me,admin,d):
         return hand(g,me,admin,d)
     if p and a not in ("give","remove","correct","extend"):
         require(p.get("arrive",0)<=time.time(),"Du bist noch unterwegs.")
+        settle(g)
     if a in ("give","remove","correct","extend"):
         require(admin,"Nur Spielleitung.")
         if a=="extend":
@@ -1188,7 +1212,9 @@ def view(g,me,admin):
             v["legends"]={i:c["name"] for i,c in pool.items() if special_card(c)}
     if me:
         p=g["players"][me]
-        v["p"]={k:value for k,value in p.items() if k not in ["riddle","history","heard","runes"]}
+        v["p"]={k:value for k,value in p.items() if k not in ["riddle","history","heard","runes","due","ahead"]}
+        soon=[t for t in ((p.get("ahead") or {}).get("at"),p["arrive"] if p.get("due") else None) if t]
+        v["wake"]=round(max(0,min(soon)-time.time()),2) if soon else None     # when the browser should ask again
         v.update(routes=routes(g,p["loc"]),riddle={k:p["riddle"][k] for k in ("q","options","master")} if p.get("riddle") and p["loc"]=="V" else None,
                  master=master_open(p),
                  quests=[{k:x for k,x in q.items() if k not in ("fixed","need","cards")} for q in quests(g,p,pool)],

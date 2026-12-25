@@ -6,7 +6,67 @@ Hier stehen Bilder, die dem Spiel noch fehlen. Jeder Auftrag nennt Motiv, Größ
 
 ## Offen
 
-Zurzeit sind keine Motive offen.
+Gemeinsamer Anfang für jeden Prompt:
+
+> Original 16-bit SNES-era pixel art scene, landscape 3:2, native 288x192, crisp square pixels, limited palette, dithering, no text, no frame. Every human hand has exactly four fingers and a thumb.
+
+### 4. Norin ergreift die Flucht
+
+- **Datei:** `public/norin.webp` (ersetzt das jetzige Bild, neu in 288 × 192 statt 144 × 144)
+- **Ort im Spiel:** Fenster bei der Ankunft an einem Ort, an dem Norin gerade steht
+- **Vorlage:** die Karte Norin the Wary (Time Spiral), nur als Beschreibung, nicht abmalen. Dort hat er lange dunkle Haare, geflickte Lederkleidung mit einzelnen Panzerplatten, einen Hammer auf dem Rücken und eine leuchtende Fackel mit Metallzinken. Der grüne Kapuzenmantel passt nicht.
+- **Im Spiel nötig:** nichts weiter, der Dateiname bleibt
+
+> A wiry, frightened adventurer already running away from the viewer to the right, looking back over his shoulder with wide eyes. Long wild dark hair, patched brown hide tunic with a few mismatched bone and metal armor plates on shoulder, forearm and shins, a heavy war hammer strapped to his back. In his outstretched hand a short torch with a two-pronged metal claw around a bright yellow glow. Glowing orange canyon rocks, dust clouds behind his boots, a small folded note fluttering to the ground in the foreground. Comic panic, elegant drawing, face and torch clearly readable at phone size.
+
+### 5. Norins Figur auf der Karte
+
+- **Datei:** die Figur `norin` in [art.js](../public/art.js), 14 × 17 Bildpunkte wie bisher
+- **Ort im Spiel:** kleine Figur auf der Weltkarte
+- **Motiv:** passend zu Auftrag 4: dunkle lange Haare, braune Lederkleidung, helle Panzerplatten und eine leuchtende Fackel in der Hand. Kein grüner Umhang. Die Fackel soll man auf dem Handy erkennen.
+- **Im Spiel nötig:** `sprite(…, "#5d7a4a")` in scene.js färbt ihn grün ein, das kann danach weg
+
+### 6. Sisay schenkt dir ihren Ring
+
+- **Datei:** `public/sisay.webp` (neu)
+- **Ort im Spiel:** Fenster am Ende der Reise für den letzten Fluggast der Wetterlicht. Es ist schon eingebaut und zeigt bis dahin `wetterlicht.webp`.
+- **Vorlage:** die Karten Captain Sisay (Invasion) und Sisay's Ring, nur als Beschreibung, nicht abmalen
+- **Im Spiel nötig:** `/sisay.webp` in die Liste in [sw.js](../public/sw.js) eintragen und die Version erhöhen
+
+> Captain Sisay on the deck of a flying ship at sunset, a confident dark-skinned woman with black hair in a long braid, practical red captain's jacket with bronze shoulder guards, brown leather gloves on her belt. She holds a simple golden ring out toward the viewer on her open palm, as a parting gift after a shared journey. Warm, proud, slightly teasing smile. The ring glows softly in the foreground. Sails, ropes and clouds behind her. Fully clothed, dignified, friendly.
+
+**Dazu passend:** Die Kapitänin in [wetterlicht.webp](../public/wetterlicht.webp) sieht anders aus als Sisay. Beide Bilder sollten dieselbe Person zeigen.
+
+### 7. Tocasia älter und staubig
+
+- **Datei:** `public/tocasia.webp` (ersetzt das jetzige Bild)
+- **Ort im Spiel:** Tocasia's Dig Site
+- **Im Spiel nötig:** nichts weiter, der Dateiname bleibt
+
+> An elderly archaeologist, a woman in her late sixties, at a desert excavation at dusk. Weathered, wrinkled, clever face, grey hair in a messy bun, round glasses, brass goggles pushed up on her forehead. High-necked linen shirt, worn canvas work coat with many pockets, scarf, work gloves tucked in her belt. Covered in sand and dust, smudges on cheeks and sleeves. She carries a pickaxe over one shoulder and examines a small glowing blue Thran relic in her hand. Tent with a lantern and a half-buried ancient metal head in the dunes behind her. Dignified, dry humor, not glamorous.
+
+### 8. Hände mit zu wenig Fingern
+
+- **Dateien:** Bilder in `public/`, Dateinamen bleiben
+- **Aufgabe:** Menschen sollen an jeder Hand vier Finger und einen Daumen haben. Verdeckte Finger sind in Ordnung. Goblins und Trolle dürfen so bleiben.
+
+Aufgefallen beim Vergrößern:
+
+| Datei | Stelle |
+| --- | --- |
+| `teferi.webp` | beide gespreizten Hände, nur vier statt fünf |
+| `koilos.webp` | Chandlers Hand mit den Schlüsseln |
+| `torsten.webp` | die untere Hand an der Armbrust |
+
+Die Liste ist nur ein Anfang. Bitte alle Porträts und auch die Spielerfiguren (`hero.webp`, `mage.webp`, `knight.webp`, `elf.webp`, `dwarf.webp`) einmal vergrößert durchsehen. Tocasia und Norin werden ohnehin neu.
+
+### 9. Ein Goblin mit seltsamem Arm
+
+- **Datei:** `public/keepers.webp`
+- **Ort im Spiel:** Shiv, vier Goblins suchen ihre Lampe
+- **Aufgabe:** nur ausbessern, das Bild ist sonst sehr gut. Beim Goblin unten links passt der Winkel des ausgestreckten Arms nicht zum Körper, er scheint aus dem anderen Unterarm zu wachsen. Schulter, Ellbogen und Hand sollen eine glaubhafte Linie bilden.
+
+> Edit only the goblin in the lower left corner: his reaching arm must start at his own shoulder, bend once at the elbow and end in a grasping hand toward the pedestal. The other arm rests as a clenched fist in front of his chest. Keep everything else in the picture exactly as it is.
 
 ## Erledigt
 

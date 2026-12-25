@@ -821,6 +821,18 @@ body {
   image-rendering: pixelated;
   border-bottom: 2px solid #b07a41;
 }
+.wayside .frame > img.wide {
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  object-position: center 30%;
+}
+/* Until sisay.webp exists, the ship's old portrait shines through. */
+.wayside .gift {
+  aspect-ratio: 3 / 2;
+  background: url(/sisay.webp) center / cover, url(/wetterlicht.webp) center / cover;
+  image-rendering: pixelated;
+  border-bottom: 2px solid #b07a41;
+}
 .road-reward {
   display: flex;
   align-items: center;
@@ -847,7 +859,7 @@ body {
     grid-template-columns: 43% 1fr;
     width: min(100%, 820px);
   }
-  .wayside .frame > img {
+  .wayside .frame > :is(img, .gift) {
     grid-row: 1 / 5;
     align-self: center;
     border-bottom: 0;

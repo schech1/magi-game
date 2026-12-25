@@ -80,7 +80,6 @@ function announce(title, line) {
 function toast(s) {
   $("toast").hidden = false;
   $("toast").textContent = s;
-  $("toast").classList.toggle("norin", String(s).startsWith(npcInfo.norin.name));
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => ($("toast").hidden = true), 4200);
 }
@@ -117,6 +116,9 @@ const link = () => location.origin + "/?raum=" + room;
 function enter(code) {
   location.href = "/?raum=" + encodeURIComponent(code.trim().toUpperCase());
 }
+let waker = 0;
+// News from a place wait until its great arrival picture is gone.
+const tell = (s) => ($("landfall") ? setTimeout(tell, 200, s) : toast(s));
 async function rpc(action, data = {}, poll = false) {
   if (working) return;
   let seq = ++update;
@@ -236,6 +238,13 @@ async function rpc(action, data = {}, poll = false) {
     clockDiff = v.now * 1000 - Date.now();
     render();
     react(old, v, action);
+    // Finds and news belong to the moment of arrival, so ask again exactly then.
+    clearTimeout(waker);
+    if (v.wake != null) waker = setTimeout(() => rpc("state", {}, true), v.wake * 1000 + 80);
+    if (v.p?.news && unseen("news", v.p.news.id)) {
+      localStorage.setItem("news" + room, v.p.news.id);
+      if (old) tell(v.p.news.text);
+    }
     rifts(old, v);
     called(old, v);
     if (omen) announce("Das Jahr neigt sich dem Ende zu …", "Die Reise endet in " + Math.round((v.deadline - v.now) / 60) + " Minuten.");
@@ -265,10 +274,6 @@ async function rpc(action, data = {}, poll = false) {
 function react(old, v, action) {
   const before = old?.p,
     now = v.p;
-  // The ring is handed over when the journey ends.
-  if (before && now && old.stage === "Reise" && v.stage !== "Reise" && v.ring === v.me && old.ring !== v.me) {
-    arrive(now.cards.filter((i) => v.cards[i]?.name === "Sisay's Ring"), "Du bist als Letztes mit der Wetterlicht geflogen");
-  }
   raceNews(old, v);
   if (!before || !now || old.stage !== "Reise" || v.stage !== "Reise") return;
   const had = new Set(before.cards);

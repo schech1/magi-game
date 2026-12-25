@@ -330,6 +330,7 @@ class Campaign(unittest.TestCase):
         self.assertTrue(all(n["loc"] in self.g["places"] for n in self.g["npcs"].values()))
         ship=self.g["npcs"]["wetterlicht"]
         ship["loc"]="G"
+        self.g["npcs"]["norin"]["loc"]="S"
         self.do("board",dest="V")
         self.assertEqual(self.p["loc"],"V")
         self.assertEqual(ship["loc"],"V")
@@ -337,11 +338,45 @@ class Campaign(unittest.TestCase):
             self.do("board",dest="G")
         norin=self.g["npcs"]["norin"]
         norin["loc"]="X"
-        hints=self.p["hints"]
+        hints=self.p["hints"]=0
         self.do("move",dest="H")
         self.do("move",dest="X")
         self.assertNotEqual(norin["loc"],"X")
         self.assertEqual(self.p["hints"],hints+3)   # two new places and Norin's lost note
+        self.assertTrue(self.p["spook"]["hint"])
+        norin["loc"]="H"
+        self.do("move",dest="H")
+        self.assertFalse(self.p["spook"]["hint"])   # one note per journey, but he always runs
+
+    def test_finds_wait_for_the_arrival(self):
+        g,p=self.g,self.p
+        norin=g["npcs"]["norin"]
+        dest=routes(g,p["loc"])[0]
+        norin.update(loc=dest,next=0)
+        purse=(p["coins"],p["hints"])
+        with unittest.mock.patch("game.TRAVEL",10),unittest.mock.patch("game.random.randrange",return_value=game.DOUBLE):
+            self.do("move",dest=dest)
+        start_=p["arrive"]-10
+        v=view(g,self.ids[0],False)
+        self.assertEqual((p["coins"],p["hints"],norin["loc"]),purse+(dest,))
+        self.assertTrue(0<v["wake"]<=2.5 and "due" not in v["p"] and "ahead" not in v["p"])
+        with self.assertRaises(ValueError):
+            self.do("take",key="streifG")
+        with unittest.mock.patch("game.time.time",return_value=start_+3):
+            self.assertTrue(game.tick(g))
+            self.assertEqual((p["coins"],p["hints"],norin["loc"]),(purse[0]+1,purse[1],dest))
+        with unittest.mock.patch("game.time.time",return_value=start_+11):
+            self.assertTrue(game.tick(g))
+        self.assertEqual((p["coins"],p["hints"]),(purse[0]+1,purse[1]+2))
+        self.assertNotEqual(norin["loc"],dest)
+        self.assertIn("Neuer Ort",p["news"]["text"])
+        self.assertIsNone(view(g,self.ids[0],False)["wake"])
+        p.update(arrive=0,hints=0)
+        with unittest.mock.patch("game.WARP",10):
+            self.do("move",dest="A" if dest!="A" else "V",warp=True)
+        hints=p["hints"]
+        close_travel(g)                             # the year ends while somebody is on the road
+        self.assertEqual((p["hints"],p.get("due")),(hints+1,None))
 
     def test_lands(self):
         p=self.p
