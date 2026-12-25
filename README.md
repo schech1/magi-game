@@ -16,7 +16,7 @@ Die Spielleitung hängt am Browserprofil. Raumcode aufbewahren und Website-Daten
 ## Dokumentation
 
 - [Spielleitung](docs/spielleitung.md), [Regeln](docs/spielregeln.md), [Kurzregeln](docs/kurzregeln.md), [Spielelemente](docs/spielelemente/README.md)
-- [Kartenimport](docs/kartenimport.md), [Editor](docs/editor.md), [Balancing](docs/balancing.md)
+- [Kartenimport](docs/kartenimport.md), [Editor](docs/editor.md), [Balancing](docs/balancing.md), [Kartenbox](docs/kartenbox.md)
 - [Architektur](docs/architektur.md), [Serverbetrieb](docs/betrieb.md), [Tests und Grenzen](docs/testprotokoll.md)
 - [Bauprompt mit dem Zielumfang](docs/Bauprompt.md), [Übergabe](HANDOVER.md)
 
