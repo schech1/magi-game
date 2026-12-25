@@ -797,6 +797,19 @@ class Slots(unittest.TestCase):
     def test_initials(self):
         self.assertEqual([cards.initial(n) for n in ("Éowyn","Ætherling","+2 Mace","shock")],["E","A","A","S"])
 
+    def test_themes_tell_what_is_worth_collecting(self):
+        have={c["name"]:c.get("themes",[]) for c in game.collection().values()}
+        self.assertEqual({n for n,t in have.items() if "copies" in t},{"Avarax","Daru Cavalier","Llanowar Sentinel"})
+        for name in ("Krosan Tusker","Twisted Abomination","Astral Slide","Ash Barrens"):
+            self.assertEqual(have[name],["cycling"])
+        self.assertEqual((have["Kookus"],have["Shock"]),([],[]))
+        g=game.new()
+        i=next(i for i,c in g["cards"].items() if c["name"]=="Avarax")
+        del g["cards"][i]["themes"]
+        self.assertTrue(game.upgrade(g))
+        self.assertEqual(g["cards"][i]["themes"],["copies"])
+        self.assertFalse(game.upgrade(g))
+
     def test_a_running_game_follows_the_pool(self):
         g=game.new()
         i=next(iter(g["cards"]))

@@ -2088,11 +2088,6 @@ function uiAction(a, d) {
     render();
     return true;
   }
-  if (a === "layout") {
-    layout = d.k;
-    render();
-    return true;
-  }
   if (a === "gather") {
     togglePick(d.key);
     render();
@@ -2270,34 +2265,47 @@ document.addEventListener("keydown", (ev) => {
       .querySelectorAll(".paging .arrow")
       [ev.key === "ArrowLeft" ? 0 : 1]?.click();
 });
-// How the inventory can be laid out. "found" keeps the order in which the cards were won.
-// by: compares two cards · only: hides the rest · group: heading above each group.
-const shelves = [["Creature", "Kreaturen"], ["Artifact", "Artefakte"], ["Enchantment", "Verzauberungen"], ["Instant", "Spontanzauber"], ["Sorcery", "Hexereien"], ["Land", "Länder"], ["", "Sonstige"]];
-const kindOf = (c) => ((c.type || "").includes("Land") ? 5 : shelves.findIndex(([word]) => (c.type || "").includes(word)));
-const byName = (a, b) => a.name.localeCompare(b.name, "de");
-const layouts = {
-  found: { label: "Neueste zuletzt", short: "Gefunden" },
-  name: { label: "Nach Kartenname", short: "Name", by: byName },
-  type: { label: "Nach Kartentyp", short: "Typ", by: (a, b) => kindOf(a) - kindOf(b) || byName(a, b), group: (c) => shelves[kindOf(c)][1] },
-  shiny: { label: "Nur Glitzerkarten", short: "Glitzer", only: isSpecial, none: "Noch glitzert hier nichts." },
+// The inventory is sorted by colour, the most frequent one first, then by name, so copies lie side by side.
+const byName = (a, b) => a.name.localeCompare(b.name, "de") || a.set?.localeCompare(b.set || "") || 0;
+const isLand = (c) => c.tags.includes("Land");
+const shelfOf = (c) => (isLand(c) ? "land" : c.color.length > 1 ? "gold" : c.color || "none");
+const shelfName = { W: "Weiß", U: "Blau", B: "Schwarz", R: "Rot", G: "Grün", gold: "Mehrfarbig", none: "Farblos", land: "Länder" };
+function shelfOrder(cards) {
+  const count = (k) => cards.filter((c) => shelfOf(c) === k).length;
+  return [...[..."WUBRG"].sort((a, b) => count(b) - count(a)), "gold", "none", "land"];
+}
+// What the menu can show apart from the roles. empty: said when nothing fits.
+const views = {
+  creature: { label: "Kreaturen", only: (c) => c.tags.includes("Kreatur") },
+  artifact: { label: "Artefakte", only: (c) => c.tags.includes("Artefakt") },
+  land: { label: "Länder", only: isLand },
+  copies: { label: "Im Rudel stärker", only: (c) => !!c.themes?.includes("copies"), empty: "Noch ruft hier keine Karte nach ihresgleichen." },
+  cycling: { label: "Cycling", only: (c) => !!c.themes?.includes("cycling"), empty: "Noch dreht sich hier nichts." },
+  shiny: { label: "Glitzerkarten", only: isSpecial, empty: "Noch glitzert hier nichts." },
+  ...Object.fromEntries(Object.entries(tribes).map(([k, label]) => [k, { label, only: (c) => tribeOf(c.id).includes(k), empty: "Sie sind weitergezogen." }])),
 };
-let layout = "found";
-function layoutBar(cards) {
-  return `<div class="layouts" role="group" aria-label="Inventar ordnen">${entries(layouts)
-    .map(([k, l]) => `<button type="button" class="${k === layout ? "on" : ""}" aria-pressed="${k === layout}" aria-label="${l.label}" data-action="layout" data-body='{"k":"${k}"}'>${l.short}${l.only ? ` <small>${cards.filter(l.only).length}</small>` : ""}</button>`)
-    .join("")}</div>`;
+const FOLK = 3; // a tribe shows up in the menu once this many follow, the largest first
+function albumMenu(cards, basics) {
+  const entry = ([k, l]) => [k, `${l.label} · ${cards.filter(l.only).length + (k === "land" ? basics : 0)}`];
+  const some = (...keys) => options(Object.fromEntries(keys.map((k) => entry([k, views[k]]))), filter);
+  const size = (k) => cards.filter(views[k].only).length;
+  const folk = Object.keys(tribes).filter((k) => size(k) >= FOLK || k === filter).sort((a, b) => size(b) - size(a));
+  const byRole = Object.fromEntries(roles.filter((r) => !tribes[r]).map((r) => entry([r, { label: r, only: (c) => c.tags.includes(r) }])));
+  return `<select aria-label="Karten auswählen" id="roleFilter">${options({ "": `Alle Karten · ${cards.length + basics}` }, filter)}<optgroup label="Kartentyp">${some("creature", "artifact", "land")}</optgroup><optgroup label="Lohnt sich">${some("copies", "cycling", "shiny")}</optgroup>${folk.length ? `<optgroup label="Völker">${some(...folk)}</optgroup>` : ""}<optgroup label="Rolle">${options(byRole, filter)}</optgroup></select>`;
 }
 function pool() {
   const p = g.p,
     n = stock(p);
   const cards = p.cards.map((id) => ({ ...g.cards[id], id }));
-  const view = layouts[layout];
-  const matching = cards.filter((c) => (!filter || c.tags.includes(filter)) && (!view.only || view.only(c)));
-  if (view.by) matching.sort(view.by);
-  const filters = { "": "Alle Karten" };
-  for (const role of roles)
-    filters[role] =
-      role + " · " + cards.filter((c) => c.tags.includes(role)).length;
+  const view = views[filter];
+  const order = shelfOrder(cards);
+  const matching = cards
+    .filter((c) => !filter || (view ? view.only(c) : c.tags.includes(filter)))
+    .sort((a, b) => order.indexOf(shelfOf(a)) - order.indexOf(shelfOf(b)) || byName(a, b));
+  // Basic lands are only counted, so they lie in the album as stacks.
+  const basics = entries(p.lands).filter(([, x]) => x).sort(([, a], [, b]) => b - a);
+  const basicCount = basics.reduce((sum, [, x]) => sum + x, 0);
+  const piles = filter === "land" ? basics.map(([k, x]) => stack("land-" + k + "-b", x)).join("") : "";
   const curve = Array.from(
     { length: 7 },
     (_, i) => cards.filter((c) => Math.min(6, c.mana) === i).length,
@@ -2313,8 +2321,8 @@ function pool() {
     .join("")}</div>`;
   const stats = `<div class="curve" role="img" aria-label="Manakurve: ${curve.map((x, j) => `${x} für ${j}${j === 6 ? "+" : ""}`).join(", ")}">${curve.map((x, j) => `<div><b>${x || ""}</b><i style="height:${Math.max(3, (x * 56) / most)}px"></i><small>${j}${j === 6 ? "+" : ""}</small></div>`).join("")}</div><small>Manakosten deiner Karten</small>`;
   const heading = (c, j) => {
-    const name = view.group?.(c);
-    return !name || (j && view.group(matching[j - 1]) === name) ? "" : `<h3 class="shelf">${name} <small>${matching.filter((x) => view.group(x) === name).length}</small></h3>`;
+    const k = shelfOf(c);
+    return filter === "land" || (j && shelfOf(matching[j - 1]) === k) ? "" : `<h3 class="shelf">${k in hue ? manaSymbol(k) : ""}${shelfName[k]} <small>${matching.filter((x) => shelfOf(x) === k).length}</small></h3>`;
   };
   const list = matching
     .map((c, j) =>
@@ -2328,11 +2336,10 @@ function pool() {
  ${landRow}
  ${landless() ? `<p class="landnote">${sprite("gem", "#c9a25a")}<span>Nur ${g.landstock.n} Länder. Für ein Deck dieser Größe solltest du mindestens ${g.landstock.need} haben.</span></p>` : ""}
  <div class="stats-panel">${stats}</div>
- ${cards.length ? layoutBar(cards) : ""}
- <select aria-label="Kartenrolle" id="roleFilter">${options(filters, filter)}</select>
+ ${albumMenu(cards, basicCount)}
  ${cards.length ? "" : "<p>Noch keine Karten. Nimm eine Quest an!</p>"}
- ${cards.length && !matching.length ? `<p>${(!filter && view.none) || "Keine passenden Karten."}</p>` : ""}
- <div class="album">${list}</div></section>`;
+ ${cards.length && !matching.length && !piles ? `<p>${view?.empty || "Keine passenden Karten."}</p>` : ""}
+ <div class="album">${piles}${list}</div></section>`;
 }
 // Observer Mode as a game board: a large map, everyone's progress and the latest news.
 function board() {

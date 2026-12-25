@@ -36,6 +36,10 @@ CYCLING = re.compile(r"^\w*cycling(?: \{|—)", re.I | re.M)   # also Forestcycl
 # Spells and creatures that bring creatures back from the graveyard, for the altar in Urborg.
 RAISES = re.compile(r"return [^.]*creature cards?[^.]*from (your|a) graveyard|return this card from your graveyard to the battlefield", re.I)
 BURNS = re.compile(r"deals (\d+|X) damage (to (any target|target creature)|divided as you choose)")   # aimed damage, for the trial by fire
+def themes(name, text):
+    """Why a card is worth collecting on purpose: it fetches its own copies, or it has to do with cycling."""
+    return [t for t, hit in (("copies", re.search(r"\bnamed "+re.escape(name)+r"\b", text)), ("cycling", re.search("cycl(e|ing)", text, re.I))) if hit]
+
 DB = Path(os.environ.get("CARD_DB", ROOT/"cards.sqlite3"))
 IMAGES = Path(os.environ.get("GAME_DATA", ROOT/"data"))/"images"
 KINDS = ("normal", "legend", "sign", "wild", "quest", "guild", "carousel", "book")
@@ -350,6 +354,8 @@ def collection(path=DB):
                         pocket=f"{place[slot(r['colors'], r['types'], r['cmc']), initial(r['name'])]} · {r['set_code'].upper()} #{r['collector_number']}{' · Foil' if r['foil'] else ''}")
             if CYCLING.search(r["oracle_text"] or ""):
                 base["cycles"] = True
+            if themes(r["name"], r["oracle_text"] or ""):
+                base["themes"] = themes(r["name"], r["oracle_text"] or "")
             if RAISES.search(r["oracle_text"] or ""):
                 base["raises"] = True
             if "R" in base["color"] and {"Instant", "Sorcery"} & set(r["types"].split()) and BURNS.search(r["oracle_text"] or ""):
@@ -366,8 +372,14 @@ def pockets(path=DB):
     stamp = (str(path), Path(path).stat().st_mtime_ns) if Path(path).is_file() else None
     if _pockets.get("stamp") != stamp or not stamp:
         cards = (collection(path) or {}).values() if stamp else ()
-        _pockets.update(stamp=stamp, map={(c["name"], c["set"], c["number"], c["foil"]): c["pocket"] for c in cards})
+        _pockets.update(stamp=stamp, map={(c["name"], c["set"], c["number"], c["foil"]): c["pocket"] for c in cards},
+                        themes={c["name"]: c["themes"] for c in cards if "themes" in c})
     return _pockets["map"]
+
+def themed(path=DB):
+    """Themes by card name, for rooms that started before a card had any."""
+    pockets(path)
+    return _pockets["themes"]
 
 def image_url(scryfall_id, path=DB):
     if not Path(path).is_file():

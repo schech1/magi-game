@@ -69,6 +69,7 @@ Stand 24. Dezember 2026. Gearbeitet wird auf `master` in [schech1/magi-game](htt
 - Joven und Chandler in Koilos (`scrap`): 1 Artefakt gegen 1 Treasure oder einmal pro Reise 2 beliebige Karten gegen 1 Funken. Erst den Tausch wählen, dann die Karten als Bilder. Karten in offenen Angeboten sind ausgenommen.
 - Kartenwahl (Belohnung, Koilos) schaltet nur den Rahmen der Karte um (`pickIn`, `syncCount`), es wird nichts neu gezeichnet.
 - Tauschen: eigene Seite „Die Tauschbörse“ im Basar. „X ist auch hier“ öffnet den Tauschdialog mit X. Mit Petschaft erscheint oben ein Petschaft-Symbol, das alle anderen Petschaft-Träger (`sealers`) zeigt und von dort den Tauschdialog öffnet.
+- Inventar: nach Farbe (häufigste zuerst), dann Name. Das Menü (`views` in scene.js) zeigt Kartentypen, lohnende Karten, Völker (ab `FOLK` Kreaturen) und Rollen. `themes` an der Karte (`copies`, `cycling`) kommt aus dem Regeltext (`cards.themes`), laufende Räume gleicht `game.upgrade` ab.
 - Die Deckmarkierung im Inventar ist entfernt, sie hatte keine Spielwirkung.
 - Die Währung heißt in der Oberfläche „Treasure“. Die Karte zeigt die kostenlosen Wege vom Standort.
 - Handel aus der Ferne nur, wenn beide ein Petschaft besitzen. Ohne Petschaft nur gemeinsam im Bazaar of Baghdad. Handelsangebote laufen als animierte Bahnen zwischen zwei Figuren.
