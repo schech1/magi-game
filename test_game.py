@@ -708,9 +708,9 @@ class Slots(unittest.TestCase):
                         self.assertTrue(text[-3]<=cards.initial(name)<=text[-1])
 
     def test_one_huge_letter_fills_several_trays(self):
-        trays=cards.plan([("Rot 1","Shock")]*900)["Rot"]
+        trays=cards.plan([("Rot 1","Shock")]*1800)["Rot"]
         self.assertGreater(len(trays),2)
-        self.assertEqual(sum(s["count"] for t in trays for s in t),900)
+        self.assertEqual(sum(s["count"] for t in trays for s in t),1800)
 
     def test_letters_only_where_the_compartment_is_full(self):
         self.assertEqual(cards.labels([("Rot 1","Shock"),("Rot 1","Ember")])["Rot 1","S"],"Rot 1")

@@ -15,7 +15,7 @@ Aufgaben für Christoph: eine tragbare Box aus dem 3D-Drucker, in der die Karten
 
 ## Richtmaße
 
-Noch nicht an echten Karten geprüft. Gerechnet mit 0,35 mm je Karte und etwa 1660 Karten, also mit Reserve für die laufende Bestellung.
+Gerechnet mit etwa 1660 Karten, also mit Reserve für die laufende Bestellung, und 0,35 mm je Karte. Eine Karte ohne Folie ist laut [Draftsim](https://draftsim.com/mtg-card-size/) 0,305 mm dick, der Rest ist Luft für leicht gewellte Karten. Ob das reicht, zeigt die Probelade.
 
 | | Maß |
 |---|---|
@@ -28,7 +28,6 @@ Noch nicht an echten Karten geprüft. Gerechnet mit 0,35 mm je Karte und etwa 16
 
 ## Jetzt möglich
 
-- [ ] **Kartendicke messen:** 100 Karten ohne Hülle locker stapeln. 35 mm bestätigen die Rechnung. Das Ergebnis hier eintragen.
 - [ ] **Druckfläche nennen:** Passt eine Lade von 190 mm Länge in einem Stück auf den Drucker?
 - [ ] **Eine Probelade drucken**, mit einigen losen Trennern. Am besten Rot, dort stehen die meisten farbigen Karten.
 - [ ] **Ausprobieren:** Lassen sich die Karten gut durchblättern und einzeln ziehen? Sind die Zahlen von oben lesbar?
@@ -51,7 +50,6 @@ Noch nicht an echten Karten geprüft. Gerechnet mit 0,35 mm je Karte und etwa 16
 
 ## Wenn die bestellten Karten eingescannt sind
 
-- [ ] `CARD_MM` in [cards.py](../cards.py) auf die gemessene Dicke setzen. Dort stehen noch 0,7 mm für Karten mit Hülle.
-- [ ] `NOTCHES` in [cards.py](../cards.py) an die Kerben der fertigen Lade anpassen
+- [ ] `NOTCHES` in [cards.py](../cards.py) an die Kerben der fertigen Lade anpassen. Dort stehen noch 30, bei 180 mm Länge und 7 mm Abstand passen 25.
 - [ ] `python3 cards.py slots` ausführen (Windows: `py cards.py slots`). Die Liste zeigt, welche Laden und Trenner wirklich nötig sind.
 - [ ] Den ganzen Satz drucken

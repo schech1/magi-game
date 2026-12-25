@@ -45,7 +45,7 @@ Die gedruckte Kartei hat sieben Laden für die Karten und eine für die Ausgabe.
 
 - Reicht eine Lade nicht, steht dort „Lade Rot 1 von 2“. Druck die Platte dieser Farbe noch einmal und steck die Lade neben die erste. Die Fächer laufen durch.
 - Fehlen Buchstaben, druck die letzte Platte aus `3-buchstaben-6-platten.3mf` nach. Sie enthält einen Satz D, G, N, Q, S und T.
-- Die Rechnung nimmt 0,7 mm je Karte in Hülle an. Mit dickeren Hüllen änderst du `CARD_MM` in [cards.py](../cards.py).
+- Die Rechnung nimmt 0,35 mm je Karte ohne Hülle an. Für Karten in Hüllen setzt du `CARD_MM` in [cards.py](../cards.py) auf etwa 0,7.
 
 Eine getauschte Karte lässt sich erst neu ausgeben, wenn der frühere Besitzer sie zurückgegeben hat. Spieler bestätigen während der Etappe und im Deckbau im Inventar, im Turnier auf der Startseite. Spielst du selbst mit, genügt für deine eigenen Karten eine Bestätigung. Kann ein Spieler nicht bestätigen, etwa mit leerem Akku, schließt du die Übergabe unter „Spieler kann nicht bestätigen?“ allein ab. Das steht dann im Verlauf.
 

@@ -222,7 +222,7 @@ def slot(colors, types, mana):
 # The printed trays are modules: every colour has as many as its cards need, all with the same loose dividers.
 LETTERS = "DGNQST"  # letter dividers, one print plate is one set; "G" starts the cards from G on
 NOTCHES = 30        # usable notches in a tray, 7 mm apart
-CARD_MM = 0.7       # a sleeved card, on the safe side
+CARD_MM = 0.35      # an unsleeved card (0.305 mm) with some slack
 WISH, MOST = 30, 45 # cards behind one divider: split above WISH if there is room, add a tray above MOST
 
 def notches(count):
