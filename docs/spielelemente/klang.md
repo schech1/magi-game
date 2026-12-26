@@ -5,6 +5,7 @@ Der Lautsprecher auf dem Titelbild und im Menü schaltet den Ton ein und aus. Je
 | Wann | Was |
 |---|---|
 | Titelbild und Lagerfeuer | Langsamer Walzer |
+| Goblinrennen | Wilde spanische Gitarre im Takt der Trommel, mit Klatschen und Goblinrufen |
 | Teferis Zeitstrudel | Tickende Uhr, die Titelmelodie läuft rückwärts |
 | Du erhältst eine Glitzerkarte | Kurze Melodie |
 | Du erhältst eine Foil-Karte | Feines Glitzern |

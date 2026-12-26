@@ -41,12 +41,17 @@ function moment() {
   if (!g) return room ? null : { name: "title", loud: 0.3, key: "title" };
   if (g.stage === "Lobby") return { name: "title", loud: 0.3, key: "title", at: serverNow() };
   if (g.stage === "Karussell") return { name: "whirl", loud: 0.3, key: "whirl", at: serverNow() };
+  if (g.stage === "Rennen" && g.race) {
+    if (!g.race.go) return { name: "race", loud: 0.14, key: "bets", at: serverNow() };
+    const t = raceTime(); // the music starts together with the chariots, so it carries the beat of the drum
+    return t < 0 || t > (g.race.blast ? BANG : g.race.run) ? null : { name: "race", loud: 0.3, key: "race", at: t };
+  }
   return null;
 }
 function conduct() {
   const now = moment();
   if (playing && playing.key !== now?.key) hush(now || !sound ? 0.3 : 0.8);
-  if (sound && awake()) for (const name of ["reward", "foil", "grail"]) score(name); // ready before they are needed
+  if (sound && awake()) for (const name of ["reward", "foil", "grail", ...(g?.stage === "Rennen" ? ["race"] : [])]) score(name); // ready before they are needed
   if (!now || playing || !awake()) return;
   const music = score(now.name).sound;
   if (!music) return; // still being composed, the next round will find it
@@ -55,7 +60,7 @@ function conduct() {
   source.buffer = music;
   source.loop = true;
   gain.gain.setValueAtTime(0, audioContext.currentTime);
-  gain.gain.linearRampToValueAtTime(now.loud, audioContext.currentTime + 1.2);
+  gain.gain.linearRampToValueAtTime(now.loud, audioContext.currentTime + (now.key === "race" ? 0.02 : 1.2));
   source.connect(gain).connect(audioContext.destination);
   source.start(0, (now.at || 0) % music.duration);
   playing = { ...now, source, gain };
