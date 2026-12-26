@@ -16,4 +16,5 @@
 - [Kessel, Runen, Schießübung und Goblinrennen](minispiele.md)
 - [Arena](arena.md)
 - [Swiss und Finale](swiss.md)
+- [Musik und Klänge](klang.md)
 - [Verlauf einer Kampagne](fortschritt.md)

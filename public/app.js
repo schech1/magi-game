@@ -279,9 +279,11 @@ function react(old, v, action) {
   const before = old?.p,
     now = v.p;
   raceNews(old, v);
-  if (!before || !now || !roams(old) || !roams(v)) return;
+  if (!before || !now) return;
   const had = new Set(before.cards);
   const gained = now.cards.filter((i) => !had.has(i));
+  const melody = herald(gained.map((i) => v.cards[i]));
+  if (!roams(old) || !roams(v)) return;
   const lost = before.cards.filter((i) => !now.cards.includes(i));
   // Exploring Koilos adds the stone at once, but it is only seen when the reward has been accepted.
   const henge = (p, all) => !p.offer && p.cards.some((i) => all[i]?.name === "Henge of Ramos");
@@ -289,7 +291,7 @@ function react(old, v, action) {
   if (["pick", "swap", "buy", "bazaar", "cameo", "accept"].includes(action)) {
     const sources = flight.filter((f) => action === "pick" || gained.includes(f.id));
     if (sources.length) {
-      chime(action === "pick" ? "pick" : "trade");
+      if (!melody) chime(action === "pick" ? "pick" : "trade");
       fly(sources);
     }
     const rest = gained.filter((i) => !sources.some((f) => f.id === i));

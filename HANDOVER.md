@@ -70,6 +70,7 @@ Stand 24. Dezember 2026. Gearbeitet wird auf `master` in [schech1/magi-game](htt
 - Kartenwahl (Belohnung, Koilos) schaltet nur den Rahmen der Karte um (`pickIn`, `syncCount`), es wird nichts neu gezeichnet.
 - Tauschen: eigene Seite „Die Tauschbörse“ im Basar. „X ist auch hier“ öffnet den Tauschdialog mit X. Mit Petschaft erscheint oben ein Petschaft-Symbol, das alle anderen Petschaft-Träger (`sealers`) zeigt und von dort den Tauschdialog öffnet.
 - Inventar: nach Farbe (häufigste zuerst), dann Name. Das Menü (`views` in scene.js) zeigt Kartentypen, lohnende Karten, Völker (ab `FOLK` Kreaturen) und Rollen. `themes` an der Karte (`copies`, `cycling`) kommt aus dem Regeltext (`cards.themes`), laufende Räume gleicht `game.upgrade` ab.
+- Klang: `music.js` ist die Partitur und läuft als Worker, die Handys errechnen alles selbst (keine Audiodateien). `sound.js` spielt ab: `moment` wählt die Musik (Titelbild und Lobby, Zeitstrudel mit der Titelmelodie rückwärts), `herald` meldet neue Karten (Glitzerkarte, Foil, Sonnenkelch). Kurze Töne bleiben bei `chime` in art.js. Ab Werk ist der Ton aus. Hörprobe: `output/musik/hoerprobe_bauen.py`.
 - Die Deckmarkierung im Inventar ist entfernt, sie hatte keine Spielwirkung.
 - Die Währung heißt in der Oberfläche „Treasure“. Die Karte zeigt die kostenlosen Wege vom Standort.
 - Handel aus der Ferne nur, wenn beide ein Petschaft besitzen. Ohne Petschaft nur gemeinsam im Bazaar of Baghdad. Handelsangebote laufen als animierte Bahnen zwischen zwei Figuren.
@@ -108,6 +109,7 @@ Stand 24. Dezember 2026. Gearbeitet wird auf `master` in [schech1/magi-game](htt
 | [public/desk.js](public/desk.js) | Kartenübergabe: Ausgabe und Rückgabe mit Bild, beide Seiten bestätigen (`game.hand`, Zwischenstand in `handing` und `returns`) |
 | [public/cast.js](public/cast.js) | Wählbare Figuren und Porträts der Questgeber |
 | [public/atmosphere.js](public/atmosphere.js) und [atmosphere.css](public/atmosphere.css) | Tageslicht, Nebel, Ortsbilder, Portal, Lagerfeuer, Observer-Kamera, Turnier und Siegerehrung |
+| [public/music.js](public/music.js) und [sound.js](public/sound.js) | Komponierte Musik und Klänge, Wiedergabe |
 | [public/life.js](public/life.js) und [modern.css](public/modern.css) | Bewegung auf der Karte und moderne Designschicht über style.css |
 
 Der tatsächliche Stack ist Python mit SQLite und direkt ausgeliefertem JavaScript. Node wird für die Browserprüfung gebraucht. Pro Raum wird ein JSON-Spielstand gespeichert. Nur eine Serverinstanz pro Datenbank betreiben. Bei neuen Browserdateien die Offline-Liste und Versionskennung in [sw.js](public/sw.js) mitpflegen.

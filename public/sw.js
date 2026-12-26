@@ -11,6 +11,8 @@ self.addEventListener("install", (ev) =>
           "/race.js",
           "/duel.js",
           "/desk.js",
+          "/sound.js",
+          "/music.js",
           "/title.webp",
           "/world.webp",
           "/hero.webp",

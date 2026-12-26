@@ -146,7 +146,7 @@ function startMenu() {
   $("app").innerHTML = `<main class="start">
  <div class="wordmark"><h1>Funkenreise</h1><div class="crest"></div><p class="tagline">Ein Planeswalker-Abenteuer</p></div>
  <div class="choices">${choices}</div>
- </main><div class="sound">${btn(sound ? "Ton an" : "Ton aus", "sound")}</div>`;
+ </main><div class="sound">${soundSwitch()}</div>`;
   if (joinCode) $("code").focus();
   if (creating) $("advname").select();
 }
@@ -324,6 +324,11 @@ function hud() {
  ${tv ? "" : iconButton("menu", "Menü", "menu", {}, g.trades?.length ? "marked" : "")}
  </header>`;
 }
+// A speaker with waves means sound is on, a crossed one means it is off. No "Ton aus", that reads like an order.
+function soundSwitch() {
+  const mark = sound ? "M10.5 5.5q2 2.5 0 5M12.7 3.5q3.6 4.5 0 9" : "M10.8 5.8l4.4 4.4M15.2 5.8l-4.4 4.4";
+  return `<button type="button" class="speaker ${sound ? "" : "mute"}" role="switch" aria-checked="${sound}" aria-label="Ton" data-action="sound" data-body="{}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 6h2.6L8 2.4v11.2L3.6 10H1Z" fill="currentColor"/><path d="${mark}" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>`;
+}
 function gameMenu() {
   const status = Object.values(g.players).filter(
     (p) => p.ready && !p.out,
@@ -334,7 +339,7 @@ function gameMenu() {
  ${g.p && roams(g) ? btn("Handel" + (g.trades.length ? " (" + g.trades.length + ")" : ""), "tab", { tab: "Handel" }) + btn(g.stage === "Deckbau" ? (g.p.ready ? "Doch noch am Deck bauen" : "Mein Deck ist fertig") : g.p.ready ? "Weiterziehen" : g.p.ap ? "Lager früh aufschlagen · +1 Karte" : "Lager aufschlagen", "ready", {}, "", !!g.p.offer) : ""}
  ${g.admin ? btn("Spielleitung", "tab", { tab: "Leitung" }) : ""}
  ${g.admin && !g.winner ? phaseButton() : ""}
- ${btn(sound ? "Ton an" : "Ton aus", "sound")}
+ ${soundSwitch()}
  ${g.admin ? `<a href="${link()}&tv" target="_blank">Observer Mode</a>` : ""}
  <a href="/">Zum Titelbild</a></div>
  ${roams(g) ? `<small>${status} von ${Object.values(g.players).filter((p) => !p.out).length} haben ${g.stage === "Reise" ? "ihr Lager aufgeschlagen" : "ihr Deck fertig"}</small>` : ""}

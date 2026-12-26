@@ -232,6 +232,22 @@ button.primary:disabled {
   color: var(--dim);
 }
 
+.speaker {
+  min-width: 44px;
+  min-height: 44px;
+}
+.speaker svg {
+  width: 32px;
+  height: 32px;
+  vertical-align: middle;
+}
+.speaker:not(.mute) svg {
+  color: var(--gold);
+}
+.speaker.mute svg {
+  color: var(--dim);
+}
+
 /* ── Rahmen ─────────────────────────────────────────────────────── */
 .frame,
 .panel {
